@@ -25,7 +25,8 @@ export function useSaveService() {
 export function useArchiveService() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => api(`/staff/api/services/${id}/archive`, { method: 'POST', body: '{}' }),
+    mutationFn: (id: string) =>
+      api(`/staff/api/services/${id}/archive`, { method: 'POST', body: '{}' }),
     onSuccess: () => client.invalidateQueries({ queryKey: ['services'] }),
   })
 }

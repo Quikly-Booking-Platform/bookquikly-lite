@@ -23,25 +23,14 @@ router.post('/api/logout', [SessionDeleteController, 'handle'])
 router
   .group(() => {
     router.get('/staff', [PagesController, 'staff']).as('staff.home')
+    router.get('/staff/services/new', [PagesController, 'newService']).as('staff.services.new')
+    router.get('/staff/services/:id', [PagesController, 'editService']).as('staff.services.edit')
     router.get('/staff/:page', [PagesController, 'staff']).as('staff.page')
-
-    router.get('/staff/api/categories', [() => import('#controllers/categories_list_controller'), 'handle'])
-    router.post('/staff/api/categories', [() => import('#controllers/categories_store_controller'), 'handle'])
-    router.put('/staff/api/categories/:id', [() => import('#controllers/categories_update_controller'), 'handle'])
-    router.post('/staff/api/categories/:id/archive', [() => import('#controllers/categories_archive_controller'), 'handle'])
 
     router.get('/staff/api/services', [() => import('#controllers/services_list_controller'), 'handle'])
     router.post('/staff/api/services', [() => import('#controllers/services_store_controller'), 'handle'])
     router.put('/staff/api/services/:id', [() => import('#controllers/services_update_controller'), 'handle'])
     router.post('/staff/api/services/:id/archive', [() => import('#controllers/services_archive_controller'), 'handle'])
-
-    router.get('/staff/api/products', [() => import('#controllers/products_list_controller'), 'handle'])
-    router.post('/staff/api/products', [() => import('#controllers/products_store_controller'), 'handle'])
-    router.put('/staff/api/products/:id', [() => import('#controllers/products_update_controller'), 'handle'])
-    router.post('/staff/api/products/:id/archive', [() => import('#controllers/products_archive_controller'), 'handle'])
-
-    router.get('/staff/api/inventory', [() => import('#controllers/inventory_list_controller'), 'handle'])
-    router.post('/staff/api/inventory', [() => import('#controllers/inventory_store_controller'), 'handle'])
 
     router.get('/staff/api/customers', [() => import('#controllers/customers_list_controller'), 'handle'])
     router.post('/staff/api/customers', [() => import('#controllers/customers_store_controller'), 'handle'])
@@ -56,19 +45,6 @@ router
     router.post('/staff/api/appointments', [() => import('#controllers/appointments_store_controller'), 'handle'])
     router.put('/staff/api/appointments/:id', [() => import('#controllers/appointments_update_controller'), 'handle'])
     router.delete('/staff/api/appointments/:id', [() => import('#controllers/appointments_delete_controller'), 'handle'])
-
-    router.get('/staff/api/invoices', [() => import('#controllers/invoices_list_controller'), 'handle'])
-    router.post('/staff/api/invoices', [() => import('#controllers/invoices_store_controller'), 'handle'])
-    router.get('/staff/api/invoices/:id', [() => import('#controllers/invoices_show_controller'), 'handle'])
-    router.post('/staff/api/invoices/:id/mark-paid', [() => import('#controllers/invoices_mark_paid_controller'), 'handle'])
-    router.post('/staff/api/appointments/:id/invoice', [() => import('#controllers/invoices_from_appointment_controller'), 'handle'])
-    router.post('/staff/api/invoices/:id/stripe-intent', [() => import('#controllers/stripe_intent_store_controller'), 'handle'])
-
-    router.get('/staff/api/payments', [() => import('#controllers/payments_list_controller'), 'handle'])
-    router.post('/staff/api/payments', [() => import('#controllers/payments_store_controller'), 'handle'])
-
-    router.get('/staff/api/taxes', [() => import('#controllers/taxes_list_controller'), 'handle'])
-    router.post('/staff/api/taxes', [() => import('#controllers/taxes_store_controller'), 'handle'])
 
     router.get('/staff/api/business', [() => import('#controllers/business_show_controller'), 'handle'])
     router.put('/staff/api/business', [() => import('#controllers/business_update_controller'), 'handle'])

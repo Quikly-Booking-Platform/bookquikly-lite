@@ -7,7 +7,7 @@ import { timezoneSelectOptions } from '~/lib/timezones'
 import { useCompleteSetup, useSetupStatus } from './_hooks'
 
 const steps = ['Welcome', 'Business', 'Owner', 'Integrations']
-const integrationTabs = ['SMTP', 'Twilio', 'Stripe'] as const
+const integrationTabs = ['SMTP', 'Twilio'] as const
 const integrationKeys = [
   'smtpHost',
   'smtpPort',
@@ -17,8 +17,6 @@ const integrationKeys = [
   'twilioSid',
   'twilioToken',
   'twilioFrom',
-  'stripePublishableKey',
-  'stripeSecretKey',
 ] as const
 
 export default function SetupWizard() {
@@ -28,7 +26,11 @@ export default function SetupWizard() {
   const [integrationTab, setIntegrationTab] = useState<(typeof integrationTabs)[number]>('SMTP')
   const [error, setError] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [ownerTouched, setOwnerTouched] = useState({ email: false, password: false, confirm: false })
+  const [ownerTouched, setOwnerTouched] = useState({
+    email: false,
+    password: false,
+    confirm: false,
+  })
   const [ownerAttempted, setOwnerAttempted] = useState(false)
   const [form, setForm] = useState({
     businessName: '',
@@ -46,8 +48,6 @@ export default function SetupWizard() {
     twilioSid: '',
     twilioToken: '',
     twilioFrom: '',
-    stripePublishableKey: '',
-    stripeSecretKey: '',
   })
 
   const countries = useMemo(() => countrySelectOptions(form.countryIso2), [form.countryIso2])
@@ -110,17 +110,25 @@ export default function SetupWizard() {
   return (
     <div className="mx-auto max-w-xl px-4 py-10">
       <h1 className="text-2xl font-semibold">Set up Quikly</h1>
-      <p className="mt-1 text-sm text-gray-600">Step {step + 1} of {steps.length}: {steps[step]}</p>
+      <p className="mt-1 text-sm text-gray-600">
+        Step {step + 1} of {steps.length}: {steps[step]}
+      </p>
       <div className="mt-6 space-y-4 rounded-xl border border-gray-200 bg-white p-6">
         {step === 0 ? (
           <div>
-            <p>This computer will keep your bookings, customers, and billing in a local database.</p>
-            <p className="mt-2 text-sm text-gray-600">Data folder: {status.data?.dataDir || 'Preparing...'}</p>
+            <p>This computer will keep your bookings and customers in a local database.</p>
+            <p className="mt-2 text-sm text-gray-600">
+              Data folder: {status.data?.dataDir || 'Preparing...'}
+            </p>
           </div>
         ) : null}
         {step === 1 ? (
           <>
-            <FormInput label="Business name" value={form.businessName} onChange={(e) => set('businessName', e.target.value)} />
+            <FormInput
+              label="Business name"
+              value={form.businessName}
+              onChange={(e) => set('businessName', e.target.value)}
+            />
             <FormSelectWithSearch
               name="timezone"
               label="Timezone"
@@ -139,12 +147,20 @@ export default function SetupWizard() {
               onChange={setCountry}
               options={countries}
             />
-            <FormInput label="Currency" value={form.currency} onChange={(e) => set('currency', e.target.value)} />
+            <FormInput
+              label="Currency"
+              value={form.currency}
+              onChange={(e) => set('currency', e.target.value)}
+            />
           </>
         ) : null}
         {step === 2 ? (
           <>
-            <FormInput label="Your name" value={form.ownerName} onChange={(e) => set('ownerName', e.target.value)} />
+            <FormInput
+              label="Your name"
+              value={form.ownerName}
+              onChange={(e) => set('ownerName', e.target.value)}
+            />
             <FormInput
               label="Email"
               type="email"
@@ -173,8 +189,15 @@ export default function SetupWizard() {
         ) : null}
         {step === 3 ? (
           <>
-            <p className="text-sm text-gray-600">Optional. You can skip these and add them later in Settings. Email and SMS stay off until you enable them.</p>
-            <div className="flex gap-1 rounded-lg bg-gray-100 p-1" role="tablist" aria-label="Integrations">
+            <p className="text-sm text-gray-600">
+              Optional. You can skip these and add them later in Settings. Email and SMS stay off
+              until you enable them.
+            </p>
+            <div
+              className="flex gap-1 rounded-lg bg-gray-100 p-1"
+              role="tablist"
+              aria-label="Integrations"
+            >
               {integrationTabs.map((tab) => (
                 <button
                   key={tab}
@@ -190,45 +213,92 @@ export default function SetupWizard() {
             </div>
             {integrationTab === 'SMTP' ? (
               <div className="space-y-4" role="tabpanel">
-                <FormInput label="SMTP host" value={form.smtpHost} onChange={(e) => set('smtpHost', e.target.value)} />
-                <FormInput label="SMTP port" value={form.smtpPort} onChange={(e) => set('smtpPort', e.target.value)} />
-                <FormInput label="SMTP username" value={form.smtpUsername} onChange={(e) => set('smtpUsername', e.target.value)} />
-                <FormInput label="SMTP password" type="password" value={form.smtpPassword} onChange={(e) => set('smtpPassword', e.target.value)} />
-                <FormInput label="SMTP from address" value={form.smtpFrom} onChange={(e) => set('smtpFrom', e.target.value)} />
+                <FormInput
+                  label="SMTP host"
+                  value={form.smtpHost}
+                  onChange={(e) => set('smtpHost', e.target.value)}
+                />
+                <FormInput
+                  label="SMTP port"
+                  value={form.smtpPort}
+                  onChange={(e) => set('smtpPort', e.target.value)}
+                />
+                <FormInput
+                  label="SMTP username"
+                  value={form.smtpUsername}
+                  onChange={(e) => set('smtpUsername', e.target.value)}
+                />
+                <FormInput
+                  label="SMTP password"
+                  type="password"
+                  value={form.smtpPassword}
+                  onChange={(e) => set('smtpPassword', e.target.value)}
+                />
+                <FormInput
+                  label="SMTP from address"
+                  value={form.smtpFrom}
+                  onChange={(e) => set('smtpFrom', e.target.value)}
+                />
               </div>
             ) : null}
             {integrationTab === 'Twilio' ? (
               <div className="space-y-4" role="tabpanel">
-                <FormInput label="Twilio account SID" value={form.twilioSid} onChange={(e) => set('twilioSid', e.target.value)} />
-                <FormInput label="Twilio auth token" type="password" value={form.twilioToken} onChange={(e) => set('twilioToken', e.target.value)} />
-                <FormInput label="Twilio from number" value={form.twilioFrom} onChange={(e) => set('twilioFrom', e.target.value)} />
-              </div>
-            ) : null}
-            {integrationTab === 'Stripe' ? (
-              <div className="space-y-4" role="tabpanel">
-                <FormInput label="Stripe publishable key" value={form.stripePublishableKey} onChange={(e) => set('stripePublishableKey', e.target.value)} />
-                <FormInput label="Stripe secret key" type="password" value={form.stripeSecretKey} onChange={(e) => set('stripeSecretKey', e.target.value)} />
+                <FormInput
+                  label="Twilio account SID"
+                  value={form.twilioSid}
+                  onChange={(e) => set('twilioSid', e.target.value)}
+                />
+                <FormInput
+                  label="Twilio auth token"
+                  type="password"
+                  value={form.twilioToken}
+                  onChange={(e) => set('twilioToken', e.target.value)}
+                />
+                <FormInput
+                  label="Twilio from number"
+                  value={form.twilioFrom}
+                  onChange={(e) => set('twilioFrom', e.target.value)}
+                />
               </div>
             ) : null}
           </>
         ) : null}
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
         <div className="flex items-center justify-between gap-3">
-          <button type="button" className="rounded-md border px-4 py-2 text-sm" disabled={step === 0} onClick={() => setStep((value) => value - 1)}>
+          <button
+            type="button"
+            className="rounded-md border px-4 py-2 text-sm"
+            disabled={step === 0}
+            onClick={() => setStep((value) => value - 1)}
+          >
             Back
           </button>
           <div className="flex items-center gap-2">
             {step === 3 ? (
-              <button type="button" className="rounded-md border px-4 py-2 text-sm" onClick={() => finish(true)} disabled={complete.isPending}>
+              <button
+                type="button"
+                className="rounded-md border px-4 py-2 text-sm"
+                onClick={() => finish(true)}
+                disabled={complete.isPending}
+              >
                 Skip
               </button>
             ) : null}
             {step < 3 ? (
-              <button type="button" className="rounded-md bg-teal-700 px-4 py-2 text-sm text-white" onClick={continueStep}>
+              <button
+                type="button"
+                className="rounded-md bg-teal-700 px-4 py-2 text-sm text-white"
+                onClick={continueStep}
+              >
                 Continue
               </button>
             ) : (
-              <button type="button" className="rounded-md bg-teal-700 px-4 py-2 text-sm text-white" onClick={() => finish()} disabled={complete.isPending}>
+              <button
+                type="button"
+                className="rounded-md bg-teal-700 px-4 py-2 text-sm text-white"
+                onClick={() => finish()}
+                disabled={complete.isPending}
+              >
                 {complete.isPending ? 'Saving...' : 'Finish setup'}
               </button>
             )}

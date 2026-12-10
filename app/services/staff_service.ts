@@ -9,7 +9,13 @@ export default class StaffService {
 
   static async create(
     businessId: string,
-    payload: { fullName: string; email: string; password?: string; role: 'owner' | 'team'; isActive?: boolean }
+    payload: {
+      fullName: string
+      email: string
+      password?: string
+      role: 'owner' | 'team'
+      isActive?: boolean
+    }
   ) {
     if (!payload.password) {
       throw new Exception('Password is required for a new staff member.', { status: 422 })
@@ -34,7 +40,13 @@ export default class StaffService {
   static async update(
     id: string,
     businessId: string,
-    payload: { fullName: string; email: string; password?: string; role: 'owner' | 'team'; isActive?: boolean }
+    payload: {
+      fullName: string
+      email: string
+      password?: string
+      role: 'owner' | 'team'
+      isActive?: boolean
+    }
   ) {
     const staff = await StaffRepository.findForBusiness(id, businessId)
     if (!staff) throw new Exception('Staff member not found', { status: 404 })

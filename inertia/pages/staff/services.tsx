@@ -1,86 +1,116 @@
-import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import StaffLayout, { ArchiveButton, ManageButton } from '~/layouts/StaffLayout'
+import { useMemo, useState } from 'react'
+import { Link } from '@inertiajs/react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
+import StaffLayout, { ArchiveButton } from '~/layouts/StaffLayout'
 import ReportTable from '~/components/ReportTable'
-import FormInput from '~/ui/forms/FormInput'
-import FormInputNumber from '~/ui/forms/FormInputNumber'
-import FormSelectWithSearch from '~/ui/forms/FormSelectWithSearch'
-import Switch from '~/ui/components/Switch'
-import ThemedFormActionButtons from '~/ui/components/ThemedFormActionButtons'
-import { api } from '~/lib/api'
-import { useArchiveService, useSaveService, useServices } from './services/_hooks'
+import { formatCountryPrice } from '~/lib/countries'
+import { useBusiness } from './settings/_hooks'
+import { useArchiveService, useServices } from './services/_hooks'
 
 export default function ServicesPage() {
   const query = useServices()
-  const categories = useQuery({ queryKey: ['categories'], queryFn: () => api<{ id: string; name: string }[]>('/staff/api/categories') })
-  const save = useSaveService()
   const archive = useArchiveService()
-  const [editing, setEditing] = useState<any>(null)
+  const business = useBusiness()
+  const [search, setSearch] = useState('')
+  const countryIso2 = business.data?.business.countryIso2
+  const currency = business.data?.business.currency
+  const rows = useMemo(() => {
+    const keyword = search.trim().toLowerCase()
+    const services = query.data || []
+    if (!keyword) return services
+    return services.filter((row) => row.name.toLowerCase().includes(keyword))
+  }, [query.data, search])
+
+  function actions(row: { id: string; name: string }) {
+    return (
+      <div className="flex justify-end gap-2">
+        <Link
+          href={`/staff/services/${row.id}`}
+          title="Manage"
+          aria-label={`Manage ${row.name}`}
+          className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 hover:bg-gray-50"
+        >
+          Manage
+        </Link>
+        <ArchiveButton label={row.name} onClick={() => archive.mutate(row.id)} />
+      </div>
+    )
+  }
 
   return (
     <StaffLayout>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Services</h1>
-        <button type="button" className="rounded-md bg-teal-700 px-3 py-2 text-sm text-white" onClick={() => setEditing({ name: '', categoryId: '', durationMinutes: '30', price: '0', taxRate: '0', isActive: true })}>
-          Add service
-        </button>
-      </div>
-      {editing ? (
-        <form
-          className="mb-4 grid gap-3 rounded-xl border border-gray-200 bg-white p-4 md:grid-cols-2"
-          onSubmit={async (event) => {
-            event.preventDefault()
-            await save.mutateAsync({
-              ...editing,
-              categoryId: editing.categoryId || null,
-              durationMinutes: Number(editing.durationMinutes),
-              price: Number(editing.price),
-              taxRate: Number(editing.taxRate),
-            })
-            setEditing(null)
-          }}
+        <Link
+          href="/staff/services/new"
+          className="rounded-md bg-teal-700 px-3 py-2 text-sm text-white"
         >
-          <FormInput label="Name" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
-          <FormSelectWithSearch
-            name="categoryId"
-            label="Category"
-            value={editing.categoryId || ''}
-            onChange={(value) => setEditing({ ...editing, categoryId: value })}
-            clearable
-            options={(categories.data || []).map((item) => ({ value: item.id, label: item.name }))}
-          />
-          <FormInputNumber label="Duration minutes" value={String(editing.durationMinutes)} onChange={(value) => setEditing({ ...editing, durationMinutes: value })} />
-          <FormInputNumber label="Price" allowDecimal value={String(editing.price)} onChange={(value) => setEditing({ ...editing, price: value })} />
-          <FormInputNumber label="Tax rate" allowDecimal value={String(editing.taxRate)} onChange={(value) => setEditing({ ...editing, taxRate: value })} />
-          <label className="flex items-center">
-            <Switch id="serviceActive" checked={!!editing.isActive} onChange={(checked) => setEditing({ ...editing, isActive: checked })} />
-            <span className="ml-2">Active</span>
+          Add service
+        </Link>
+      </div>
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+        <div className="border-b border-gray-200 p-4">
+          <label className="relative block max-w-sm">
+            <FontAwesomeIcon
+              icon={faMagnifyingGlass}
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400"
+            />
+            <input
+              className="w-full rounded-md border border-gray-300 py-2 pl-9 pr-3 text-sm"
+              placeholder="Search services"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
           </label>
-          <ThemedFormActionButtons mode={editing.id ? 'edit' : 'create'} resourceLabel="service" isPending={save.isPending} onCancel={() => setEditing(null)} />
-        </form>
-      ) : null}
-      <ReportTable
-        isLoading={query.isLoading}
-        rows={query.data || []}
-        rowKey={(row) => row.id}
-        emptyTitle="No services yet"
-        columns={[
-          { key: 'name', label: 'Name', render: (row) => row.name },
-          { key: 'duration', label: 'Minutes', render: (row) => row.durationMinutes },
-          { key: 'price', label: 'Price', align: 'right', render: (row) => Number(row.price).toFixed(2) },
-          {
-            key: 'actions',
-            label: '',
-            align: 'right',
-            render: (row) => (
-              <div className="flex justify-end gap-2">
-                <ManageButton label={row.name} onClick={() => setEditing({ ...row, durationMinutes: String(row.durationMinutes), price: String(row.price), taxRate: String(row.taxRate), categoryId: row.categoryId || '', isActive: Boolean(row.isActive) })} />
-                <ArchiveButton label={row.name} onClick={() => archive.mutate(row.id)} />
+        </div>
+        <ReportTable
+          isLoading={query.isLoading}
+          rows={rows}
+          rowKey={(row) => row.id}
+          emptyTitle={search.trim() ? 'No services found' : 'No services yet'}
+          emptyDescription={search.trim() ? 'Try a different search.' : undefined}
+          renderMobileCard={(row) => (
+            <div className="space-y-3">
+              <div>
+                <p className="font-semibold text-gray-900">{row.name}</p>
+                <p className="text-sm text-gray-600">
+                  {formatCountryPrice(Number(row.price), countryIso2, currency)}
+                </p>
+                <p className="text-sm text-gray-500">{row.durationMinutes} mins</p>
               </div>
-            ),
-          },
-        ]}
-      />
+              {actions(row)}
+            </div>
+          )}
+          columns={[
+            {
+              key: 'name',
+              label: 'Name',
+              sortValue: (row) => row.name,
+              render: (row) => <span className="font-semibold">{row.name}</span>,
+            },
+            {
+              key: 'duration',
+              label: 'Minutes',
+              sortValue: (row) => Number(row.durationMinutes),
+              render: (row) => row.durationMinutes,
+            },
+            {
+              key: 'price',
+              label: 'Price',
+              align: 'right',
+              sortValue: (row) => Number(row.price),
+              render: (row) => formatCountryPrice(Number(row.price), countryIso2, currency),
+            },
+            {
+              key: 'actions',
+              label: '',
+              align: 'right',
+              render: (row) => actions(row),
+            },
+          ]}
+        />
+      </div>
     </StaffLayout>
   )
 }

@@ -11,6 +11,7 @@ export function useSetupStatus() {
 
 export function useCompleteSetup() {
   return useMutation({
-    mutationFn: (payload: Record<string, string>) => api('/api/setup', { method: 'POST', body: JSON.stringify(payload) }),
+    mutationFn: (payload: Record<string, string>) =>
+      api('/api/setup', { method: 'POST', body: JSON.stringify(payload) }),
   })
 }

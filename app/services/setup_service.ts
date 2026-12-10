@@ -1,8 +1,8 @@
 import { Exception } from '@adonisjs/core/exceptions'
-import db from '@adonisjs/lucid/services/db'
 import StaffRepository from '#repositories/staff_repository'
 import BusinessRepository from '#repositories/business_repository'
 import CatalogRepository from '#repositories/catalog_repository'
+import CustomerRepository from '#repositories/customer_repository'
 import SettingsService from '#services/settings_service'
 
 type SetupPayload = {
@@ -21,8 +21,6 @@ type SetupPayload = {
   twilioSid?: string
   twilioToken?: string
   twilioFrom?: string
-  stripePublishableKey?: string
-  stripeSecretKey?: string
 }
 
 function totalOf(rows: Array<{ $extras: { total?: number | string } }>) {
@@ -44,23 +42,6 @@ export default class SetupService {
         businessId,
         name: 'Main',
         isDefault: true,
-      })
-    }
-
-    if (totalOf(await BusinessRepository.countTaxes(businessId)) === 0) {
-      await BusinessRepository.createTax({
-        businessId,
-        name: 'GST',
-        rate: 15,
-        isDefault: true,
-      })
-    }
-
-    if (totalOf(await CatalogRepository.countCategories(businessId)) === 0) {
-      await CatalogRepository.createCategory({
-        businessId,
-        name: 'General',
-        isActive: true,
       })
     }
 
@@ -112,6 +93,24 @@ export default class SetupService {
 
     await this.ensureInitialSetup(business.id)
 
+    await CustomerRepository.create({
+      businessId: business.id,
+      fullName: 'Walk-in',
+      email: null,
+      phone: null,
+      notes: 'Walk-in',
+    })
+
+    await CatalogRepository.createService({
+      businessId: business.id,
+      categoryId: null,
+      name: 'Service',
+      durationMinutes: 30,
+      price: 0,
+      taxRate: 0,
+      isActive: true,
+    })
+
     await SettingsService.saveSecrets(business.id, {
       smtpHost: payload.smtpHost,
       smtpPort: payload.smtpPort,
@@ -121,8 +120,6 @@ export default class SetupService {
       twilioSid: payload.twilioSid,
       twilioToken: payload.twilioToken,
       twilioFrom: payload.twilioFrom,
-      stripePublishableKey: payload.stripePublishableKey,
-      stripeSecretKey: payload.stripeSecretKey,
     })
 
     return { business, owner }
@@ -132,5 +129,3 @@ export default class SetupService {
     return process.env.QUIKLY_DATA_DIR
   }
 }
-
-void db

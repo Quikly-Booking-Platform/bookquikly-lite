@@ -1,7 +1,6 @@
 import Business from '#models/business'
 import Branch from '#models/branch'
 import BusinessHour from '#models/business_hour'
-import Tax from '#models/tax'
 
 export default class BusinessRepository {
   static first() {
@@ -14,10 +13,6 @@ export default class BusinessRepository {
 
   static countHours(businessId: string) {
     return BusinessHour.query().where('business_id', businessId).count('* as total')
-  }
-
-  static countTaxes(businessId: string) {
-    return Tax.query().where('business_id', businessId).count('* as total')
   }
 
   static find(id: string) {
@@ -56,17 +51,5 @@ export default class BusinessRepository {
       await BusinessHour.create({ ...row, businessId })
     }
     return this.hours(businessId)
-  }
-
-  static createTax(payload: Partial<Tax>) {
-    return Tax.create(payload)
-  }
-
-  static taxes(businessId: string) {
-    return Tax.query().where('business_id', businessId).orderBy('name', 'asc')
-  }
-
-  static findTax(id: string, businessId: string) {
-    return Tax.query().where('id', id).where('business_id', businessId).first()
   }
 }

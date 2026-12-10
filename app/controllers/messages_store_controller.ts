@@ -8,7 +8,12 @@ export default class MessagesStoreController {
     const businessId = auth.user!.businessId
     const result =
       payload.channel === 'email'
-        ? await NotificationService.sendEmail(businessId, payload.recipient, payload.subject || 'Message', payload.body)
+        ? await NotificationService.sendEmail(
+            businessId,
+            payload.recipient,
+            payload.subject || 'Message',
+            payload.body
+          )
         : await NotificationService.sendSms(businessId, payload.recipient, payload.body)
     return response.json({ data: result })
   }

@@ -23,23 +23,24 @@ export default class PagesController {
     const businessId = ctx.auth.use('staff').user?.businessId
     if (businessId) await SetupService.ensureInitialSetup(businessId)
     const page = ctx.params.page || 'home'
-    const allowed = [
-      'home',
-      'calendar',
-      'customers',
-      'categories',
-      'services',
-      'products',
-      'inventory',
-      'staff',
-      'invoices',
-      'payments',
-      'taxes',
-      'settings',
-    ]
+    const allowed = ['home', 'calendar', 'customers', 'services', 'staff', 'settings']
     if (!allowed.includes(page)) {
       return (ctx.inertia.render as Function)('errors/not_found', {})
     }
     return (ctx.inertia.render as Function)(`staff/${page}`, {})
+  }
+
+  async newService(ctx: HttpContext) {
+    if (await SetupService.needsSetup()) return ctx.response.redirect('/setup')
+    const businessId = ctx.auth.use('staff').user?.businessId
+    if (businessId) await SetupService.ensureInitialSetup(businessId)
+    return (ctx.inertia.render as Function)('staff/service_form', { serviceId: null })
+  }
+
+  async editService(ctx: HttpContext) {
+    if (await SetupService.needsSetup()) return ctx.response.redirect('/setup')
+    const businessId = ctx.auth.use('staff').user?.businessId
+    if (businessId) await SetupService.ensureInitialSetup(businessId)
+    return (ctx.inertia.render as Function)('staff/service_form', { serviceId: ctx.params.id })
   }
 }

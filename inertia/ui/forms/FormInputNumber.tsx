@@ -8,7 +8,15 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange'> & 
   onChange: (value: string) => void
 }
 
-export default function FormInputNumber({ label, error, allowDecimal = false, value, onChange, id, ...props }: Props) {
+export default function FormInputNumber({
+  label,
+  error,
+  allowDecimal = false,
+  value,
+  onChange,
+  id,
+  ...props
+}: Props) {
   const inputId = id || props.name
   return (
     <label className="block text-sm">

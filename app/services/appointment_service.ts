@@ -48,7 +48,12 @@ export default class AppointmentService {
     if (payload.notifyCustomer !== false) {
       const message = `Your booking for ${service.name} is confirmed for ${payload.startsAt}.`
       if (customer.email) {
-        await NotificationService.sendEmail(businessId, customer.email, 'Booking confirmed', message)
+        await NotificationService.sendEmail(
+          businessId,
+          customer.email,
+          'Booking confirmed',
+          message
+        )
       }
       if (customer.phone) {
         await NotificationService.sendSms(businessId, customer.phone, message)

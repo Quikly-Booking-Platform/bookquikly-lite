@@ -20,14 +20,27 @@ export default function StaffPage() {
   const emailError = editing ? emailFieldError(editing.email || '') : ''
   const passwordError = editing ? passwordFieldError(editing.password || '', passwordRequired) : ''
   const confirmError = editing
-    ? confirmPasswordError(editing.password || '', confirmPassword, passwordRequired || Boolean(editing.password))
+    ? confirmPasswordError(
+        editing.password || '',
+        confirmPassword,
+        passwordRequired || Boolean(editing.password)
+      )
     : ''
 
   return (
     <StaffLayout>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Staff</h1>
-        <button type="button" className="rounded-md bg-teal-700 px-3 py-2 text-sm text-white" onClick={() => { setConfirmPassword(''); setTouched({ email: false, password: false, confirm: false }); setAttempted(false); setEditing({ fullName: '', email: '', password: '', role: 'team', isActive: true }) }}>
+        <button
+          type="button"
+          className="rounded-md bg-teal-700 px-3 py-2 text-sm text-white"
+          onClick={() => {
+            setConfirmPassword('')
+            setTouched({ email: false, password: false, confirm: false })
+            setAttempted(false)
+            setEditing({ fullName: '', email: '', password: '', role: 'team', isActive: true })
+          }}
+        >
           Add staff
         </button>
       </div>
@@ -43,7 +56,11 @@ export default function StaffPage() {
             setEditing(null)
           }}
         >
-          <FormInput label="Name" value={editing.fullName} onChange={(e) => setEditing({ ...editing, fullName: e.target.value })} />
+          <FormInput
+            label="Name"
+            value={editing.fullName}
+            onChange={(e) => setEditing({ ...editing, fullName: e.target.value })}
+          />
           <FormInput
             label="Email"
             type="email"
@@ -73,13 +90,25 @@ export default function StaffPage() {
             label="Role"
             value={editing.role}
             onChange={(value) => setEditing({ ...editing, role: value })}
-            options={[{ value: 'owner', label: 'Owner' }, { value: 'team', label: 'Team member' }]}
+            options={[
+              { value: 'owner', label: 'Owner' },
+              { value: 'team', label: 'Team member' },
+            ]}
           />
           <label className="flex items-center">
-            <Switch id="staffActive" checked={!!editing.isActive} onChange={(checked) => setEditing({ ...editing, isActive: checked })} />
+            <Switch
+              id="staffActive"
+              checked={!!editing.isActive}
+              onChange={(checked) => setEditing({ ...editing, isActive: checked })}
+            />
             <span className="ml-2">Active</span>
           </label>
-          <ThemedFormActionButtons mode={editing.id ? 'edit' : 'create'} resourceLabel="staff" isPending={save.isPending} onCancel={() => setEditing(null)} />
+          <ThemedFormActionButtons
+            mode={editing.id ? 'edit' : 'create'}
+            resourceLabel="staff"
+            isPending={save.isPending}
+            onCancel={() => setEditing(null)}
+          />
         </form>
       ) : null}
       <ReportTable
@@ -88,14 +117,34 @@ export default function StaffPage() {
         rowKey={(row) => row.id}
         emptyTitle="No staff yet"
         columns={[
-          { key: 'name', label: 'Name', render: (row) => row.fullName },
-          { key: 'email', label: 'Email', render: (row) => row.email },
-          { key: 'role', label: 'Role', render: (row) => row.role },
+          {
+            key: 'name',
+            label: 'Name',
+            sortValue: (row) => row.fullName,
+            render: (row) => row.fullName,
+          },
+          {
+            key: 'email',
+            label: 'Email',
+            sortValue: (row) => row.email,
+            render: (row) => row.email,
+          },
+          { key: 'role', label: 'Role', sortValue: (row) => row.role, render: (row) => row.role },
           {
             key: 'actions',
             label: '',
             align: 'right',
-            render: (row) => <ManageButton label={row.fullName} onClick={() => { setConfirmPassword(''); setTouched({ email: false, password: false, confirm: false }); setAttempted(false); setEditing({ ...row, password: '', isActive: Boolean(row.isActive) }) }} />,
+            render: (row) => (
+              <ManageButton
+                label={row.fullName}
+                onClick={() => {
+                  setConfirmPassword('')
+                  setTouched({ email: false, password: false, confirm: false })
+                  setAttempted(false)
+                  setEditing({ ...row, password: '', isActive: Boolean(row.isActive) })
+                }}
+              />
+            ),
           },
         ]}
       />

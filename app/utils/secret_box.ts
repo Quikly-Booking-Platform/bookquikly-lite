@@ -1,7 +1,9 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
 
 function keyBytes() {
-  return createHash('sha256').update(process.env.APP_KEY || '').digest()
+  return createHash('sha256')
+    .update(process.env.APP_KEY || '')
+    .digest()
 }
 
 export function encryptSecret(value: string): string {

@@ -6,12 +6,18 @@ import Switch from '~/ui/components/Switch'
 import ThemeToggle from '~/ui/components/ThemeToggle'
 import { countrySelectOptions, findCountry } from '~/lib/countries'
 import { timezoneSelectOptions } from '~/lib/timezones'
-import { useBusiness, useIntegrations, useSaveBusiness, useSaveHours, useSaveIntegrations } from './settings/_hooks'
+import {
+  useBusiness,
+  useIntegrations,
+  useSaveBusiness,
+  useSaveHours,
+  useSaveIntegrations,
+} from './settings/_hooks'
 import { api } from '~/lib/api'
 
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const settingsTabs = ['Business', 'Hours', 'Integrations'] as const
-const integrationTabs = ['SMTP', 'Twilio', 'Stripe'] as const
+const integrationTabs = ['SMTP', 'Twilio'] as const
 
 export default function SettingsPage() {
   const businessQuery = useBusiness()
@@ -19,13 +25,22 @@ export default function SettingsPage() {
   const saveBusiness = useSaveBusiness()
   const saveHours = useSaveHours()
   const saveIntegrations = useSaveIntegrations()
-  const [business, setBusiness] = useState({ name: '', timezone: '', countryIso2: '', currency: '', logoPath: '' })
+  const [business, setBusiness] = useState({
+    name: '',
+    timezone: '',
+    countryIso2: '',
+    currency: '',
+    logoPath: '',
+  })
   const [hours, setHours] = useState<any[]>([])
   const [integrations, setIntegrations] = useState<any>(null)
   const [message, setMessage] = useState('')
   const [tab, setTab] = useState<(typeof settingsTabs)[number]>('Business')
   const [integrationTab, setIntegrationTab] = useState<(typeof integrationTabs)[number]>('SMTP')
-  const countries = useMemo(() => countrySelectOptions(business.countryIso2), [business.countryIso2])
+  const countries = useMemo(
+    () => countrySelectOptions(business.countryIso2),
+    [business.countryIso2]
+  )
   const timezones = useMemo(() => timezoneSelectOptions(business.timezone), [business.timezone])
 
   useEffect(() => {
@@ -37,13 +52,15 @@ export default function SettingsPage() {
         currency: businessQuery.data.business.currency,
         logoPath: businessQuery.data.business.logoPath || '',
       })
-      setHours(businessQuery.data.hours.map((hour) => ({ ...hour, isClosed: Boolean(hour.isClosed) })))
+      setHours(
+        businessQuery.data.hours.map((hour) => ({ ...hour, isClosed: Boolean(hour.isClosed) }))
+      )
     }
   }, [businessQuery.data])
 
   useEffect(() => {
     if (integrationsQuery.data) {
-      setIntegrations({ ...integrationsQuery.data, smtpPassword: '', twilioToken: '', stripeSecretKey: '' })
+      setIntegrations({ ...integrationsQuery.data, smtpPassword: '', twilioToken: '' })
     }
   }, [integrationsQuery.data])
 
@@ -60,7 +77,11 @@ export default function SettingsPage() {
         <ThemeToggle />
       </div>
       {message ? <p className="mb-3 text-sm text-teal-800">{message}</p> : null}
-      <div className="mb-4 flex gap-1 rounded-lg bg-gray-100 p-1" role="tablist" aria-label="Settings">
+      <div
+        className="mb-4 flex gap-1 rounded-lg bg-gray-100 p-1"
+        role="tablist"
+        aria-label="Settings"
+      >
         {settingsTabs.map((item) => (
           <button
             key={item}
@@ -83,7 +104,11 @@ export default function SettingsPage() {
             await saveBusinessDetails()
           }}
         >
-          <FormInput label="Business name" value={business.name} onChange={(e) => setBusiness({ ...business, name: e.target.value })} />
+          <FormInput
+            label="Business name"
+            value={business.name}
+            onChange={(e) => setBusiness({ ...business, name: e.target.value })}
+          />
           <FormSelectWithSearch
             name="timezone"
             label="Timezone"
@@ -110,7 +135,11 @@ export default function SettingsPage() {
             }}
             options={countries}
           />
-          <FormInput label="Currency" value={business.currency} onChange={(e) => setBusiness({ ...business, currency: e.target.value })} />
+          <FormInput
+            label="Currency"
+            value={business.currency}
+            onChange={(e) => setBusiness({ ...business, currency: e.target.value })}
+          />
           <label className="text-sm">
             <span className="mb-1 block font-medium">Logo</span>
             <input
@@ -121,12 +150,17 @@ export default function SettingsPage() {
                 if (!file) return
                 const body = new FormData()
                 body.append('file', file)
-                const result = await api<{ path: string }>('/staff/api/uploads', { method: 'POST', body })
+                const result = await api<{ path: string }>('/staff/api/uploads', {
+                  method: 'POST',
+                  body,
+                })
                 setBusiness((current) => ({ ...current, logoPath: result.path }))
               }}
             />
           </label>
-          <button type="submit" className="rounded-md bg-teal-700 px-4 py-2 text-sm text-white">Save changes</button>
+          <button type="submit" className="rounded-md bg-teal-700 px-4 py-2 text-sm text-white">
+            Save changes
+          </button>
         </form>
       ) : null}
 
@@ -141,15 +175,45 @@ export default function SettingsPage() {
           {hours.map((hour, index) => (
             <div key={hour.weekday} className="grid grid-cols-4 items-center gap-2 text-sm">
               <span>{days[hour.weekday]}</span>
-              <FormInput label="Opens" value={hour.opensAt} onChange={(e) => setHours(hours.map((item, i) => i === index ? { ...item, opensAt: e.target.value } : item))} />
-              <FormInput label="Closes" value={hour.closesAt} onChange={(e) => setHours(hours.map((item, i) => i === index ? { ...item, closesAt: e.target.value } : item))} />
+              <FormInput
+                label="Opens"
+                value={hour.opensAt}
+                onChange={(e) =>
+                  setHours(
+                    hours.map((item, i) =>
+                      i === index ? { ...item, opensAt: e.target.value } : item
+                    )
+                  )
+                }
+              />
+              <FormInput
+                label="Closes"
+                value={hour.closesAt}
+                onChange={(e) =>
+                  setHours(
+                    hours.map((item, i) =>
+                      i === index ? { ...item, closesAt: e.target.value } : item
+                    )
+                  )
+                }
+              />
               <label className="flex items-center">
-                <Switch id={`closed-${hour.weekday}`} checked={!!hour.isClosed} onChange={(checked) => setHours(hours.map((item, i) => i === index ? { ...item, isClosed: checked } : item))} />
+                <Switch
+                  id={`closed-${hour.weekday}`}
+                  checked={!!hour.isClosed}
+                  onChange={(checked) =>
+                    setHours(
+                      hours.map((item, i) => (i === index ? { ...item, isClosed: checked } : item))
+                    )
+                  }
+                />
                 <span className="ml-2">Closed</span>
               </label>
             </div>
           ))}
-          <button type="submit" className="rounded-md bg-teal-700 px-4 py-2 text-sm text-white">Save changes</button>
+          <button type="submit" className="rounded-md bg-teal-700 px-4 py-2 text-sm text-white">
+            Save changes
+          </button>
         </form>
       ) : null}
 
@@ -167,7 +231,11 @@ export default function SettingsPage() {
             }
           }}
         >
-          <div className="flex gap-1 rounded-lg bg-gray-100 p-1" role="tablist" aria-label="Integrations">
+          <div
+            className="flex gap-1 rounded-lg bg-gray-100 p-1"
+            role="tablist"
+            aria-label="Integrations"
+          >
             {integrationTabs.map((item) => (
               <button
                 key={item}
@@ -185,19 +253,52 @@ export default function SettingsPage() {
           {integrationTab === 'SMTP' ? (
             <div className="grid gap-3 md:grid-cols-2" role="tabpanel">
               <label className="flex items-center md:col-span-2">
-                <Switch id="emailEnabled" checked={!!integrations.emailEnabled} onChange={(checked) => setIntegrations({ ...integrations, emailEnabled: checked })} />
+                <Switch
+                  id="emailEnabled"
+                  checked={!!integrations.emailEnabled}
+                  onChange={(checked) =>
+                    setIntegrations({ ...integrations, emailEnabled: checked })
+                  }
+                />
                 <span className="ml-2">Enable email</span>
               </label>
               {integrations.emailEnabled ? (
                 <>
-                  <FormInput label="SMTP host" value={integrations.smtpHost} onChange={(e) => setIntegrations({ ...integrations, smtpHost: e.target.value })} />
-                  <FormInput label="SMTP port" value={integrations.smtpPort} onChange={(e) => setIntegrations({ ...integrations, smtpPort: e.target.value })} />
-                  <FormInput label="SMTP username" value={integrations.smtpUsername} onChange={(e) => setIntegrations({ ...integrations, smtpUsername: e.target.value })} />
-                  <FormInput label="SMTP password" type="password" value={integrations.smtpPassword} onChange={(e) => setIntegrations({ ...integrations, smtpPassword: e.target.value })} />
-                  <FormInput label="SMTP from address" value={integrations.smtpFrom} onChange={(e) => setIntegrations({ ...integrations, smtpFrom: e.target.value })} />
+                  <FormInput
+                    label="SMTP host"
+                    value={integrations.smtpHost}
+                    onChange={(e) => setIntegrations({ ...integrations, smtpHost: e.target.value })}
+                  />
+                  <FormInput
+                    label="SMTP port"
+                    value={integrations.smtpPort}
+                    onChange={(e) => setIntegrations({ ...integrations, smtpPort: e.target.value })}
+                  />
+                  <FormInput
+                    label="SMTP username"
+                    value={integrations.smtpUsername}
+                    onChange={(e) =>
+                      setIntegrations({ ...integrations, smtpUsername: e.target.value })
+                    }
+                  />
+                  <FormInput
+                    label="SMTP password"
+                    type="password"
+                    value={integrations.smtpPassword}
+                    onChange={(e) =>
+                      setIntegrations({ ...integrations, smtpPassword: e.target.value })
+                    }
+                  />
+                  <FormInput
+                    label="SMTP from address"
+                    value={integrations.smtpFrom}
+                    onChange={(e) => setIntegrations({ ...integrations, smtpFrom: e.target.value })}
+                  />
                 </>
               ) : (
-                <p className="text-sm text-gray-600 md:col-span-2">Turn on email to edit SMTP settings.</p>
+                <p className="text-sm text-gray-600 md:col-span-2">
+                  Turn on email to edit SMTP settings.
+                </p>
               )}
             </div>
           ) : null}
@@ -205,39 +306,52 @@ export default function SettingsPage() {
           {integrationTab === 'Twilio' ? (
             <div className="grid gap-3 md:grid-cols-2" role="tabpanel">
               <label className="flex items-center md:col-span-2">
-                <Switch id="smsEnabled" checked={!!integrations.smsEnabled} onChange={(checked) => setIntegrations({ ...integrations, smsEnabled: checked })} />
+                <Switch
+                  id="smsEnabled"
+                  checked={!!integrations.smsEnabled}
+                  onChange={(checked) => setIntegrations({ ...integrations, smsEnabled: checked })}
+                />
                 <span className="ml-2">Enable SMS</span>
               </label>
               {integrations.smsEnabled ? (
                 <>
-                  <FormInput label="Twilio account SID" value={integrations.twilioSid} onChange={(e) => setIntegrations({ ...integrations, twilioSid: e.target.value })} />
-                  <FormInput label="Twilio auth token" type="password" value={integrations.twilioToken} onChange={(e) => setIntegrations({ ...integrations, twilioToken: e.target.value })} />
-                  <FormInput label="Twilio from number" value={integrations.twilioFrom} onChange={(e) => setIntegrations({ ...integrations, twilioFrom: e.target.value })} />
+                  <FormInput
+                    label="Twilio account SID"
+                    value={integrations.twilioSid}
+                    onChange={(e) =>
+                      setIntegrations({ ...integrations, twilioSid: e.target.value })
+                    }
+                  />
+                  <FormInput
+                    label="Twilio auth token"
+                    type="password"
+                    value={integrations.twilioToken}
+                    onChange={(e) =>
+                      setIntegrations({ ...integrations, twilioToken: e.target.value })
+                    }
+                  />
+                  <FormInput
+                    label="Twilio from number"
+                    value={integrations.twilioFrom}
+                    onChange={(e) =>
+                      setIntegrations({ ...integrations, twilioFrom: e.target.value })
+                    }
+                  />
                 </>
               ) : (
-                <p className="text-sm text-gray-600 md:col-span-2">Turn on SMS to edit Twilio settings.</p>
+                <p className="text-sm text-gray-600 md:col-span-2">
+                  Turn on SMS to edit Twilio settings.
+                </p>
               )}
             </div>
           ) : null}
 
-          {integrationTab === 'Stripe' ? (
-            <div className="grid gap-3 md:grid-cols-2" role="tabpanel">
-              <label className="flex items-center md:col-span-2">
-                <Switch id="stripeEnabled" checked={!!integrations.stripeEnabled} onChange={(checked) => setIntegrations({ ...integrations, stripeEnabled: checked })} />
-                <span className="ml-2">Enable card payments</span>
-              </label>
-              {integrations.stripeEnabled ? (
-                <>
-                  <FormInput label="Stripe publishable key" value={integrations.stripePublishableKey} onChange={(e) => setIntegrations({ ...integrations, stripePublishableKey: e.target.value })} />
-                  <FormInput label="Stripe secret key" type="password" value={integrations.stripeSecretKey} onChange={(e) => setIntegrations({ ...integrations, stripeSecretKey: e.target.value })} />
-                </>
-              ) : (
-                <p className="text-sm text-gray-600 md:col-span-2">Turn on card payments to edit Stripe settings.</p>
-              )}
-            </div>
-          ) : null}
-
-          <button type="submit" className="w-fit rounded-md bg-teal-700 px-4 py-2 text-sm text-white">Save changes</button>
+          <button
+            type="submit"
+            className="w-fit rounded-md bg-teal-700 px-4 py-2 text-sm text-white"
+          >
+            Save changes
+          </button>
         </form>
       ) : null}
     </StaffLayout>

@@ -27,7 +27,6 @@ export const integrationsValidator = vine.compile(
   vine.object({
     emailEnabled: vine.boolean(),
     smsEnabled: vine.boolean(),
-    stripeEnabled: vine.boolean(),
     smtpHost: vine.string().trim().optional().nullable(),
     smtpPort: vine.string().trim().optional().nullable(),
     smtpUsername: vine.string().trim().optional().nullable(),
@@ -36,8 +35,6 @@ export const integrationsValidator = vine.compile(
     twilioSid: vine.string().trim().optional().nullable(),
     twilioToken: vine.string().optional().nullable(),
     twilioFrom: vine.string().trim().optional().nullable(),
-    stripePublishableKey: vine.string().trim().optional().nullable(),
-    stripeSecretKey: vine.string().trim().optional().nullable(),
   })
 )
 

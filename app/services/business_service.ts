@@ -12,7 +12,13 @@ export default class BusinessService {
 
   static async update(
     businessId: string,
-    payload: { name: string; timezone: string; countryIso2: string; currency: string; logoPath?: string | null }
+    payload: {
+      name: string
+      timezone: string
+      countryIso2: string
+      currency: string
+      logoPath?: string | null
+    }
   ) {
     const business = await BusinessRepository.find(businessId)
     if (!business) throw new Exception('Business not found', { status: 404 })

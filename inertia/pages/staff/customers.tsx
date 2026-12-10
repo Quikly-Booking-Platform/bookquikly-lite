@@ -15,7 +15,11 @@ export default function CustomersPage() {
     <StaffLayout>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Customers</h1>
-        <button type="button" className="rounded-md bg-teal-700 px-3 py-2 text-sm text-white" onClick={() => setEditing({ fullName: '', email: '', phone: '', notes: '' })}>
+        <button
+          type="button"
+          className="rounded-md bg-teal-700 px-3 py-2 text-sm text-white"
+          onClick={() => setEditing({ fullName: '', email: '', phone: '', notes: '' })}
+        >
           Add customer
         </button>
       </div>
@@ -28,11 +32,33 @@ export default function CustomersPage() {
             setEditing(null)
           }}
         >
-          <FormInput label="Name" value={editing.fullName} onChange={(e) => setEditing({ ...editing, fullName: e.target.value })} />
-          <FormInput label="Email" type="email" value={editing.email || ''} onChange={(e) => setEditing({ ...editing, email: e.target.value })} />
-          <FormInput label="Phone" value={editing.phone || ''} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} />
-          <FormInput label="Notes" value={editing.notes || ''} onChange={(e) => setEditing({ ...editing, notes: e.target.value })} />
-          <ThemedFormActionButtons mode={editing.id ? 'edit' : 'create'} resourceLabel="customer" isPending={save.isPending} onCancel={() => setEditing(null)} />
+          <FormInput
+            label="Name"
+            value={editing.fullName}
+            onChange={(e) => setEditing({ ...editing, fullName: e.target.value })}
+          />
+          <FormInput
+            label="Email"
+            type="email"
+            value={editing.email || ''}
+            onChange={(e) => setEditing({ ...editing, email: e.target.value })}
+          />
+          <FormInput
+            label="Phone"
+            value={editing.phone || ''}
+            onChange={(e) => setEditing({ ...editing, phone: e.target.value })}
+          />
+          <FormInput
+            label="Notes"
+            value={editing.notes || ''}
+            onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
+          />
+          <ThemedFormActionButtons
+            mode={editing.id ? 'edit' : 'create'}
+            resourceLabel="customer"
+            isPending={save.isPending}
+            onCancel={() => setEditing(null)}
+          />
         </form>
       ) : null}
       <ReportTable
@@ -41,9 +67,24 @@ export default function CustomersPage() {
         rowKey={(row) => row.id}
         emptyTitle="No customers yet"
         columns={[
-          { key: 'name', label: 'Name', render: (row) => row.fullName },
-          { key: 'email', label: 'Email', render: (row) => row.email || '' },
-          { key: 'phone', label: 'Phone', render: (row) => row.phone || '' },
+          {
+            key: 'name',
+            label: 'Name',
+            sortValue: (row) => row.fullName,
+            render: (row) => row.fullName,
+          },
+          {
+            key: 'email',
+            label: 'Email',
+            sortValue: (row) => row.email || '',
+            render: (row) => row.email || '',
+          },
+          {
+            key: 'phone',
+            label: 'Phone',
+            sortValue: (row) => row.phone || '',
+            render: (row) => row.phone || '',
+          },
           {
             key: 'actions',
             label: '',

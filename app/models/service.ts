@@ -23,6 +23,21 @@ export default class Service extends BaseAppModel {
   declare taxRate: number
 
   @column()
+  declare description: string | null
+
+  @column()
+  declare imagePath: string | null
+
+  @column()
+  declare isPublic: boolean
+
+  @column()
+  declare introPriceEnabled: boolean
+
+  @column()
+  declare introPrice: number | null
+
+  @column()
   declare isActive: boolean
 
   @column()

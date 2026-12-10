@@ -52,7 +52,11 @@ export default function LoginPage() {
           onBlur={() => setTouched((current) => ({ ...current, password: true }))}
         />
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        <button type="submit" className="rounded-md bg-teal-700 px-4 py-2 text-sm text-white" disabled={login.isPending}>
+        <button
+          type="submit"
+          className="rounded-md bg-teal-700 px-4 py-2 text-sm text-white"
+          disabled={login.isPending}
+        >
           {login.isPending ? 'Signing in...' : 'Sign in'}
         </button>
       </form>

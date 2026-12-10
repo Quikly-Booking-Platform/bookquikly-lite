@@ -12,8 +12,6 @@ const SECRET_KEYS = [
   'twilioSid',
   'twilioToken',
   'twilioFrom',
-  'stripePublishableKey',
-  'stripeSecretKey',
 ] as const
 
 export type IntegrationSecrets = Partial<Record<(typeof SECRET_KEYS)[number], string>>
@@ -51,7 +49,6 @@ export default class SettingsService {
     return {
       emailEnabled: Boolean(business?.emailEnabled),
       smsEnabled: Boolean(business?.smsEnabled),
-      stripeEnabled: Boolean(business?.stripeEnabled),
       smtpHost: secrets.smtpHost || '',
       smtpPort: secrets.smtpPort || '',
       smtpUsername: secrets.smtpUsername || '',
@@ -60,14 +57,12 @@ export default class SettingsService {
       twilioSid: secrets.twilioSid || '',
       twilioTokenSet: Boolean(secrets.twilioToken),
       twilioFrom: secrets.twilioFrom || '',
-      stripePublishableKey: secrets.stripePublishableKey || '',
-      stripeSecretSet: Boolean(secrets.stripeSecretKey),
     }
   }
 
   static async updateIntegrations(
     businessId: string,
-    payload: IntegrationSecrets & { emailEnabled: boolean; smsEnabled: boolean; stripeEnabled: boolean }
+    payload: IntegrationSecrets & { emailEnabled: boolean; smsEnabled: boolean }
   ) {
     const business = await BusinessRepository.find(businessId)
     if (!business) {
@@ -76,18 +71,17 @@ export default class SettingsService {
     await this.saveSecrets(businessId, payload)
     const secrets = await this.getSecrets(businessId)
     if (payload.emailEnabled && (!secrets.smtpHost || !secrets.smtpPort || !secrets.smtpFrom)) {
-      throw new Exception('Save SMTP host, port, and from address before enabling email.', { status: 422 })
+      throw new Exception('Save SMTP host, port, and from address before enabling email.', {
+        status: 422,
+      })
     }
     if (payload.smsEnabled && (!secrets.twilioSid || !secrets.twilioToken || !secrets.twilioFrom)) {
       throw new Exception('Save Twilio credentials before enabling SMS.', { status: 422 })
     }
-    if (payload.stripeEnabled && (!secrets.stripePublishableKey || !secrets.stripeSecretKey)) {
-      throw new Exception('Save Stripe keys before enabling card payments.', { status: 422 })
-    }
     await BusinessRepository.update(business, {
       emailEnabled: payload.emailEnabled,
       smsEnabled: payload.smsEnabled,
-      stripeEnabled: payload.stripeEnabled,
+      stripeEnabled: false,
     })
     return this.publicIntegrations(businessId)
   }

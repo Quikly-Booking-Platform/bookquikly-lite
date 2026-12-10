@@ -739,6 +739,474 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
   color: #94a3b8;
 }
 
+.quikly-datepicker-field,
+.quikly-datepicker-field .react-datepicker__input-container {
+  display: block;
+  width: 100%;
+}
+
+.quikly-datepicker-popper,
+#quikly-datepicker-portal {
+  z-index: 9999;
+}
+
+#quikly-datepicker-portal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.quikly-datepicker {
+  border-color: #d1d5db;
+  background: #fff;
+  color: #111827;
+  font-family: inherit;
+}
+
+.quikly-datepicker .react-datepicker__header {
+  background: #f3f4f6;
+  border-bottom-color: #d1d5db;
+}
+
+.quikly-datepicker .react-datepicker__current-month,
+.quikly-datepicker .react-datepicker__day-name,
+.quikly-datepicker .react-datepicker__day,
+.quikly-datepicker .react-datepicker__time-list-item {
+  color: #111827;
+}
+
+.quikly-datepicker .react-datepicker__day:hover,
+.quikly-datepicker .react-datepicker__time-list-item:hover {
+  background: #e5e7eb;
+}
+
+.quikly-datepicker .react-datepicker__day--selected,
+.quikly-datepicker .react-datepicker__day--keyboard-selected,
+.quikly-datepicker .react-datepicker__time-list-item--selected {
+  background: #111827;
+  color: #fff;
+}
+
+.quikly-datepicker .react-datepicker__day--today {
+  font-weight: 700;
+}
+
+.dark .quikly-datepicker,
+.dark .quikly-datepicker .react-datepicker__header,
+.dark .quikly-datepicker .react-datepicker__time-container,
+.dark .quikly-datepicker .react-datepicker__time,
+.dark .quikly-datepicker .react-datepicker__time-box {
+  background: #1e293b;
+  color: #e5e7eb;
+  border-color: #334155;
+}
+
+.dark .quikly-datepicker .react-datepicker__current-month,
+.dark .quikly-datepicker .react-datepicker__day-name,
+.dark .quikly-datepicker .react-datepicker__day,
+.dark .quikly-datepicker .react-datepicker__time-list-item {
+  color: #e5e7eb;
+}
+
+.dark .quikly-datepicker .react-datepicker__day:hover,
+.dark .quikly-datepicker .react-datepicker__time-list-item:hover {
+  background: #334155;
+}
+
+.dark .quikly-datepicker .react-datepicker__day--selected,
+.dark .quikly-datepicker .react-datepicker__day--keyboard-selected,
+.dark .quikly-datepicker .react-datepicker__time-list-item--selected {
+  background: #fff;
+  color: #111827;
+}
+
+.gcal-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(17, 17, 17, 0.28);
+}
+
+.gcal-modal {
+  width: min(448px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  border-radius: 24px;
+  background: #fff;
+  color: #3c4043;
+  box-shadow: 0 8px 28px rgba(60, 64, 67, 0.28);
+  padding: 8px 24px 20px;
+}
+
+.gcal-modal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  color: #5f6368;
+}
+
+.gcal-modal-grip {
+  width: 16px;
+  height: 16px;
+}
+
+.gcal-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #5f6368;
+}
+
+.gcal-modal-close:hover {
+  background: #f3f4f6;
+}
+
+.gcal-modal-title {
+  margin: 4px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #111827;
+  font-size: 22px;
+  font-weight: 400;
+  color: #111827;
+}
+
+.gcal-modal-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.gcal-modal-tabs span {
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: #3c4043;
+}
+
+.gcal-modal-tabs span.is-active {
+  background: #e5e7eb;
+  color: #111827;
+  font-weight: 500;
+}
+
+.gcal-modal-row {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 8px 0;
+}
+
+.gcal-modal-row > svg {
+  margin-top: 10px;
+  color: #5f6368;
+}
+
+.gcal-modal-row:has(.gcal-modal-notes) > svg {
+  margin-top: 10px;
+}
+
+.gcal-modal-when {
+  margin: 0 0 2px;
+  font-size: 14px;
+  color: #111827;
+}
+
+.gcal-modal-meta {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #6b7280;
+  text-transform: capitalize;
+}
+
+.gcal-modal-notes {
+  display: block;
+  font-size: 14px;
+}
+
+.gcal-modal-notes textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.gcal-modal-error {
+  margin: 8px 0 0 36px;
+  font-size: 13px;
+  color: #111827;
+}
+
+.gcal-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.gcal-modal-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gcal-modal-secondary button {
+  border: 0;
+  background: transparent;
+  color: #111827;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.gcal-modal-save {
+  margin-left: auto;
+  border: 0;
+  border-radius: 999px;
+  background: #111827;
+  color: #fff;
+  padding: 8px 22px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.gcal-modal-save:disabled {
+  opacity: 0.6;
+}
+
+.dark .gcal-modal {
+  background: #1e293b;
+  color: #e5e7eb;
+}
+
+.dark .gcal-modal-title,
+.dark .gcal-modal-when,
+.dark .gcal-modal-secondary button,
+.dark .gcal-modal-error {
+  color: #e5e7eb;
+  border-bottom-color: #e5e7eb;
+}
+
+.dark .gcal-modal-tabs span.is-active {
+  background: #334155;
+  color: #fff;
+}
+
+.dark .gcal-modal-close:hover {
+  background: #334155;
+}
+
+.dark .gcal-modal-save {
+  background: #fff;
+  color: #111827;
+}
+
+.dark .gcal-modal-notes textarea {
+  background: #0f172a;
+  color: #e5e7eb;
+  border-color: #334155;
+}
+
+.gcal-customer-value {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.gcal-customer-toggle {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 14px;
+  color: #111827;
+}
+
+.gcal-customer-clear,
+.gcal-customer-search button {
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  padding: 8px 10px;
+}
+
+.gcal-customer-menu {
+  margin-top: 4px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fff;
+  padding: 8px;
+}
+
+.gcal-customer-search {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+
+.gcal-customer-search input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 6px 8px;
+  font-size: 14px;
+}
+
+.gcal-customer-list {
+  max-height: 220px;
+  overflow: auto;
+}
+
+.gcal-customer-list button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 14px;
+}
+
+.gcal-customer-list button:hover,
+.gcal-customer-list button.is-selected {
+  background: #f3f4f6;
+}
+
+.gcal-customer-list small {
+  color: #6b7280;
+}
+
+.gcal-customer-empty {
+  display: flex;
+  justify-content: center;
+  border: 1px dashed #d1d5db;
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.gcal-customer-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: #111827;
+  color: #fff;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.gcal-customer-create {
+  display: grid;
+  gap: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.gcal-customer-create label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.gcal-customer-create input {
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.gcal-customer-create-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.gcal-customer-back {
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.gcal-customer-submit {
+  border: 0;
+  border-radius: 6px;
+  background: #111827;
+  color: #fff;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.gcal-customer-submit:disabled {
+  opacity: 0.6;
+}
+
+.gcal-customer-error {
+  margin: 0;
+  font-size: 13px;
+  color: #111827;
+}
+
+.dark .gcal-customer-value,
+.dark .gcal-customer-menu,
+.dark .gcal-customer-create,
+.dark .gcal-customer-back {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e5e7eb;
+}
+
+.dark .gcal-customer-toggle,
+.dark .gcal-customer-list button,
+.dark .gcal-customer-create label {
+  color: #e5e7eb;
+}
+
+.dark .gcal-customer-list button:hover,
+.dark .gcal-customer-list button.is-selected {
+  background: #334155;
+}
+
+.dark .gcal-customer-add,
+.dark .gcal-customer-submit {
+  background: #fff;
+  color: #111827;
+}
+
+.rich-text-email-content [data-slate-placeholder] {
+  color: #9ca3af;
+  opacity: 1 !important;
+}
+
 @media (max-width: 900px) {
   .gcal-body {
     flex-direction: column;

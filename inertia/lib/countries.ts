@@ -35,7 +35,12 @@ export const COUNTRIES: Country[] = [
   { iso2: 'ba', name: 'Bosnia and Herzegovina', timezone: 'Europe/Sarajevo', currency: 'BAM' },
   { iso2: 'bw', name: 'Botswana', timezone: 'Africa/Gaborone', currency: 'BWP' },
   { iso2: 'br', name: 'Brazil', timezone: 'America/Sao_Paulo', currency: 'BRL' },
-  { iso2: 'io', name: 'British Indian Ocean Territory', timezone: 'Indian/Chagos', currency: 'USD' },
+  {
+    iso2: 'io',
+    name: 'British Indian Ocean Territory',
+    timezone: 'Indian/Chagos',
+    currency: 'USD',
+  },
   { iso2: 'bn', name: 'Brunei', timezone: 'Asia/Brunei', currency: 'BND' },
   { iso2: 'bg', name: 'Bulgaria', timezone: 'Europe/Sofia', currency: 'BGN' },
   { iso2: 'bf', name: 'Burkina Faso', timezone: 'Africa/Ouagadougou', currency: 'XOF' },
@@ -190,7 +195,12 @@ export const COUNTRIES: Country[] = [
   { iso2: 'lc', name: 'Saint Lucia', timezone: 'America/St_Lucia', currency: 'XCD' },
   { iso2: 'mf', name: 'Saint Martin', timezone: 'America/Marigot', currency: 'EUR' },
   { iso2: 'pm', name: 'Saint Pierre and Miquelon', timezone: 'America/Miquelon', currency: 'EUR' },
-  { iso2: 'vc', name: 'Saint Vincent and the Grenadines', timezone: 'America/St_Vincent', currency: 'XCD' },
+  {
+    iso2: 'vc',
+    name: 'Saint Vincent and the Grenadines',
+    timezone: 'America/St_Vincent',
+    currency: 'XCD',
+  },
   { iso2: 'ws', name: 'Samoa', timezone: 'Pacific/Apia', currency: 'WST' },
   { iso2: 'sm', name: 'San Marino', timezone: 'Europe/San_Marino', currency: 'EUR' },
   { iso2: 'st', name: 'Sao Tome and Principe', timezone: 'Africa/Sao_Tome', currency: 'STN' },
@@ -253,6 +263,25 @@ export const COUNTRIES: Country[] = [
 export function findCountry(iso2: string) {
   const code = iso2.trim().toLowerCase()
   return COUNTRIES.find((country) => country.iso2 === code)
+}
+
+export function formatCountryPrice(
+  amount: number,
+  countryIso2?: string,
+  fallbackCurrency?: string
+) {
+  const country = countryIso2 ? findCountry(countryIso2) : undefined
+  const currency = country?.currency || fallbackCurrency || ''
+  if (!currency) return amount.toFixed(2)
+  try {
+    return new Intl.NumberFormat(country ? `en-${country.iso2.toUpperCase()}` : undefined, {
+      style: 'currency',
+      currency,
+      currencyDisplay: 'narrowSymbol',
+    }).format(amount)
+  } catch {
+    return `${currency} ${amount.toFixed(2)}`
+  }
 }
 
 export function countrySelectOptions(current?: string) {

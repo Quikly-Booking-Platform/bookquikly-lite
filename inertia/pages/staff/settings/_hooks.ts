@@ -19,7 +19,8 @@ export function useIntegrations() {
 export function useSaveBusiness() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (payload: unknown) => api('/staff/api/business', { method: 'PUT', body: JSON.stringify(payload) }),
+    mutationFn: (payload: unknown) =>
+      api('/staff/api/business', { method: 'PUT', body: JSON.stringify(payload) }),
     onSuccess: () => client.invalidateQueries({ queryKey: ['business'] }),
   })
 }
@@ -27,7 +28,8 @@ export function useSaveBusiness() {
 export function useSaveHours() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (hours: unknown) => api('/staff/api/hours', { method: 'PUT', body: JSON.stringify({ hours }) }),
+    mutationFn: (hours: unknown) =>
+      api('/staff/api/hours', { method: 'PUT', body: JSON.stringify({ hours }) }),
     onSuccess: () => client.invalidateQueries({ queryKey: ['business'] }),
   })
 }
@@ -35,7 +37,8 @@ export function useSaveHours() {
 export function useSaveIntegrations() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (payload: unknown) => api('/staff/api/integrations', { method: 'PUT', body: JSON.stringify(payload) }),
+    mutationFn: (payload: unknown) =>
+      api('/staff/api/integrations', { method: 'PUT', body: JSON.stringify(payload) }),
     onSuccess: () => client.invalidateQueries({ queryKey: ['integrations'] }),
   })
 }

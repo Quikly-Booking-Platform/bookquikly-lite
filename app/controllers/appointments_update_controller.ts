@@ -7,6 +7,8 @@ export default class AppointmentsUpdateController {
   async handle({ auth, request, params, response }: HttpContext) {
     const { id } = await idParamValidator.validate(params)
     const payload = await request.validateUsing(appointmentValidator)
-    return response.json({ data: await AppointmentService.update(id, auth.user!.businessId, payload) })
+    return response.json({
+      data: await AppointmentService.update(id, auth.user!.businessId, payload),
+    })
   }
 }

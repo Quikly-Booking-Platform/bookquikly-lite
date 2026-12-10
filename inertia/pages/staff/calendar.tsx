@@ -1,16 +1,27 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Calendar, dayjsLocalizer, type View } from 'react-big-calendar'
 import Select from 'react-select'
 import dayjs from 'dayjs'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import {
+  faAlignLeft,
+  faClock,
+  faGripLines,
+  faScissors,
+  faUser,
+  faUserTie,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
 import 'react-big-calendar/lib/css/react-big-calendar.css'
 import StaffLayout from '~/layouts/StaffLayout'
-import FormInput from '~/ui/forms/FormInput'
+import DateTimePicker from '~/ui/forms/DateTimePicker'
 import FormSelectWithSearch from '~/ui/forms/FormSelectWithSearch'
-import ThemedFormActionButtons from '~/ui/components/ThemedFormActionButtons'
+import CustomerPicker from '~/ui/forms/CustomerPicker'
 import { api } from '~/lib/api'
 import { useBusiness } from './settings/_hooks'
-import { useAppointments, useCancelAppointment, useInvoiceAppointment, useSaveAppointment } from './calendar/_hooks'
+import { useAppointments, useCancelAppointment, useSaveAppointment } from './calendar/_hooks'
 import type { z } from 'zod'
 import type { AppointmentSchema } from './calendar/_types'
 
@@ -34,6 +45,20 @@ const viewOptions: { value: View; label: string }[] = [
 const staffColors = ['#111827', '#374151', '#4b5563', '#6b7280', '#9ca3af', '#1f2937', '#d1d5db']
 const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
+function bookingWhen(startsAt: string, durationMinutes: number) {
+  const match = startsAt.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/)
+  if (!match) return startsAt
+  const start = new Date(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+    Number(match[4]),
+    Number(match[5])
+  )
+  const end = new Date(start.getTime() + Math.max(durationMinutes, 1) * 60_000)
+  return `${dayjs(start).format('dddd, D MMMM')} · ${dayjs(start).format('h:mma')} – ${dayjs(end).format('h:mma')}`
+}
+
 function toLocalInput(value: string | Date) {
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) {
@@ -44,7 +69,11 @@ function toLocalInput(value: string | Date) {
 }
 
 function sameDay(left: Date, right: Date) {
-  return left.getFullYear() === right.getFullYear() && left.getMonth() === right.getMonth() && left.getDate() === right.getDate()
+  return (
+    left.getFullYear() === right.getFullYear() &&
+    left.getMonth() === right.getMonth() &&
+    left.getDate() === right.getDate()
+  )
 }
 
 function startOfMonth(value: Date) {
@@ -78,7 +107,8 @@ function rangeLabel(date: Date, view: View) {
     const end = new Date(start)
     end.setDate(start.getDate() + 6)
     if (start.getMonth() === end.getMonth()) return dayjs(start).format('MMMM YYYY')
-    if (start.getFullYear() === end.getFullYear()) return `${dayjs(start).format('MMM')} – ${dayjs(end).format('MMM YYYY')}`
+    if (start.getFullYear() === end.getFullYear())
+      return `${dayjs(start).format('MMM')} – ${dayjs(end).format('MMM YYYY')}`
     return `${dayjs(start).format('MMM YYYY')} – ${dayjs(end).format('MMM YYYY')}`
   }
   return dayjs(date).format('MMMM YYYY')
@@ -109,9 +139,14 @@ export default function CalendarPage() {
   const query = useAppointments()
   const save = useSaveAppointment()
   const cancel = useCancelAppointment()
-  const invoice = useInvoiceAppointment()
-  const customers = useQuery({ queryKey: ['customers'], queryFn: () => api<any[]>('/staff/api/customers') })
-  const services = useQuery({ queryKey: ['services'], queryFn: () => api<any[]>('/staff/api/services') })
+  const customers = useQuery({
+    queryKey: ['customers'],
+    queryFn: () => api<any[]>('/staff/api/customers'),
+  })
+  const services = useQuery({
+    queryKey: ['services'],
+    queryFn: () => api<any[]>('/staff/api/services'),
+  })
   const staff = useQuery({ queryKey: ['staff'], queryFn: () => api<any[]>('/staff/api/staff') })
   const businessQuery = useBusiness()
   const [editing, setEditing] = useState<any>(null)
@@ -120,8 +155,10 @@ export default function CalendarPage() {
   const [message, setMessage] = useState('')
   const [miniMonth, setMiniMonth] = useState(() => startOfMonth(new Date()))
   const [hiddenStaff, setHiddenStaff] = useState<string[]>([])
+  const [formError, setFormError] = useState('')
 
-  const nameOf = (rows: any[] | undefined, id: string, key: string) => rows?.find((row) => row.id === id)?.[key] || id
+  const nameOf = (rows: any[] | undefined, id: string, key: string) =>
+    rows?.find((row) => row.id === id)?.[key] || id
 
   useEffect(() => {
     setMiniMonth(startOfMonth(date))
@@ -132,7 +169,9 @@ export default function CalendarPage() {
       .filter((appointment) => !hiddenStaff.includes(appointment.staffId))
       .map((appointment) => {
         const start = new Date(appointment.startsAt)
-        const end = new Date(start.getTime() + Math.max(appointment.durationMinutes || 30, 1) * 60_000)
+        const end = new Date(
+          start.getTime() + Math.max(appointment.durationMinutes || 30, 1) * 60_000
+        )
         const customer = nameOf(customers.data, appointment.customerId, 'fullName')
         const service = nameOf(services.data, appointment.serviceId, 'name')
         return {
@@ -147,6 +186,7 @@ export default function CalendarPage() {
 
   function openBooking(appointment?: Appointment, startsAt?: Date) {
     setMessage('')
+    setFormError('')
     if (appointment) {
       setEditing({ ...appointment, startsAt: toLocalInput(appointment.startsAt) })
       return
@@ -156,13 +196,25 @@ export default function CalendarPage() {
       customerId: '',
       serviceId: '',
       startsAt: toLocalInput(startsAt || new Date()),
+      durationMinutes: 30,
       notes: '',
       status: 'booked',
     })
   }
 
+  useEffect(() => {
+    if (!editing) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setEditing(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [editing])
+
   function toggleStaff(id: string) {
-    setHiddenStaff((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]))
+    setHiddenStaff((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
+    )
   }
 
   const today = new Date()
@@ -171,7 +223,10 @@ export default function CalendarPage() {
     const hours = businessQuery.data?.hours || []
     const openHours = hours.filter((hour) => !hour.isClosed)
     const dayHours = openHours.find((hour) => Number(hour.weekday) === date.getDay())
-    const opensAt = view === 'day' && dayHours ? dayHours.opensAt : openHours.map((hour) => hour.opensAt).sort()[0]
+    const opensAt =
+      view === 'day' && dayHours
+        ? dayHours.opensAt
+        : openHours.map((hour) => hour.opensAt).sort()[0]
     const [hourText, minuteText] = (opensAt || '09:00').split(':')
     const next = new Date()
     next.setHours(Number(hourText) || 0, Number(minuteText) || 0, 0, 0)
@@ -187,10 +242,18 @@ export default function CalendarPage() {
             Today
           </button>
           <div className="gcal-nav">
-            <button type="button" aria-label="Previous" onClick={() => setDate((current) => shiftDate(current, view, -1))}>
+            <button
+              type="button"
+              aria-label="Previous"
+              onClick={() => setDate((current) => shiftDate(current, view, -1))}
+            >
               ‹
             </button>
-            <button type="button" aria-label="Next" onClick={() => setDate((current) => shiftDate(current, view, 1))}>
+            <button
+              type="button"
+              aria-label="Next"
+              onClick={() => setDate((current) => shiftDate(current, view, 1))}
+            >
               ›
             </button>
           </div>
@@ -216,56 +279,152 @@ export default function CalendarPage() {
         </header>
 
         {message ? <p className="gcal-message">{message}</p> : null}
-        {editing ? (
-          <form
-            className="mb-3 grid gap-3 rounded-xl border bg-white p-4 md:grid-cols-2"
-            onSubmit={async (event) => {
-              event.preventDefault()
-              setMessage('')
-              try {
-                await save.mutateAsync({ ...editing, startsAt: new Date(editing.startsAt).toISOString() })
-                setEditing(null)
-                setMessage('Booking saved.')
-              } catch (error) {
-                setMessage(error instanceof Error ? error.message : 'Could not save booking.')
-              }
-            }}
-          >
-            <FormSelectWithSearch name="customerId" label="Customer" value={editing.customerId} onChange={(value) => setEditing({ ...editing, customerId: value })} options={(customers.data || []).map((row) => ({ value: row.id, label: row.fullName }))} />
-            <FormSelectWithSearch name="serviceId" label="Service" value={editing.serviceId} onChange={(value) => setEditing({ ...editing, serviceId: value })} options={(services.data || []).map((row) => ({ value: row.id, label: row.name }))} />
-            <FormSelectWithSearch name="staffId" label="Staff" value={editing.staffId} onChange={(value) => setEditing({ ...editing, staffId: value })} options={(staff.data || []).map((row) => ({ value: row.id, label: row.fullName }))} />
-            <FormInput label="Starts at" type="datetime-local" value={editing.startsAt} onChange={(e) => setEditing({ ...editing, startsAt: e.target.value })} />
-            <FormInput label="Notes" value={editing.notes || ''} onChange={(e) => setEditing({ ...editing, notes: e.target.value })} />
-            <div className="flex flex-wrap items-center gap-2 md:col-span-2">
-              <ThemedFormActionButtons mode={editing.id ? 'edit' : 'create'} resourceLabel="booking" isPending={save.isPending} onCancel={() => setEditing(null)} />
-              {editing.id ? (
-                <>
-                  <button
-                    type="button"
-                    className="h-9 rounded-md border px-3 text-sm"
-                    onClick={async () => {
-                      await invoice.mutateAsync(editing.id)
-                      setMessage('Invoice created.')
-                    }}
-                  >
-                    Invoice
-                  </button>
-                  <button
-                    type="button"
-                    className="h-9 rounded-md border px-3 text-sm"
-                    onClick={async () => {
-                      await cancel.mutateAsync(editing.id)
+        {editing
+          ? createPortal(
+              <div
+                className="gcal-modal-backdrop"
+                onMouseDown={(event) => {
+                  if (event.target === event.currentTarget) setEditing(null)
+                }}
+              >
+                <form
+                  className="gcal-modal"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="booking-modal-title"
+                  onSubmit={async (event) => {
+                    event.preventDefault()
+                    setFormError('')
+                    if (!editing.customerId || !editing.serviceId || !editing.staffId) {
+                      setFormError('Choose a customer, service, and staff member.')
+                      return
+                    }
+                    try {
+                      await save.mutateAsync({
+                        ...editing,
+                        startsAt: new Date(editing.startsAt).toISOString(),
+                        durationMinutes: Number(editing.durationMinutes) || 30,
+                      })
                       setEditing(null)
-                      setMessage('Booking cancelled.')
-                    }}
-                  >
-                    Cancel booking
-                  </button>
-                </>
-              ) : null}
-            </div>
-          </form>
-        ) : null}
+                      setMessage('Booking saved.')
+                    } catch (error) {
+                      setFormError(
+                        error instanceof Error ? error.message : 'Could not save booking.'
+                      )
+                    }
+                  }}
+                >
+                  <div className="gcal-modal-bar">
+                    <FontAwesomeIcon icon={faGripLines} className="gcal-modal-grip" />
+                    <button
+                      type="button"
+                      className="gcal-modal-close"
+                      aria-label="Close"
+                      onClick={() => setEditing(null)}
+                    >
+                      <FontAwesomeIcon icon={faXmark} />
+                    </button>
+                  </div>
+                  <h2 id="booking-modal-title" className="gcal-modal-title">
+                    {editing.serviceId
+                      ? nameOf(services.data, editing.serviceId, 'name')
+                      : 'Add booking'}
+                  </h2>
+                  <div className="gcal-modal-tabs">
+                    <span className="is-active">Booking</span>
+                  </div>
+                  <div className="gcal-modal-row">
+                    <FontAwesomeIcon icon={faClock} />
+                    <div>
+                      <p className="gcal-modal-when">
+                        {bookingWhen(editing.startsAt, Number(editing.durationMinutes) || 30)}
+                      </p>
+                      {editing.status ? <p className="gcal-modal-meta">{editing.status}</p> : null}
+                      <DateTimePicker
+                        value={editing.startsAt}
+                        onChange={(value) => setEditing({ ...editing, startsAt: value })}
+                      />
+                    </div>
+                  </div>
+                  <div className="gcal-modal-row">
+                    <FontAwesomeIcon icon={faUser} />
+                    <CustomerPicker
+                      value={editing.customerId}
+                      customers={customers.data || []}
+                      onChange={(value) => setEditing({ ...editing, customerId: value })}
+                    />
+                  </div>
+                  <div className="gcal-modal-row">
+                    <FontAwesomeIcon icon={faScissors} />
+                    <FormSelectWithSearch
+                      name="serviceId"
+                      placeholder="Add service"
+                      value={editing.serviceId}
+                      onChange={(value) => {
+                        const service = (services.data || []).find((row) => row.id === value)
+                        setEditing({
+                          ...editing,
+                          serviceId: value,
+                          durationMinutes:
+                            service?.durationMinutes || editing.durationMinutes || 30,
+                        })
+                      }}
+                      options={(services.data || []).map((row) => ({
+                        value: row.id,
+                        label: row.name,
+                      }))}
+                    />
+                  </div>
+                  <div className="gcal-modal-row">
+                    <FontAwesomeIcon icon={faUserTie} />
+                    <FormSelectWithSearch
+                      name="staffId"
+                      placeholder="Add staff"
+                      value={editing.staffId}
+                      onChange={(value) => setEditing({ ...editing, staffId: value })}
+                      options={(staff.data || []).map((row) => ({
+                        value: row.id,
+                        label: row.fullName,
+                      }))}
+                    />
+                  </div>
+                  <div className="gcal-modal-row">
+                    <FontAwesomeIcon icon={faAlignLeft} />
+                    <label className="gcal-modal-notes">
+                      <textarea
+                        rows={3}
+                        aria-label="Notes"
+                        value={editing.notes || ''}
+                        onChange={(event) => setEditing({ ...editing, notes: event.target.value })}
+                        placeholder="Add note"
+                      />
+                    </label>
+                  </div>
+                  {formError ? <p className="gcal-modal-error">{formError}</p> : null}
+                  <div className="gcal-modal-actions">
+                    <div className="gcal-modal-secondary">
+                      {editing.id ? (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await cancel.mutateAsync(editing.id)
+                            setEditing(null)
+                            setMessage('Booking cancelled.')
+                          }}
+                        >
+                          Cancel booking
+                        </button>
+                      ) : null}
+                    </div>
+                    <button type="submit" className="gcal-modal-save" disabled={save.isPending}>
+                      {save.isPending ? 'Saving...' : 'Save'}
+                    </button>
+                  </div>
+                </form>
+              </div>,
+              document.body
+            )
+          : null}
 
         <div className="gcal-body">
           <aside className="gcal-side">
@@ -280,14 +439,22 @@ export default function CalendarPage() {
                   <button
                     type="button"
                     aria-label="Previous month"
-                    onClick={() => setMiniMonth((current) => new Date(current.getFullYear(), current.getMonth() - 1, 1))}
+                    onClick={() =>
+                      setMiniMonth(
+                        (current) => new Date(current.getFullYear(), current.getMonth() - 1, 1)
+                      )
+                    }
                   >
                     ‹
                   </button>
                   <button
                     type="button"
                     aria-label="Next month"
-                    onClick={() => setMiniMonth((current) => new Date(current.getFullYear(), current.getMonth() + 1, 1))}
+                    onClick={() =>
+                      setMiniMonth(
+                        (current) => new Date(current.getFullYear(), current.getMonth() + 1, 1)
+                      )
+                    }
                   >
                     ›
                   </button>
@@ -323,7 +490,11 @@ export default function CalendarPage() {
                 const color = staffColors[index % staffColors.length]
                 return (
                   <label key={member.id}>
-                    <input type="checkbox" checked={visible} onChange={() => toggleStaff(member.id)} />
+                    <input
+                      type="checkbox"
+                      checked={visible}
+                      onChange={() => toggleStaff(member.id)}
+                    />
                     <span className="gcal-staff-dot" style={{ background: color }} />
                     {member.fullName}
                   </label>

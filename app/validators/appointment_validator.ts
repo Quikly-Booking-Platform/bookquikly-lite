@@ -7,7 +7,9 @@ export const appointmentValidator = vine.compile(
     serviceId: vine.string().uuid(),
     startsAt: vine.string().trim().minLength(1),
     durationMinutes: vine.number().min(1).optional(),
-    status: vine.enum(['booked', 'completed', 'cancelled', 'no-show', 'arrived'] as const).optional(),
+    status: vine
+      .enum(['booked', 'completed', 'cancelled', 'no-show', 'arrived'] as const)
+      .optional(),
     notes: vine.string().trim().optional().nullable(),
     notifyCustomer: vine.boolean().optional(),
   })

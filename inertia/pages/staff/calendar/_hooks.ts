@@ -29,11 +29,3 @@ export function useCancelAppointment() {
     onSuccess: () => client.invalidateQueries({ queryKey: ['appointments'] }),
   })
 }
-
-export function useInvoiceAppointment() {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) => api(`/staff/api/appointments/${id}/invoice`, { method: 'POST', body: '{}' }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['invoices'] }),
-  })
-}

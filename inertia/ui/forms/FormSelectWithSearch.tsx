@@ -4,7 +4,7 @@ type Option = { value: string; label: string }
 
 type Props = {
   name: string
-  label: string
+  label?: string
   placeholder?: string
   searchPlaceholder?: string
   value: string
@@ -38,10 +38,11 @@ export default function FormSelectWithSearch({
 
   return (
     <div className="text-sm">
-      <span className="mb-1 block font-medium text-gray-700">{label}</span>
+      {label ? <span className="mb-1 block font-medium text-gray-700">{label}</span> : null}
       <input type="hidden" name={name} value={value} />
       <button
         type="button"
+        aria-label={label ? undefined : placeholder}
         className="flex w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-left"
         onClick={() => setOpen((current) => !current)}
       >
@@ -58,7 +59,14 @@ export default function FormSelectWithSearch({
             autoFocus
           />
           {clearable ? (
-            <button type="button" className="mb-1 block w-full px-2 py-1 text-left text-gray-500" onClick={() => { onChange(''); setOpen(false) }}>
+            <button
+              type="button"
+              className="mb-1 block w-full px-2 py-1 text-left text-gray-500"
+              onClick={() => {
+                onChange('')
+                setOpen(false)
+              }}
+            >
               Clear
             </button>
           ) : null}

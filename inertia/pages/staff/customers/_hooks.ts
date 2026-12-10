@@ -25,7 +25,8 @@ export function useSaveCustomer() {
 export function useArchiveCustomer() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => api(`/staff/api/customers/${id}/archive`, { method: 'POST', body: '{}' }),
+    mutationFn: (id: string) =>
+      api(`/staff/api/customers/${id}/archive`, { method: 'POST', body: '{}' }),
     onSuccess: () => client.invalidateQueries({ queryKey: ['customers'] }),
   })
 }

@@ -15,7 +15,12 @@ export default class CustomerService {
 
   static create(
     businessId: string,
-    payload: { fullName: string; email?: string | null; phone?: string | null; notes?: string | null }
+    payload: {
+      fullName: string
+      email?: string | null
+      phone?: string | null
+      notes?: string | null
+    }
   ) {
     return CustomerRepository.create({ businessId, ...payload })
   }
@@ -23,7 +28,12 @@ export default class CustomerService {
   static async update(
     id: string,
     businessId: string,
-    payload: { fullName: string; email?: string | null; phone?: string | null; notes?: string | null }
+    payload: {
+      fullName: string
+      email?: string | null
+      phone?: string | null
+      notes?: string | null
+    }
   ) {
     const customer = await this.show(id, businessId)
     customer.merge(payload)

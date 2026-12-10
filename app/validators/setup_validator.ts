@@ -17,7 +17,5 @@ export const setupValidator = vine.compile(
     twilioSid: vine.string().trim().optional(),
     twilioToken: vine.string().optional(),
     twilioFrom: vine.string().trim().optional(),
-    stripePublishableKey: vine.string().trim().optional(),
-    stripeSecretKey: vine.string().trim().optional(),
   })
 )
