@@ -100,7 +100,7 @@
     "react-dom": "^19.2.1",
     "react-select": "^5.10.2",
     "reflect-metadata": "^0.2.2",
-    "slate": "0.147.7",
+    "slate": "0.147.8",
     "slate-dom": "0.147.3",
     "slate-history": "0.144.0",
     "slate-react": "0.147.7",
