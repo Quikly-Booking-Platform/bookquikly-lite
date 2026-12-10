@@ -24,13 +24,24 @@ import {
 import StaffLayout from '~/layouts/StaffLayout'
 import AppSelect from '~/ui/forms/AppSelect'
 import CustomerPicker from '~/ui/forms/CustomerPicker'
+import ServicePicker from '~/ui/forms/ServicePicker'
 import { FormCancelButton, FormSubmitButton } from '~/ui/components/ThemedFormActionButtons'
+import ConfirmDialog from '~/ui/components/ConfirmDialog'
 import Switch from '~/ui/components/Switch'
 import ThemeToggle from '~/ui/components/ThemeToggle'
 import FormTextarea from '~/ui/forms/FormTextarea'
 import { toast, toastError } from '~/ui/components/Toast'
 import { api } from '~/lib/api'
 import { getJobTitleDisplayName } from '~/lib/job_titles'
+import {
+  formatSlotTime,
+  formatWallTime,
+  partnerInputToIso,
+  partnerToday,
+  partnerWallDate,
+  partnerWallToIso,
+  toPartnerInput,
+} from '~/lib/partner_time'
 import { readCollapsed, saveCollapsed } from '~/lib/collapse'
 import { useBusiness } from './settings/_hooks'
 import { useAppointments, useCancelAppointment, useSaveAppointment } from './calendar/_hooks'
@@ -89,11 +100,12 @@ function addMinutesLocal(value: string, minutes: number) {
   return toLocalInput(date)
 }
 
-function endLocal(appointment: Appointment) {
-  if (appointment.endsAt) return toLocalInput(appointment.endsAt)
+function endLocal(appointment: Appointment, timeZone?: string) {
+  if (appointment.endsAt) return toPartnerInput(appointment.endsAt, timeZone)
   const start = new Date(appointment.startsAt)
-  return toLocalInput(
-    new Date(start.getTime() + Math.max(appointment.durationMinutes || 30, 1) * 60_000)
+  return toPartnerInput(
+    new Date(start.getTime() + Math.max(appointment.durationMinutes || 30, 1) * 60_000),
+    timeZone
   )
 }
 
@@ -352,8 +364,8 @@ function StaffSchedule({
   )
   const zone = timezoneLabel(timezone)
   const timeLabel = (value: Date) =>
-    `${dayjs(value).format('h:mm A')}${showTimezone && zone ? ` ${zone}` : ''}`
-  const today = new Date()
+    `${formatWallTime(value)}${showTimezone && zone ? ` ${zone}` : ''}`
+  const today = partnerToday(timezone)
 
   return (
     <div className="staff-cal-wrap">
@@ -412,9 +424,7 @@ function StaffSchedule({
         <div className="staff-cal-body">
           <div className="staff-cal-times">
             {slots.map((minutes) => {
-              const hour = Math.floor(minutes / 60)
-              const minute = minutes % 60
-              const label = dayjs().hour(hour).minute(minute).format('h:mm a')
+              const label = formatSlotTime(minutes)
               return (
                 <div className="staff-cal-time" key={minutes}>
                   {label}
@@ -661,8 +671,8 @@ function BookingEvent({
     <div className="gcal-event">
       <strong>{event.title}</strong>
       <span>
-        {dayjs(event.start).format('h:mm A')}
-        {suffix} – {dayjs(event.end).format('h:mm A')}
+        {formatWallTime(event.start)}
+        {suffix} - {formatWallTime(event.end)}
         {suffix}
       </span>
     </div>
@@ -677,13 +687,16 @@ export default function CalendarPage() {
     queryKey: ['customers'],
     queryFn: () => api<any[]>('/staff/api/customers'),
   })
+  const customerRows = useMemo(() => customers.data || [], [customers.data])
   const services = useQuery({
     queryKey: ['services'],
     queryFn: () => api<any[]>('/staff/api/services'),
   })
+  const serviceRows = useMemo(() => services.data || [], [services.data])
   const staff = useQuery({ queryKey: ['staff'], queryFn: () => api<any[]>('/staff/api/staff') })
   const businessQuery = useBusiness()
   const [editing, setEditing] = useState<any>(null)
+  const [confirmCancel, setConfirmCancel] = useState(false)
   const [date, setDate] = useState(new Date())
   const [view, setView] = useState<CalendarView>('week')
   const [viewReady, setViewReady] = useState(false)
@@ -698,15 +711,20 @@ export default function CalendarPage() {
     setMiniMonth(startOfMonth(date))
   }, [date])
 
+  const partnerTimezone = businessQuery.data?.business.timezone || ''
   const events = useMemo<CalendarEvent[]>(() => {
     return (query.data || [])
       .filter((appointment) => !hiddenStaff.includes(appointment.staffId))
       .filter((appointment) => appointment.status !== 'cancelled')
       .map((appointment) => {
-        const start = new Date(appointment.startsAt)
+        const startInstant = new Date(appointment.startsAt)
         const kind = appointment.kind || 'booking'
         const durationMinutes = Math.max(Number(appointment.durationMinutes) || 30, 1)
-        const end = new Date(start.getTime() + durationMinutes * 60_000)
+        const start = partnerWallDate(startInstant, partnerTimezone)
+        const end = partnerWallDate(
+          new Date(startInstant.getTime() + durationMinutes * 60_000),
+          partnerTimezone
+        )
         const customer = appointment.customerId
           ? nameOf(customers.data, appointment.customerId, 'fullName')
           : ''
@@ -738,17 +756,17 @@ export default function CalendarPage() {
           kind,
         }
       })
-  }, [query.data, customers.data, services.data, hiddenStaff])
+  }, [query.data, customers.data, services.data, hiddenStaff, partnerTimezone])
 
   function openBooking(appointment?: Appointment, slotStart?: Date, staffId?: string) {
     if (appointment) {
-      const startsAt = toLocalInput(appointment.startsAt)
+      const startsAt = toPartnerInput(appointment.startsAt, partnerTimezone)
       setEditing({
         ...appointment,
         kind: appointment.kind || 'booking',
         title: appointment.title || '',
         startsAt,
-        endsAt: endLocal(appointment),
+        endsAt: endLocal(appointment, partnerTimezone),
         endDate: startsAt.slice(0, 10),
         isAllDay: Boolean(appointment.isAllDay),
         blockType: appointment.blockType || 'blocked',
@@ -778,10 +796,20 @@ export default function CalendarPage() {
   useEffect(() => {
     if (!editing) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setEditing(null)
+      if (event.key !== 'Escape') return
+      if (confirmCancel) {
+        setConfirmCancel(false)
+        return
+      }
+      setEditing(null)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
+  }, [editing, confirmCancel])
+
+  useEffect(() => {
+    if (editing) return
+    setConfirmCancel(false)
   }, [editing])
 
   function toggleStaff(id: string) {
@@ -845,7 +873,7 @@ export default function CalendarPage() {
     })
   }, [date, view, weekStartsOn])
 
-  const today = new Date()
+  const today = partnerToday(partnerTimezone)
   const cells = monthCells(miniMonth, weekStartsOn)
   const weekdays = Array.from(
     { length: 7 },
@@ -918,7 +946,11 @@ export default function CalendarPage() {
       <div className="gcal-shell">
         <header className="gcal-topbar">
           <h1>Calendar</h1>
-          <button type="button" className="gcal-today" onClick={() => setDate(new Date())}>
+          <button
+            type="button"
+            className="gcal-today"
+            onClick={() => setDate(partnerToday(partnerTimezone))}
+          >
             Today
           </button>
           <div className="gcal-nav">
@@ -1002,9 +1034,11 @@ export default function CalendarPage() {
                         serviceId: kind === 'booking' ? editing.serviceId : null,
                         startsAt:
                           kind === 'task' && editing.isAllDay
-                            ? new Date(`${date}T00:00`).toISOString()
-                            : new Date(editing.startsAt).toISOString(),
-                        endsAt: editing.endsAt ? new Date(editing.endsAt).toISOString() : null,
+                            ? partnerInputToIso(`${date}T00:00`, partnerTimezone)
+                            : partnerInputToIso(editing.startsAt, partnerTimezone),
+                        endsAt: editing.endsAt
+                          ? partnerInputToIso(editing.endsAt, partnerTimezone)
+                          : null,
                         endDate: kind === 'block' ? editing.endDate : null,
                         durationMinutes: Number(editing.durationMinutes) || 30,
                         notes: editing.notes || null,
@@ -1115,30 +1149,25 @@ export default function CalendarPage() {
                           <FontAwesomeIcon icon={faUser} />
                           <CustomerPicker
                             value={editing.customerId}
-                            customers={customers.data || []}
+                            customers={customerRows}
                             onChange={(value) => setEditing({ ...editing, customerId: value })}
                           />
                         </div>
                         <div className="gcal-modal-row">
                           <FontAwesomeIcon icon={faScissors} />
-                          <AppSelect
-                            name="serviceId"
-                            ariaLabel="Add service"
-                            placeholder="Add service"
+                          <ServicePicker
                             value={editing.serviceId}
+                            services={serviceRows}
                             onChange={(value) => {
-                              const service = (services.data || []).find((row) => row.id === value)
+                              const service = serviceRows.find((row) => row.id === value)
                               setEditing({
                                 ...editing,
                                 serviceId: value,
-                                durationMinutes:
-                                  service?.durationMinutes || editing.durationMinutes || 30,
+                                durationMinutes: value
+                                  ? service?.durationMinutes || editing.durationMinutes || 30
+                                  : editing.durationMinutes || 30,
                               })
                             }}
-                            options={(services.data || []).map((row) => ({
-                              value: row.id,
-                              label: row.name,
-                            }))}
                           />
                         </div>
                         <div className="gcal-modal-row">
@@ -1288,7 +1317,7 @@ export default function CalendarPage() {
                           <FontAwesomeIcon icon={faUser} />
                           <CustomerPicker
                             value={editing.customerId || ''}
-                            customers={customers.data || []}
+                            customers={customerRows}
                             onChange={(value) => setEditing({ ...editing, customerId: value })}
                           />
                         </div>
@@ -1434,21 +1463,7 @@ export default function CalendarPage() {
                           <button
                             type="button"
                             className="gcal-modal-cancel-booking"
-                            onClick={async () => {
-                              try {
-                                await cancel.mutateAsync(editing.id)
-                                setEditing(null)
-                                toast.success(
-                                  (editing.kind || 'booking') === 'booking'
-                                    ? 'Booking cancelled.'
-                                    : (editing.kind || 'booking') === 'task'
-                                      ? 'Task deleted.'
-                                      : 'Block deleted.'
-                                )
-                              } catch (error) {
-                                toastError(error, 'Could not remove this calendar entry.')
-                              }
-                            }}
+                            onClick={() => setConfirmCancel(true)}
                           >
                             {(editing.kind || 'booking') === 'booking'
                               ? 'Cancel booking'
@@ -1475,6 +1490,51 @@ export default function CalendarPage() {
               document.body
             )
           : null}
+
+        {confirmCancel && editing?.id ? (
+          <ConfirmDialog
+            title={
+              (editing.kind || 'booking') === 'booking'
+                ? 'Cancel booking'
+                : (editing.kind || 'booking') === 'task'
+                  ? 'Delete task'
+                  : 'Delete block'
+            }
+            message={
+              (editing.kind || 'booking') === 'booking'
+                ? 'This appointment will be cancelled.'
+                : (editing.kind || 'booking') === 'task'
+                  ? 'This task will be deleted.'
+                  : 'This block will be deleted.'
+            }
+            confirmLabel={
+              (editing.kind || 'booking') === 'booking'
+                ? 'Cancel booking'
+                : (editing.kind || 'booking') === 'task'
+                  ? 'Delete task'
+                  : 'Delete block'
+            }
+            cancelLabel={(editing.kind || 'booking') === 'booking' ? 'Keep booking' : 'Keep'}
+            pending={cancel.isPending}
+            onCancel={() => setConfirmCancel(false)}
+            onConfirm={async () => {
+              try {
+                await cancel.mutateAsync(editing.id)
+                setConfirmCancel(false)
+                setEditing(null)
+                toast.success(
+                  (editing.kind || 'booking') === 'booking'
+                    ? 'Booking cancelled.'
+                    : (editing.kind || 'booking') === 'task'
+                      ? 'Task deleted.'
+                      : 'Block deleted.'
+                )
+              } catch (error) {
+                toastError(error, 'Could not remove this calendar entry.')
+              }
+            }}
+          />
+        ) : null}
 
         <div className="gcal-body">
           <aside className={`gcal-side${sideCollapsed ? ' is-collapsed' : ''}`}>
@@ -1615,8 +1675,8 @@ export default function CalendarPage() {
                       staffId,
                       customerId: appointment.customerId,
                       serviceId: appointment.serviceId,
-                      startsAt: startsAt.toISOString(),
-                      endsAt: kind === 'booking' ? null : endsAt.toISOString(),
+                      startsAt: partnerWallToIso(startsAt, partnerTimezone),
+                      endsAt: kind === 'booking' ? null : partnerWallToIso(endsAt, partnerTimezone),
                       durationMinutes: Math.round(durationMinutes),
                       notes: appointment.notes,
                       title: appointment.title,
@@ -1654,7 +1714,7 @@ export default function CalendarPage() {
                 step={slotMinutes}
                 timeslots={1}
                 formats={{
-                  timeGutterFormat: (value: Date) => dayjs(value).format('h A'),
+                  timeGutterFormat: (value: Date) => formatWallTime(value),
                   weekdayFormat: (value: Date) => dayjs(value).format('ddd').toUpperCase(),
                 }}
                 components={{

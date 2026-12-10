@@ -31,6 +31,20 @@ export default class PagesController {
     return (ctx.inertia.render as Function)(`staff/${page}`, {})
   }
 
+  async newCustomer(ctx: HttpContext) {
+    if (await SetupService.needsSetup()) return ctx.response.redirect('/setup')
+    const businessId = ctx.auth.use('staff').user?.businessId
+    if (businessId) await SetupService.ensureInitialSetup(businessId)
+    return (ctx.inertia.render as Function)('staff/customer_form', { customerId: null })
+  }
+
+  async editCustomer(ctx: HttpContext) {
+    if (await SetupService.needsSetup()) return ctx.response.redirect('/setup')
+    const businessId = ctx.auth.use('staff').user?.businessId
+    if (businessId) await SetupService.ensureInitialSetup(businessId)
+    return (ctx.inertia.render as Function)('staff/customer_form', { customerId: ctx.params.id })
+  }
+
   async newService(ctx: HttpContext) {
     if (await SetupService.needsSetup()) return ctx.response.redirect('/setup')
     const businessId = ctx.auth.use('staff').user?.businessId

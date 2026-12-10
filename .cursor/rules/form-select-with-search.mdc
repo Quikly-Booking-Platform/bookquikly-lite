@@ -12,4 +12,4 @@ Use a shared dropdown component for product UI selects.
 
 Do not add native `<select>` controls for those fields.
 
-Skip the shared dropdown only for a dedicated picker that already exists, such as `CustomerPicker`.
+Skip the shared dropdown only for a dedicated picker that already exists, such as `CustomerPicker` or `ServicePicker`.

@@ -1,9 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Link } from '@inertiajs/react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
-import StaffLayout, { ArchiveButton } from '~/layouts/StaffLayout'
+import StaffLayout, { ArchiveButton, ManageButton } from '~/layouts/StaffLayout'
 import ReportTable from '~/components/ReportTable'
+import { ResourceListHeader, ResourceListPanel } from '~/components/ResourcePages'
 import { formatCountryPrice } from '~/lib/countries'
 import { useBusiness } from './settings/_hooks'
 import { useArchiveService, useServices } from './services/_hooks'
@@ -26,14 +24,7 @@ export default function ServicesPage() {
   function actions(row: { id: string; name: string }) {
     return (
       <div className="flex justify-end gap-2">
-        <Link
-          href={`/staff/services/${row.id}`}
-          title="Manage"
-          aria-label={`Manage ${row.name}`}
-          className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 hover:bg-gray-50"
-        >
-          Manage
-        </Link>
+        <ManageButton label={row.name} href={`/staff/services/${row.id}`} />
         <ArchiveButton
           label={row.name}
           onClick={() => {
@@ -49,30 +40,8 @@ export default function ServicesPage() {
 
   return (
     <StaffLayout>
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Services</h1>
-        <Link
-          href="/staff/services/new"
-          className="rounded-md bg-teal-700 px-3 py-2 text-sm text-white"
-        >
-          Add service
-        </Link>
-      </div>
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-        <div className="border-b border-gray-200 p-4">
-          <label className="relative block max-w-sm">
-            <FontAwesomeIcon
-              icon={faMagnifyingGlass}
-              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400"
-            />
-            <input
-              className="w-full rounded-md border border-gray-300 py-2 pl-9 pr-3 text-sm"
-              placeholder="Search services"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </label>
-        </div>
+      <ResourceListHeader title="Services" addHref="/staff/services/new" addLabel="Add service" />
+      <ResourceListPanel search={search} onSearch={setSearch} placeholder="Search services">
         <ReportTable
           isLoading={query.isLoading}
           rows={rows}
@@ -119,7 +88,7 @@ export default function ServicesPage() {
             },
           ]}
         />
-      </div>
+      </ResourceListPanel>
     </StaffLayout>
   )
 }

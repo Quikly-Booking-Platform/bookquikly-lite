@@ -23,6 +23,8 @@ router.post('/api/logout', [SessionDeleteController, 'handle'])
 router
   .group(() => {
     router.get('/staff', [PagesController, 'staff']).as('staff.home')
+    router.get('/staff/customers/new', [PagesController, 'newCustomer']).as('staff.customers.new')
+    router.get('/staff/customers/:id', [PagesController, 'editCustomer']).as('staff.customers.edit')
     router.get('/staff/services/new', [PagesController, 'newService']).as('staff.services.new')
     router.get('/staff/services/:id', [PagesController, 'editService']).as('staff.services.edit')
     router.get('/staff/staff/new', [PagesController, 'newStaff']).as('staff.staff.new')

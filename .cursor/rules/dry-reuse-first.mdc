@@ -13,6 +13,7 @@ Search the codebase before adding a class, component, hook, utility, or service.
 | --- | --- |
 | Data table | `ReportTable` in `inertia/components/ReportTable.tsx` |
 | Form fields | `FormInput`, `FormInputNumber`, `FormTextarea`, `FormSelectWithSearch` |
+| Description fields | `RichTextEditor` from `~/ui/forms/rich-text/Editor` |
 | Appointment dropdowns | `AppSelect` |
 | Active toggles | `Switch` |
 | Create, edit, cancel actions | `ThemedFormActionButtons`, `FormActionBar`, `FormSubmitButton`, `FormCancelButton` |

@@ -114,13 +114,31 @@ export default function StaffLayout({
   )
 }
 
-export function ManageButton({ onClick, label }: { onClick: () => void; label: string }) {
+const manageClass =
+  'inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 hover:bg-gray-50'
+
+export function ManageButton({
+  onClick,
+  href,
+  label,
+}: {
+  onClick?: () => void
+  href?: string
+  label: string
+}) {
+  if (href) {
+    return (
+      <Link href={href} title="Manage" aria-label={`Manage ${label}`} className={manageClass}>
+        Manage
+      </Link>
+    )
+  }
   return (
     <button
       type="button"
       title="Manage"
       aria-label={`Manage ${label}`}
-      className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 hover:bg-gray-50"
+      className={manageClass}
       onClick={onClick}
     >
       Manage

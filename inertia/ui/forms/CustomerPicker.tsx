@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPlus, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { api } from '~/lib/api'
@@ -19,44 +19,101 @@ type Props = {
   onChange: (value: string) => void
 }
 
+function previewCustomers(customers: Customer[], term: string) {
+  const needle = term.toLowerCase()
+  const filtered = term
+    ? customers.filter((customer) => {
+        const name = customer.fullName.toLowerCase()
+        const email = (customer.email || '').toLowerCase()
+        const phone = (customer.phone || '').toLowerCase()
+        return name.includes(needle) || email.includes(needle) || phone.includes(needle)
+      })
+    : customers
+  return [...filtered]
+    .sort((left, right) => left.fullName.localeCompare(right.fullName))
+    .slice(0, 20)
+}
+
 export default function CustomerPicker({ value, customers, onChange }: Props) {
   const save = useSaveCustomer()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [debouncedQuery, setDebouncedQuery] = useState('')
   const [results, setResults] = useState<Customer[]>([])
+  const [ready, setReady] = useState(false)
+  const [loading, setLoading] = useState(false)
   const [creating, setCreating] = useState(false)
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [createdName, setCreatedName] = useState('')
+  const customersRef = useRef(customers)
+  const requestRef = useRef(0)
+  const readyRef = useRef(ready)
+  const queryRef = useRef(query)
+  customersRef.current = customers
+  readyRef.current = ready
+  queryRef.current = query
 
   const selected = customers.find((customer) => customer.id === value)
   const selectedName = selected?.fullName || (value ? createdName : '')
 
   useEffect(() => {
     if (!open || creating) return
-    const handle = window.setTimeout(() => {
-      const term = query.trim()
-      const params = term ? `?q=${encodeURIComponent(term)}` : ''
-      api<Customer[]>(`/staff/api/customers${params}`)
-        .then((rows) => {
-          const phoneMatches = term
-            ? customers.filter((customer) =>
-                (customer.phone || '').toLowerCase().includes(term.toLowerCase())
-              )
-            : []
-          const merged = [...rows]
-          for (const customer of phoneMatches) {
-            if (!merged.some((row) => row.id === customer.id)) merged.push(customer)
-          }
-          setResults(merged.slice(0, 20))
-        })
-        .catch(() => setResults([]))
-    }, 150)
+    const term = query.trim()
+    if (term.length >= 3) setLoading(true)
+    const handle = window.setTimeout(() => setDebouncedQuery(term), term.length >= 3 ? 300 : 0)
     return () => window.clearTimeout(handle)
-  }, [open, query, creating, customers])
+  }, [open, query, creating])
 
-  const empty = useMemo(() => results.length === 0, [results])
+  useEffect(() => {
+    if (!open || creating) return
+    const term = debouncedQuery
+    const searching = term.length >= 3
+    if (term.length > 0 && term.length < 3 && readyRef.current) {
+      setResults(previewCustomers(customersRef.current, ''))
+      setLoading(false)
+      return
+    }
+    const requestId = ++requestRef.current
+    setLoading(true)
+    const params = searching ? `?q=${encodeURIComponent(term)}` : ''
+    api<Customer[]>(`/staff/api/customers${params}`)
+      .then((rows) => {
+        if (requestId !== requestRef.current) return
+        const list = customersRef.current
+        const phoneMatches = searching
+          ? list.filter((customer) =>
+              (customer.phone || '').toLowerCase().includes(term.toLowerCase())
+            )
+          : []
+        const merged = [...rows]
+        for (const customer of phoneMatches) {
+          if (!merged.some((row) => row.id === customer.id)) merged.push(customer)
+        }
+        setResults(merged.slice(0, 20))
+        setReady(true)
+        const latest = queryRef.current.trim()
+        setLoading(latest.length >= 3 && latest !== term)
+      })
+      .catch(() => {
+        if (requestId !== requestRef.current) return
+        setResults(previewCustomers(customersRef.current, searching ? term : ''))
+        setReady(true)
+        const latest = queryRef.current.trim()
+        setLoading(latest.length >= 3 && latest !== term)
+      })
+  }, [open, debouncedQuery, creating, customers])
+
+  useEffect(() => {
+    if (open) return
+    setReady(false)
+    setLoading(false)
+    setResults([])
+    setDebouncedQuery('')
+  }, [open])
+
+  const empty = useMemo(() => ready && results.length === 0, [ready, results])
 
   async function createCustomer() {
     if (!fullName.trim()) {
@@ -145,7 +202,11 @@ export default function CustomerPicker({ value, customers, onChange }: Props) {
             <input
               value={query}
               placeholder="Search customers"
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                const next = event.target.value
+                setQuery(next)
+                if (next.trim().length >= 3) setLoading(true)
+              }}
               autoFocus
             />
             {query ? (
@@ -154,7 +215,15 @@ export default function CustomerPicker({ value, customers, onChange }: Props) {
               </button>
             ) : null}
           </div>
-          {empty ? (
+          <div
+            className={`gcal-customer-progress${loading || !ready ? ' is-active' : ''}`}
+            role="progressbar"
+            aria-label="Loading customers"
+            aria-hidden={loading || !ready ? undefined : true}
+          >
+            <span />
+          </div>
+          {!ready ? null : empty ? (
             <div className="gcal-customer-empty">
               <button
                 type="button"

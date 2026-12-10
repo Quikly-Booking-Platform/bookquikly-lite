@@ -1,0 +1,21 @@
+---
+description: Use the WYSIWYG editor for description fields
+alwaysApply: true
+---
+
+# Description Fields
+
+Description fields use `RichTextEditor` from `~/ui/forms/rich-text/Editor`.
+
+Do not use `FormTextarea` or a native `<textarea>` for descriptions.
+
+```tsx
+import RichTextEditor from '~/ui/forms/rich-text/Editor'
+
+<RichTextEditor
+  value={description}
+  onChange={setDescription}
+  placeholder="Describe your service"
+  minHeight={150}
+/>
+```

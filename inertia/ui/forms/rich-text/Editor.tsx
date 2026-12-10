@@ -159,7 +159,7 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorProps>(
             }}
           >
             <Editable
-              className="rich-text-email-content min-h-full resize-none p-3 text-sm outline-none"
+              className="rich-text-email-content relative min-h-full resize-none p-3 text-sm leading-5 outline-none"
               style={{ minHeight: editableMinHeight }}
               placeholder={placeholder}
               readOnly={disabled}

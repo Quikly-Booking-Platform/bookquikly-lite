@@ -10,8 +10,10 @@ test.group('Staff pages', (group) => {
     const setup = await completeSetup(client)
     const session = sessionFrom(setup)!
 
+    const customers = await asStaff(client.get('/staff/api/customers'), session)
     const services = await asStaff(client.get('/staff/api/services'), session)
     const staff = await asStaff(client.get('/staff/api/staff'), session)
+    const customerId = customers.body().data[0].id
     const serviceId = services.body().data[0].id
     const staffId = staff.body().data[0].id
 
@@ -22,6 +24,8 @@ test.group('Staff pages', (group) => {
       '/staff/services',
       '/staff/staff',
       '/staff/settings',
+      '/staff/customers/new',
+      `/staff/customers/${customerId}`,
       '/staff/services/new',
       `/staff/services/${serviceId}`,
       '/staff/staff/new',

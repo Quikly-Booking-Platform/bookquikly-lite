@@ -30,19 +30,19 @@ export function renderElement({ attributes, children, element }: RenderElementPr
   switch (element.type) {
     case 'heading-one':
       return (
-        <h1 {...attributes} className="mb-4 text-2xl font-bold" style={style}>
+        <h1 {...attributes} className="relative mb-4 text-2xl font-bold" style={style}>
           {children}
         </h1>
       )
     case 'heading-two':
       return (
-        <h2 {...attributes} className="mb-3 text-xl font-bold" style={style}>
+        <h2 {...attributes} className="relative mb-3 text-xl font-bold" style={style}>
           {children}
         </h2>
       )
     case 'heading-three':
       return (
-        <h3 {...attributes} className="mb-2 text-lg font-bold" style={style}>
+        <h3 {...attributes} className="relative mb-2 text-lg font-bold" style={style}>
           {children}
         </h3>
       )
@@ -50,7 +50,7 @@ export function renderElement({ attributes, children, element }: RenderElementPr
       return (
         <blockquote
           {...attributes}
-          className="my-4 border-l-4 border-gray-300 pl-4 italic text-gray-600"
+          className="relative my-4 border-l-4 border-gray-300 pl-4 italic text-gray-600"
           style={style}
         >
           {children}
@@ -70,7 +70,7 @@ export function renderElement({ attributes, children, element }: RenderElementPr
       )
     case 'list-item':
       return (
-        <li {...attributes} className="mb-1" style={style}>
+        <li {...attributes} className="relative mb-1" style={style}>
           {children}
         </li>
       )
@@ -134,7 +134,7 @@ export function renderElement({ attributes, children, element }: RenderElementPr
       )
     default:
       return (
-        <p {...attributes} className="mb-2" style={style}>
+        <p {...attributes} className="relative mb-2" style={style}>
           {children}
         </p>
       )
