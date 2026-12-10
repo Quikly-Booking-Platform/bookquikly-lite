@@ -9,7 +9,7 @@ Offline desktop booking app for a one-location business, with unlimited staff. S
 - **Backend:** AdonisJS 7, Lucid ORM, Vine validators, SQLite (`better-sqlite3`)
 - **Frontend:** React 19, Inertia.js, TanStack Query, Tailwind CSS 4
 - **Desktop:** Tauri 2 with a bundled Node sidecar
-- **Tooling:** Yarn, Vite 8, TypeScript 5.7, ESLint, Prettier
+- **Tooling:** Yarn, Vite 8, TypeScript 7.0, ESLint, Prettier
 - **Optional integrations:** SMTP (Nodemailer), Twilio SMS
 
 ## Prerequisites
