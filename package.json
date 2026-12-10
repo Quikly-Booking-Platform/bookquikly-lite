@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node ace test functional",
     "lint": "eslint app inertia --fix",
+    "audit:check": "yarn npm audit --all --recursive --environment production --severity moderate --no-deprecations",
     "lint:check": "eslint app inertia",
     "format": "prettier --write app database inertia",
     "format:check": "prettier --check app database inertia",
@@ -24,7 +25,8 @@
     "tauri": "tauri",
     "tauri:dev": "node scripts/ensure-desktop-dev.mjs && tauri dev",
     "tauri:build": "node scripts/prepare-desktop.mjs && node scripts/bundle-desktop.mjs",
-    "desktop:prepare": "node scripts/prepare-desktop.mjs"
+    "desktop:prepare": "node scripts/prepare-desktop.mjs",
+    "prepare": "husky"
   },
   "imports": {
     "#controllers/*": "./app/controllers/*.js",
@@ -62,6 +64,7 @@
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "hot-hook": "^1.1.0",
+    "husky": "^9.1.7",
     "prettier": "^3.9.10",
     "sass": "^1.109.0",
     "tailwindcss": "^4.3.5",
@@ -91,7 +94,7 @@
     "dayjs": "^1.11.23",
     "edge.js": "^6.5.1",
     "luxon": "^3.6.1",
-    "nodemailer": "^7.0.11",
+    "nodemailer": "^10.6.6",
     "react": "^19.2.1",
     "react-big-calendar": "^1.20.0",
     "react-color": "^2.19.3",

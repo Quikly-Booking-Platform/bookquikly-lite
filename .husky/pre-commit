@@ -1,0 +1,38 @@
+#!/bin/bash
+
+# Pre-commit hook for TypeScript project
+# Runs linting, type checking, and formatting checks before commit
+
+set -e
+
+# Log versions
+NODE_VERSION=$(node --version)
+NPM_VERSION=$(npm --version)
+echo "🟢 Node.js version: $NODE_VERSION"
+echo "📦 npm version: $NPM_VERSION"
+echo ""
+
+echo "🔍 Running pre-commit checks..."
+
+# Run ESLint (check only, don't auto-fix)
+echo "  → Running ESLint..."
+npx eslint app inertia --max-warnings=0
+
+# Run TypeScript type checking
+echo "  → Running TypeScript type check..."
+yarn run typecheck
+yarn exec tsc --noEmit -p inertia/tsconfig.json
+
+# Check Prettier formatting
+echo "  → Checking code formatting..."
+yarn run prettier --check app database inertia
+
+# Build the project
+echo "  → Building project..."
+yarn run build
+
+# Production dependency audit (same gate as BookQuikly)
+echo "  → Running dependency audit..."
+yarn audit:check
+
+echo "✅ All pre-commit checks passed!"

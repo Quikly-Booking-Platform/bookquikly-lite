@@ -5051,6 +5051,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"husky@npm:^9.1.7":
+  version: 9.1.7
+  resolution: "husky@npm:9.1.7"
+  bin:
+    husky: bin.js
+  checksum: 10c0/35bb110a71086c48906aa7cd3ed4913fb913823715359d65e32e0b964cb1e255593b0ae8014a5005c66a68e6fa66c38dcfa8056dbbdfb8b0187c0ffe7ee3a58f
+  languageName: node
+  linkType: hard
+
 "ical-generator@npm:^11.1.2":
   version: 11.1.4
   resolution: "ical-generator@npm:11.1.4"
@@ -6086,10 +6095,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"nodemailer@npm:^7.0.11":
-  version: 7.0.13
-  resolution: "nodemailer@npm:7.0.13"
-  checksum: 10c0/b26aa5b9fa4a033bbc1e1c16ef75ee2a9c8641fd290c00a8361d6a251b3c1b8bad545a23efa627f59cb266340a448891ea8aa49d8a9307c767b8505219d95079
+"nodemailer@npm:^10.6.6":
+  version: 10.6.6
+  resolution: "nodemailer@npm:10.6.6"
+  checksum: 10c0/431d7b5eb30eb26da923e43bb94a9e7b0dad719ef81db5a71e3a57366757646c23bfad777c6e3d628ef095b187902389fea16102533e092a544345b9d26dd4df
   languageName: node
   linkType: hard
 
@@ -6644,8 +6653,9 @@ __metadata:
     eslint: "npm:^10.16.0"
     eslint-plugin-react-hooks: "npm:^7.1.1"
     hot-hook: "npm:^1.1.0"
+    husky: "npm:^9.1.7"
     luxon: "npm:^3.6.1"
-    nodemailer: "npm:^7.0.11"
+    nodemailer: "npm:^10.6.6"
     prettier: "npm:^3.9.10"
     react: "npm:^19.2.1"
     react-big-calendar: "npm:^1.20.0"

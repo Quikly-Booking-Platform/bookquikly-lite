@@ -13,7 +13,9 @@ import { ThemeSync } from '~/ui/components/ThemeToggle'
 import { ToastHost } from '~/ui/components/Toast'
 import { applyTheme, readTheme } from '~/lib/theme'
 
-const pages = import.meta.glob('./pages/**/*.tsx')
+const pages = import.meta.glob<{ default: React.ComponentType<Record<string, unknown>> }>(
+  './pages/**/*.tsx'
+)
 const queryClient = new QueryClient()
 
 applyTheme(readTheme())
@@ -24,7 +26,8 @@ createInertiaApp({
     if (!loader) {
       throw new Error(`Page not found: ${name}`)
     }
-    return loader()
+    const page = await loader()
+    return page.default
   },
   setup({ el, App, props }) {
     createRoot(el).render(
