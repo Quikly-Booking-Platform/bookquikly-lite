@@ -2159,16 +2159,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@stripe/react-stripe-js@npm:^5.4.1":
-  version: 5.6.1
-  resolution: "@stripe/react-stripe-js@npm:5.6.1"
+"@stripe/react-stripe-js@npm:^8.0.0":
+  version: 8.0.0
+  resolution: "@stripe/react-stripe-js@npm:8.0.0"
   dependencies:
     prop-types: "npm:^15.7.2"
   peerDependencies:
-    "@stripe/stripe-js": ">=8.0.0 <9.0.0"
+    "@stripe/stripe-js": ">=10.3.0 <11.0.0"
     react: ">=16.8.0 <20.0.0"
     react-dom: ">=16.8.0 <20.0.0"
-  checksum: 10c0/fad382094873e860f25c91f91b7d04e18852c1442da2845f7d61974862041cb7852324165fd08abfa8b1f2549dc4343bc4140bcea73d8b7416f699d6cecc9c36
+  checksum: 10c0/b1c156e8cbb9997e4a1cbab8f41ea80aca7ba3b4e0f827427ed37170cb733de295e5a0f1ce2579edf39804dbfad6819301519897cd39b7759940181ff14fcc9b
   languageName: node
   linkType: hard
 
@@ -6632,7 +6632,7 @@ __metadata:
     "@japa/plugin-adonisjs": "npm:^5.2.0"
     "@japa/runner": "npm:^5.4.0"
     "@poppinss/ts-exec": "npm:^1.5.2"
-    "@stripe/react-stripe-js": "npm:^5.4.1"
+    "@stripe/react-stripe-js": "npm:^8.0.0"
     "@stripe/stripe-js": "npm:^8.5.3"
     "@tailwindcss/vite": "npm:^4.3.5"
     "@tanstack/react-query": "npm:^5.107.1"
