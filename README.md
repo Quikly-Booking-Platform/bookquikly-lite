@@ -1,4 +1,4 @@
-# Quikly Lite
+# Quikly Booking Platform Lite
 
 Quikly Lite is a lighter version of [Quikly Booking Platform](https://bookquikly.com).
 
