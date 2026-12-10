@@ -1,45 +1,44 @@
-# Quikly Standalone
+# Quikly Lite
 
-Offline desktop edition of Quikly for one business. Staff manage bookings locally. Email, SMS, and card payments stay off until credentials are saved and the matching setting is enabled.
+Quikly Lite is a lighter version of [Quikly Booking Platform](https://bookquikly.com).
 
-The app uses SQLite. It does not need Postgres, Redis, Node, Yarn, or a container runtime after installation.
+Offline desktop booking app for one business. Staff manage bookings locally. Email, SMS, and card payments stay off until credentials are saved and the matching setting is enabled.
 
-## Install
+The app uses SQLite. It does not need Postgres, Redis, or a container runtime after installation.
 
-### macOS
+## Tech stack
 
-1. Open `Quikly Standalone_0.1.0_aarch64.dmg` and drag **Quikly Standalone** to Applications.
-2. This build is unsigned. On first launch, right-click the app, choose **Open**, then confirm.
-3. If macOS still blocks it, run:
+- **Backend:** AdonisJS 7, Lucid ORM, Vine validators, SQLite (`better-sqlite3`)
+- **Frontend:** React 19, Inertia.js, TanStack Query, Tailwind CSS 4
+- **Desktop:** Tauri 2 with a bundled Node sidecar
+- **Tooling:** Yarn, Vite 8, TypeScript 5.7, ESLint, Prettier
+- **Optional integrations:** SMTP (Nodemailer), Twilio SMS, Stripe
 
-```bash
-xattr -dr com.apple.quarantine "/Applications/Quikly Standalone.app"
+## Prerequisites
+
+- [Node.js 26.12.1+](https://nodejs.org/)
+- Yarn
+- Rust and the platform toolchain, when building the desktop app
+
+## Node.js version
+
+This project requires **Node.js >= 26.12.1** (see `package.json` `engines`). That floor includes the Oct 2026 security release that patches CVE-2026-111497 (Brotli decoder).
+
+```sh
+node -v        # should report v26.12.1 or newer
 ```
 
-The first launch shows the setup wizard. Later launches skip the wizard and keep the existing data.
+## Local setup
 
-### Windows
+1. Install dependencies
 
-Build the NSIS installer on Windows so the Node sidecar and the SQLite native binding match that platform.
-
-Prerequisites on the build machine:
-
-- Node.js and Yarn
-- Rust
-- Microsoft C++ Build Tools
-- WebView2
-
-```bash
+```sh
 yarn install
-yarn tauri:build
 ```
 
-The installer is written under `src-tauri/target/release/bundle/nsis`. The installed app does not require Node, Yarn, Rust, or a database server.
+2. Start the development server
 
-## Development
-
-```bash
-yarn install
+```sh
 yarn dev
 ```
 
@@ -47,7 +46,7 @@ The development server listens on `http://127.0.0.1:3344`. Development data is s
 
 To clear the local database and uploads, stop the app, then run:
 
-```bash
+```sh
 yarn db:refresh
 ```
 
@@ -55,29 +54,109 @@ Start the app again afterward. It recreates an empty database and shows the setu
 
 To open the desktop window during development:
 
-```bash
+```sh
 yarn dev
 yarn tauri:dev
 ```
 
-## Build the macOS app
+## Common commands
 
-On macOS, with Rust and Xcode Command Line Tools installed:
+| Command | Description |
+| --- | --- |
+| `yarn dev` | Start the dev server with HMR |
+| `yarn build` | Production build |
+| `yarn lint` | ESLint (auto-fix) |
+| `yarn lint:check` | ESLint check |
+| `yarn typecheck` | TypeScript type check |
+| `yarn format` | Prettier format |
+| `yarn format:check` | Prettier check |
+| `yarn db:migration` | Run pending migrations |
+| `yarn db:refresh` | Clear the local database and uploads |
+| `yarn tauri:dev` | Open the desktop window against the dev server |
+| `yarn tauri:build` | Build the desktop app |
+
+## Build
+
+Build each installer on the operating system and CPU architecture that will run it. `yarn tauri:build` first runs `scripts/prepare-desktop.mjs`, which builds the Adonis app, copies `node_modules` (including the native SQLite binding), and copies the current Node executable as the `quikly-node` sidecar. A macOS build cannot produce a Windows installer, and a Windows build cannot produce a macOS app.
+
+The packaged app includes Node and SQLite. People who install the finished app do not need Node, Yarn, Rust, or a database server.
+
+### Build on macOS
+
+Install the build tools:
+
+1. Install [Node.js 26.12.1+](https://nodejs.org/) and Yarn.
+2. Install Xcode Command Line Tools:
+
+```bash
+xcode-select --install
+```
+
+3. Install Rust:
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source "$HOME/.cargo/env"
+```
+
+Then build:
 
 ```bash
 yarn install
 yarn tauri:build
 ```
 
-The app bundle is `src-tauri/target/release/bundle/macos/Quikly Standalone.app`.
+Outputs:
 
-If the Finder-based DMG step fails, create the disk image from the app bundle:
+- App bundle: `src-tauri/target/release/bundle/macos/Quikly Lite.app`
+- Disk image: `src-tauri/target/release/bundle/dmg/Quikly Lite_0.1.0_<arch>.dmg`
+
+`<arch>` is `aarch64` on Apple Silicon and `x64` on Intel Macs. Build on the Mac architecture you want to ship.
+
+If the Finder-based DMG step fails, create the disk image from the app bundle. On Apple Silicon:
 
 ```bash
-hdiutil create -volname "Quikly Standalone" -srcfolder "src-tauri/target/release/bundle/macos/Quikly Standalone.app" -ov -format UDZO "src-tauri/target/release/bundle/dmg/Quikly Standalone_0.1.0_aarch64.dmg"
+mkdir -p "src-tauri/target/release/bundle/dmg"
+hdiutil create -volname "Quikly Lite" -srcfolder "src-tauri/target/release/bundle/macos/Quikly Lite.app" -ov -format UDZO "src-tauri/target/release/bundle/dmg/Quikly Lite_0.1.0_aarch64.dmg"
 ```
 
-Windows installers must be built on Windows. A macOS build produces the `.app` and `.dmg` only.
+On an Intel Mac, use `Quikly Lite_0.1.0_x64.dmg` as the output name.
+
+### Build on Windows
+
+Install the build tools on the Windows machine:
+
+1. Install [Node.js 26.12.1+](https://nodejs.org/) and Yarn.
+2. Install [Rust](https://rustup.rs/) with the MSVC toolchain (`stable-msvc`).
+3. Install [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) and select the **Desktop development with C++** workload.
+4. Install [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) if it is not already present. Windows 11 and current Windows 10 installs usually include it.
+
+Then, from the project root in PowerShell or Command Prompt:
+
+```bash
+yarn install
+yarn tauri:build
+```
+
+The NSIS installer is written under `src-tauri/target/release/bundle/nsis`, typically as `Quikly Lite_0.1.0_x64-setup.exe` on 64-bit Windows or `Quikly Lite_0.1.0_arm64-setup.exe` on Windows on ARM.
+
+## Install
+
+### macOS
+
+1. Open `Quikly Lite_0.1.0_aarch64.dmg` (or the `x64` disk image on Intel) and drag **Quikly Lite** to Applications.
+2. This build is unsigned. On first launch, right-click the app, choose **Open**, then confirm.
+3. If macOS still blocks it, run:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Quikly Lite.app"
+```
+
+The first launch shows the setup wizard. Later launches skip the wizard and keep the existing data.
+
+### Windows
+
+Run the NSIS installer from `src-tauri/target/release/bundle/nsis`. The first launch shows the setup wizard. Later launches skip the wizard and keep the existing data.
 
 ## Data location
 
@@ -96,7 +175,7 @@ Upgrades keep this folder, so business data stays in place.
 
 ## Backup
 
-Quit Quikly Standalone first so the database file is not in use. Then copy the whole data folder, or at least `quikly.sqlite`, `app.key`, and `uploads/`.
+Quit Quikly Lite first so the database file is not in use. Then copy the whole data folder, or at least `quikly.sqlite`, `app.key`, and `uploads/`.
 
 To restore, quit the app and copy those files back into the same folder.
 
@@ -122,9 +201,26 @@ Cash, bank transfer, and mark-paid billing work without Stripe. Enabling email o
 
 ## What this edition includes
 
+Quikly Lite is a lighter version of [Quikly Booking Platform](https://bookquikly.com). This edition includes:
+
 - Local staff login
 - Customers, staff, categories, services, products, and inventory
 - Calendar bookings created by staff
 - Invoices, taxes, and cash or manual payments
 
 It does not include public online booking, the customer portal, platform admin, subscriptions, or third-party calendar sync.
+
+## Security and dependencies
+
+Supply chain checks use a locked [`yarn.lock`](yarn.lock). See [SECURITY.md](SECURITY.md) for reporting vulnerabilities and the current dependency audit notes.
+
+## Project conventions
+
+- **Backend:** Validator → Controller → Service → Repository. Mutation controllers validate route params and request bodies with Vine validators before calling services.
+- **Frontend:** Pages live in `inertia/pages/`. Staff screens load list data through JSON APIs with TanStack Query.
+
+## License
+
+Quikly Lite is free software licensed under the **GNU Affero General Public License v3.0 or later** ([LICENSE.md](LICENSE.md)).
+
+Copyright stays with the authors. AGPL v3 lets others use, study, share, and modify the code, and requires anyone who distributes a modified version — or runs a modified version as a network service — to make the corresponding source available under the same license.

@@ -52,7 +52,7 @@ export default function StaffLayout({
         >
           {collapsed ? null : (
             <div>
-              <div className="text-lg font-semibold leading-tight">Quikly</div>
+              <div className="text-lg font-semibold leading-tight">Quikly Lite</div>
               <div className="mt-0.5 text-xs font-normal text-slate-300">Booking Platform</div>
             </div>
           )}

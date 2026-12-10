@@ -105,7 +105,7 @@ pub fn run() {
             *app.state::<ServerProcess>().0.lock().unwrap() = Some(child);
 
             if !wait_for_health(port) {
-                return Err("Quikly did not start.".into());
+                return Err("Quikly Lite did not start.".into());
             }
 
             if let Some(window) = app.get_webview_window("main") {
@@ -116,7 +116,7 @@ pub fn run() {
                     "main",
                     WebviewUrl::External(format!("http://127.0.0.1:{port}").parse().unwrap()),
                 )
-                .title("Quikly")
+                .title("Quikly Lite")
                 .inner_size(1280.0, 840.0)
                 .build()?;
             }
@@ -131,7 +131,7 @@ pub fn run() {
             }
         })
         .build(tauri::generate_context!())
-        .expect("error while running Quikly")
+        .expect("error while running Quikly Lite")
         .run(|app, event| {
             if matches!(event, RunEvent::Exit | RunEvent::ExitRequested { .. }) {
                 stop_server(app);

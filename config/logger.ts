@@ -6,7 +6,7 @@ export default defineConfig({
   loggers: {
     app: {
       enabled: true,
-      name: 'quikly-standalone',
+      name: 'quikly-lite',
       level: env.get('LOG_LEVEL'),
     },
   },

@@ -115,7 +115,7 @@ export default function SetupWizard() {
 
   return (
     <div className="mx-auto max-w-xl px-4 py-10">
-      <h1 className="text-2xl font-semibold">Set up Quikly</h1>
+      <h1 className="text-2xl font-semibold">Set up Quikly Lite</h1>
       <p className="mt-1 text-sm text-gray-600">
         Step {step + 1} of {steps.length}: {steps[step]}
       </p>

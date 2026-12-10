@@ -4,7 +4,7 @@ export default defineConfig({
   default: 'smtp',
   from: {
     address: 'noreply@localhost',
-    name: 'Quikly Standalone',
+    name: 'Quikly Lite',
   },
   mailers: {
     smtp: transports.smtp({

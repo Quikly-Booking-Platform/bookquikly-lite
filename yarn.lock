@@ -6047,9 +6047,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"quikly-standalone@workspace:.":
+"quikly-lite@workspace:.":
   version: 0.0.0-use.local
-  resolution: "quikly-standalone@workspace:."
+  resolution: "quikly-lite@workspace:."
   dependencies:
     "@adonisjs/assembler": "npm:^8.6.2"
     "@adonisjs/auth": "npm:^10.1.0"
