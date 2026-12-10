@@ -1,0 +1,12 @@
+---
+description: Do not open or drive the browser; the user verifies the app manually
+alwaysApply: true
+---
+
+# No browser automation
+
+Do not open, navigate, click, type, screenshot, or otherwise control a browser or the desktop UI.
+
+The user checks the app manually. After UI or page changes, leave verification to them and say what they can check.
+
+Do not use browser tools, computer-use tools, or commands that launch a browser.

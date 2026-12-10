@@ -45,6 +45,14 @@ yarn dev
 
 The development server listens on `http://127.0.0.1:3344`. Development data is stored in `tmp/data`.
 
+To clear the local database and uploads, stop the app, then run:
+
+```bash
+yarn db:refresh
+```
+
+Start the app again afterward. It recreates an empty database and shows the setup wizard.
+
 To open the desktop window during development:
 
 ```bash
