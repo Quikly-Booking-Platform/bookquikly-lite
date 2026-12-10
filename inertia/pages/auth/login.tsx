@@ -5,6 +5,7 @@ import { emailFieldError } from '~/lib/field_validation'
 import { toastError } from '~/ui/components/Toast'
 import { useLogin } from './_hooks'
 import { LoginSchema } from './_types'
+import QuiklyMarkIcon from '~/ui/components/QuiklyMarkIcon'
 
 export default function LoginPage() {
   const login = useLogin()
@@ -17,7 +18,10 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-16">
-      <h1 className="text-2xl font-semibold">Sign in</h1>
+      <div className="mb-4 flex items-center gap-3">
+        <QuiklyMarkIcon size={40} />
+        <h1 className="text-2xl font-semibold">Sign in</h1>
+      </div>
       <form
         className="mt-6 space-y-4 rounded-xl border border-gray-200 bg-white p-6"
         onSubmit={async (event) => {

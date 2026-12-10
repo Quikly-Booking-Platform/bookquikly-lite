@@ -45,4 +45,7 @@ export default class Appointment extends BaseAppModel {
 
   @column()
   declare blockType: string | null
+
+  @column()
+  declare blockGroupId: string | null
 }

@@ -90,6 +90,7 @@ export default class extends BaseSchema {
       table.string('ends_at').nullable()
       table.boolean('is_all_day').notNullable().defaultTo(false)
       table.string('block_type', 30).nullable()
+      table.string('block_group_id', 36).nullable()
       table.timestamp('created_at').notNullable()
       table.timestamp('updated_at').notNullable()
     })

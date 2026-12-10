@@ -1,0 +1,14 @@
+---
+description: Scope business records to the logged-in staff business
+alwaysApply: true
+---
+
+# Business Scope
+
+This app stores one business locally. Every tenant record still belongs to that business.
+
+- Take `businessId` from the logged-in staff user, never from the request body or query.
+- Filter reads, updates, and deletes by `businessId`.
+- Validate referenced staff, customer, service, and appointment ids against the same business before writing.
+- Do not load a business record by id alone when a business-scoped lookup exists.
+- Return 404 or 403 when the record is missing or belongs to another business.

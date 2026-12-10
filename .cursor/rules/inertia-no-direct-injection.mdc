@@ -1,0 +1,12 @@
+---
+description: Inertia pages fetch records through JSON APIs instead of injected props
+alwaysApply: true
+---
+
+# Inertia Data
+
+Do not pass records, serialized models, or lists into `inertia.render()`. Pages fetch through JSON routes and TanStack Query.
+
+Route params stay on the controller. Pass an id into the page when the page needs it. Do not parse the URL to recover a route param.
+
+Allowed Inertia props are resource ids, query flags, and an empty object when the page has no resource id.

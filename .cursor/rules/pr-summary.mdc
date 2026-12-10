@@ -1,0 +1,19 @@
+---
+description: Pull request summaries include why the change exists
+alwaysApply: true
+---
+
+# Pull Request Summary
+
+When drafting a pull request summary, include why the change exists.
+
+```markdown
+## Background
+Why this change exists.
+
+## Summary
+What the change does.
+
+## Test plan
+What to check.
+```

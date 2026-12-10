@@ -1,0 +1,10 @@
+---
+description: Use Switch for Active toggles
+alwaysApply: true
+---
+
+# Active Toggle
+
+When a form has an Active boolean (`isActive`, `is_active`), use `Switch` from `~/ui/components/Switch` with an Active label.
+
+Do not use `<input type="checkbox">` for Active.

@@ -1,0 +1,32 @@
+---
+description: AdonisJS v7 and Inertia conventions for this workspace
+alwaysApply: true
+---
+
+# AdonisJS v7 Conventions
+
+Follow AdonisJS v7 patterns. Do not reintroduce older APIs.
+
+## Inertia pages
+
+- `inertia.render(page, props)` always needs a props object. Use `{}` when empty.
+- Page names must exist under `inertia/pages/`. Prefer `errors/not_found`.
+- Shared data lives in `app/middleware/inertia_middleware.ts`, not in `config/inertia.ts`.
+- Do not pass `null` into `ctx.inertia.always(...)`. Use a ternary: `value === null || value === undefined ? null : ctx.inertia.always(value)`.
+- Keep `Link`, `router`, `usePage`, and `Head` from `@inertiajs/react`.
+- Navigate with `router` from `@inertiajs/react`, including `router.visit`.
+
+## Frontend boundary
+
+- Frontend code in `inertia/` must not import runtime modules from `app/` or other backend roots.
+- Duplicate small shared helpers under `inertia/` instead of importing backend modules.
+
+## HTTP and IDs
+
+- Use Adonis HTTP context types from the current framework APIs.
+- Encryption uses `config/encryption.ts` and the encryption service. Do not construct encryption with `APP_KEY` in app config.
+- New opaque IDs use `randomUUID()`, matching `app/models/base_app_model.ts`.
+
+## Entrypoints
+
+- Client entry is `inertia/app.tsx`.

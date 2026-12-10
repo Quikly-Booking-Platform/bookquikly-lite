@@ -1,0 +1,10 @@
+---
+description: Do not use em dashes in user-facing UI copy
+alwaysApply: true
+---
+
+# No Em Dash in UI
+
+Do not use the em dash character in labels, placeholders, buttons, toasts, dialogs, tooltips, or validation messages.
+
+Use a period, comma, colon, parentheses, or a hyphen instead.

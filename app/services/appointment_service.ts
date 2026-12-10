@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { Exception } from '@adonisjs/core/exceptions'
 import AppointmentRepository from '#repositories/appointment_repository'
 import CatalogRepository from '#repositories/catalog_repository'
@@ -153,8 +154,22 @@ function blockTimes(payload: AppointmentPayload) {
 }
 
 export default class AppointmentService {
-  static list(businessId: string, from?: string, to?: string) {
+  static async list(businessId: string, from?: string, to?: string) {
+    await this.removeCancelledBlockSeries(businessId)
     return AppointmentRepository.list(businessId, from, to)
+  }
+
+  static async removeCancelledBlockSeries(businessId: string) {
+    const cancelled = await AppointmentRepository.cancelledBlocks(businessId)
+    const groupIds = [
+      ...new Set(
+        cancelled.map((row) => row.blockGroupId).filter((id): id is string => Boolean(id))
+      ),
+    ]
+    if (groupIds.length) {
+      await AppointmentRepository.deleteBlockGroups(businessId, groupIds)
+    }
+    await AppointmentRepository.deleteCancelled(businessId)
   }
 
   static async create(businessId: string, payload: AppointmentPayload) {
@@ -246,6 +261,7 @@ export default class AppointmentService {
     const branch = await requireBranch(businessId)
     const times = blockTimes(payload)
     const days = dayCount(payload.startsAt, payload.endDate)
+    const blockGroupId = randomUUID()
     let created: Appointment | null = null
     for (let index = 0; index < days; index += 1) {
       const startsAt = index === 0 ? times.startsAt : addDays(times.startsAt, index)
@@ -266,6 +282,7 @@ export default class AppointmentService {
         endsAt,
         isAllDay: false,
         blockType: times.blockType,
+        blockGroupId,
       })
     }
     return created
@@ -397,8 +414,15 @@ export default class AppointmentService {
   static async cancel(id: string, businessId: string) {
     const appointment = await AppointmentRepository.find(id, businessId)
     if (!appointment) throw new Exception('Appointment not found', { status: 404 })
-    appointment.status = 'cancelled'
-    await appointment.save()
+    if ((appointment.kind || 'booking') === 'block') {
+      if (appointment.blockGroupId) {
+        await AppointmentRepository.deleteBlockGroups(businessId, [appointment.blockGroupId])
+      } else {
+        await appointment.delete()
+      }
+      return appointment
+    }
+    await appointment.delete()
     return appointment
   }
 }

@@ -1,0 +1,32 @@
+---
+description: SQLite schema, migrations, seeders, and where database access lives
+alwaysApply: true
+---
+
+# Database and migrations
+
+## Where queries live
+
+Repositories own Lucid queries, creates, updates, deletes, and transactions. Controllers and services do not query models directly.
+
+## Migrations
+
+Create new migrations with Ace:
+
+```bash
+node ace make:migration <descriptive_name>
+```
+
+Edit the generated `up` and `down` bodies. Prefer the schema builder (`createTable`, `alterTable`, `table.string`) over raw SQL. Use the ORM for data changes. Seeders live in `database/seeders/` and run with `node ace db:seed`.
+
+## Columns
+
+- Use `table.string` for domain values instead of database enums.
+- Enforce allowed values in validators, services, and TypeScript types.
+- Keep migrations reversible with a `down()` implementation.
+- Use `hasColumn` when altering tables that may already have the column.
+
+## Do not
+
+- Put `Model.query()` in controllers or services.
+- Use raw SQL when the schema builder or ORM can do the same work.

@@ -2,6 +2,7 @@ import type { ApplicationService } from '@adonisjs/core/types'
 import { MigrationRunner } from '@adonisjs/lucid/migration'
 import db from '@adonisjs/lucid/services/db'
 import app from '@adonisjs/core/services/app'
+import CalendarEntrySeeder from '../database/seeders/calendar_entry_seeder.js'
 
 export default class MigrateProvider {
   constructor(protected app: ApplicationService) {}
@@ -19,5 +20,8 @@ export default class MigrateProvider {
     if (migrator.error) {
       throw migrator.error
     }
+
+    const seeder = new CalendarEntrySeeder(db.connection())
+    await seeder.run()
   }
 }

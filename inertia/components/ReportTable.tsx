@@ -76,7 +76,7 @@ export default function ReportTable<T>({
 
   if (isLoading) {
     return (
-      <div className="animate-pulse overflow-hidden rounded-lg bg-white shadow">
+      <div className="report-table animate-pulse overflow-hidden rounded-lg bg-white shadow">
         <div className="flex gap-4 border-b border-gray-200 bg-gray-50 px-4 py-3 sm:px-6">
           {columns.map((column) => (
             <div key={column.key} className="h-4 flex-1 rounded bg-gray-200" />
@@ -98,21 +98,21 @@ export default function ReportTable<T>({
 
   if (!sortedRows.length) {
     return (
-      <div className="rounded-lg bg-white py-8 text-center text-gray-500 shadow">
-        <p className="mb-2 text-lg font-medium text-gray-900">{emptyTitle}</p>
+      <div className="report-table rounded-lg bg-white py-8 text-center text-gray-500 shadow">
+        <p className="report-table-title mb-2 text-lg font-medium text-gray-900">{emptyTitle}</p>
         {emptyDescription ? <p className="text-sm text-gray-500">{emptyDescription}</p> : null}
       </div>
     )
   }
 
   return (
-    <div>
+    <div className="report-table-wrap">
       {renderMobileCard ? (
         <div className="space-y-3 md:hidden">
           {sortedRows.map((row) => (
             <div
               key={rowKey(row)}
-              className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
+              className="report-table rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
             >
               {renderMobileCard(row)}
             </div>
@@ -120,7 +120,7 @@ export default function ReportTable<T>({
         </div>
       ) : null}
       <div
-        className={`overflow-hidden rounded-lg bg-white shadow ${renderMobileCard ? 'hidden md:block' : ''}`}
+        className={`report-table overflow-hidden rounded-lg bg-white shadow ${renderMobileCard ? 'hidden md:block' : ''}`}
       >
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">

@@ -1,0 +1,14 @@
+---
+description: Authenticated staff routes must stay behind auth middleware and business scope
+alwaysApply: true
+---
+
+# Authenticated Pages
+
+Staff pages and APIs require the logged-in staff user. Prefer denying access over returning another business record.
+
+- Keep login checks in auth middleware, not repeated in each controller.
+- Validate UUID route params with `idParamValidator` before using them.
+- Scope reads and writes by the logged-in staff member's `businessId`.
+- Do not trust a business id from the request body or query.
+- Unknown or other-business ids return 404 or 403.

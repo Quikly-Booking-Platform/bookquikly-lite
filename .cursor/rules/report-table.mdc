@@ -1,0 +1,16 @@
+---
+description: Use ReportTable for data tables
+alwaysApply: true
+---
+
+# ReportTable
+
+Use `ReportTable` from `~/components/ReportTable` for new data tables. Do not hand-roll table markup when this component fits.
+
+```tsx
+import ReportTable, { type ReportTableColumn } from '~/components/ReportTable'
+```
+
+Define columns with `sortValue` when the column should sort, and `render` for formatted values.
+
+Skip `ReportTable` for calendars, forms, and other non-tabular UI.

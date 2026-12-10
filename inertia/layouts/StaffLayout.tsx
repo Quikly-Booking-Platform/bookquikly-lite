@@ -11,6 +11,10 @@ import {
   faUserTie,
 } from '@fortawesome/free-solid-svg-icons'
 import { api } from '~/lib/api'
+import { readCollapsed, saveCollapsed } from '~/lib/collapse'
+import QuiklyMarkIcon from '~/ui/components/QuiklyMarkIcon'
+
+const sidebarKey = 'quikly-sidebar'
 
 const links = [
   ['/staff/calendar', 'Calendar', faCalendar],
@@ -28,16 +32,16 @@ export default function StaffLayout({
   compact?: boolean
 }) {
   const page = usePage()
-  const [collapsed, setCollapsed] = useState(false)
+  const [collapsed, setCollapsed] = useState(() => readCollapsed(sidebarKey))
 
   useEffect(() => {
-    setCollapsed(localStorage.getItem('quikly-sidebar') === 'collapsed')
+    setCollapsed(readCollapsed(sidebarKey))
   }, [])
 
   function toggleSidebar() {
     setCollapsed((current) => {
       const next = !current
-      localStorage.setItem('quikly-sidebar', next ? 'collapsed' : 'open')
+      saveCollapsed(sidebarKey, next)
       return next
     })
   }
@@ -50,10 +54,15 @@ export default function StaffLayout({
         <div
           className={`flex items-start gap-2 py-5 ${collapsed ? 'justify-center px-2' : 'px-4'}`}
         >
-          {collapsed ? null : (
-            <div>
-              <div className="text-lg font-semibold leading-tight">Quikly Lite</div>
-              <div className="mt-0.5 text-xs font-normal text-slate-300">Booking Platform</div>
+          {collapsed ? (
+            <QuiklyMarkIcon size={28} />
+          ) : (
+            <div className="flex items-center gap-2">
+              <QuiklyMarkIcon size={32} />
+              <div>
+                <div className="text-lg font-semibold leading-tight">Quikly Lite</div>
+                <div className="mt-0.5 text-xs font-normal text-slate-300">Booking Platform</div>
+              </div>
             </div>
           )}
           <button

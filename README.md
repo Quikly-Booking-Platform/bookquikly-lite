@@ -2,9 +2,7 @@
 
 Quikly Lite is a lighter version of [Quikly Booking Platform](https://bookquikly.com).
 
-Offline desktop booking app for one business. Staff manage bookings locally. Email, SMS, and card payments stay off until credentials are saved and the matching setting is enabled.
-
-The app uses SQLite. It does not need Postgres, Redis, or a container runtime after installation.
+Offline desktop booking app for a one-location business, with unlimited staff. Staff manage bookings locally. Email, SMS, and card payments stay off until credentials are saved and the matching setting is enabled.
 
 ## Tech stack
 
@@ -80,6 +78,8 @@ yarn tauri:dev
 Build each installer on the operating system and CPU architecture that will run it. `yarn tauri:build` first runs `scripts/prepare-desktop.mjs`, which builds the Adonis app, copies `node_modules` (including the native SQLite binding), and copies the current Node executable as the `quikly-node` sidecar. A macOS build cannot produce a Windows installer, and a Windows build cannot produce a macOS app.
 
 The packaged app includes Node and SQLite. People who install the finished app do not need Node, Yarn, Rust, or a database server.
+
+Desktop icons come from the Quikly Booking Platform app icon. The generated files live in `src-tauri/icons`, including `icon.icns` for macOS and `icon.ico` for Windows. `yarn tauri:build` packages those icons into the `.app`, `.dmg`, and NSIS installer.
 
 ### Build on macOS
 
@@ -201,12 +201,13 @@ Cash, bank transfer, and mark-paid billing work without Stripe. Enabling email o
 
 ## What this edition includes
 
-Quikly Lite is a lighter version of [Quikly Booking Platform](https://bookquikly.com). This edition includes:
+Quikly Lite is a lighter version of [Quikly Booking Platform](https://bookquikly.com). It runs offline for one business location and supports unlimited staff. This edition includes:
 
 - Local staff login
-- Customers, staff, categories, services, products, and inventory
-- Calendar bookings created by staff
-- Invoices, taxes, and cash or manual payments
+- One business location
+- Unlimited staff
+- Customers, staff, and services
+- Calendar bookings
 
 It does not include public online booking, the customer portal, platform admin, subscriptions, or third-party calendar sync.
 

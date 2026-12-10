@@ -18,10 +18,11 @@
     "format": "prettier --write app database inertia",
     "format:check": "prettier --check app database inertia",
     "db:migration": "node ace migration:run",
+    "db:seed": "node ace db:seed",
     "db:refresh": "node scripts/refresh-data.mjs",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
-    "tauri:build": "node scripts/prepare-desktop.mjs && tauri build",
+    "tauri:build": "node scripts/prepare-desktop.mjs && node scripts/bundle-desktop.mjs",
     "desktop:prepare": "node scripts/prepare-desktop.mjs"
   },
   "imports": {
@@ -57,6 +58,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "hot-hook": "^1.1.0",
     "prettier": "^3.9.10",
+    "sass": "^1.109.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.7.3",
     "vite": "^8.3.7"

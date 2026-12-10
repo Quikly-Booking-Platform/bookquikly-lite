@@ -1,0 +1,24 @@
+---
+description: Reuse existing components, hooks, and services before creating new ones
+alwaysApply: true
+---
+
+# Reuse Before You Create
+
+Search the codebase before adding a class, component, hook, utility, or service. Extend or reuse the closest match.
+
+## Frontend
+
+| Need | Reuse |
+| --- | --- |
+| Data table | `ReportTable` in `inertia/components/ReportTable.tsx` |
+| Form fields | `FormInput`, `FormInputNumber`, `FormTextarea`, `FormSelectWithSearch` |
+| Appointment dropdowns | `AppSelect` |
+| Active toggles | `Switch` |
+| Create, edit, cancel actions | `ThemedFormActionButtons`, `FormActionBar`, `FormSubmitButton`, `FormCancelButton` |
+| Page data | `useQuery` hooks in `_hooks.ts` |
+| Schemas | `_types.ts` beside the page |
+
+## Backend
+
+Reuse the validator, controller, service, and repository for the same domain before adding a parallel path.

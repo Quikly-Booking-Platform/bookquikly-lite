@@ -1,0 +1,15 @@
+---
+description: Use shared form action buttons for create, edit, and cancel
+alwaysApply: true
+---
+
+# Form Actions
+
+Create and edit forms use the shared buttons from `~/ui/components/ThemedFormActionButtons`.
+
+- `ThemedFormActionButtons` for submit and optional cancel.
+- `FormActionBar` when the form also has a Back link.
+- `FormSubmitButton` and `FormCancelButton` when the form needs those controls directly.
+- `ThemedFormPrimaryButton` for submit only.
+
+Do not hand-roll primary submit or cancel buttons for staff forms.

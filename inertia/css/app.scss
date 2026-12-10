@@ -1,22 +1,30 @@
-@import 'tailwindcss';
+$brand: #111827;
+$light-bg: #f5f5f5;
+$light-text: #111111;
+$dark-bg: #0f172a;
+$dark-surface: #1e293b;
+$dark-text: #e5e7eb;
+$dark-muted: #94a3b8;
+$dark-border: #334155;
+$surface: #fff;
 
 :root {
-  --brand: #111827;
+  --brand: #{$brand};
 }
 
 body {
   margin: 0;
-  background: #f5f5f5;
-  color: #111111;
+  background: $light-bg;
+  color: $light-text;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 html:not(.dark) .bg-teal-700 {
-  background-color: #111827;
+  background-color: $brand;
 }
 
 html:not(.dark) .text-teal-800 {
-  color: #111827;
+  color: $brand;
 }
 
 html:not(.dark) .bg-teal-50 {
@@ -26,11 +34,11 @@ html:not(.dark) .bg-teal-50 {
 html:not(.dark) .text-blue-600,
 html:not(.dark) .text-blue-800,
 html:not(.dark) .hover\:text-blue-800:hover {
-  color: #111111;
+  color: $light-text;
 }
 
 html:not(.dark) .bg-slate-900 {
-  background-color: #111111;
+  background-color: $light-text;
 }
 
 html:not(.dark) .hover\:bg-slate-800:hover {
@@ -38,7 +46,7 @@ html:not(.dark) .hover\:bg-slate-800:hover {
 }
 
 html:not(.dark) .gcal-staff input {
-  accent-color: #111827;
+  accent-color: $brand;
 }
 
 .gcal-shell {
@@ -126,7 +134,7 @@ html:not(.dark) .gcal-staff input {
 }
 
 .gcal-select__control--is-focused {
-  border-color: #111827;
+  border-color: $brand;
   box-shadow: none;
 }
 
@@ -135,7 +143,7 @@ html:not(.dark) .gcal-staff input {
 }
 
 .gcal-select__single-value {
-  color: #111827;
+  color: $brand;
   font-size: 14px;
 }
 
@@ -157,7 +165,7 @@ html:not(.dark) .gcal-staff input {
 
 .gcal-select__option {
   font-size: 14px;
-  color: #111827;
+  color: $brand;
   cursor: pointer;
 }
 
@@ -166,7 +174,7 @@ html:not(.dark) .gcal-staff input {
 }
 
 .gcal-select__option--is-selected {
-  background: #111827;
+  background: $brand;
   color: #fff;
 }
 
@@ -182,7 +190,7 @@ html:not(.dark) .gcal-staff input {
 .gcal-loading {
   margin: 8px 16px 0;
   font-size: 14px;
-  color: #111827;
+  color: $brand;
 }
 
 .gcal-body {
@@ -257,7 +265,7 @@ html:not(.dark) .gcal-staff input {
 .gcal-create span {
   font-size: 22px;
   line-height: 1;
-  color: #111827;
+  color: $brand;
 }
 
 .gcal-mini-head {
@@ -297,13 +305,13 @@ html:not(.dark) .gcal-staff input {
 }
 
 .gcal-mini-day.is-selected {
-  background: #e5e7eb;
-  color: #111827;
+  background: $dark-text;
+  color: $brand;
 }
 
 .gcal-mini-day.is-today,
 .gcal-mini-day.is-today.is-selected {
-  background: #111827;
+  background: $brand;
   color: #fff;
 }
 
@@ -480,7 +488,7 @@ html:not(.dark) .gcal-staff input {
 }
 
 .staff-cal-day-label.is-today {
-  outline: 2px solid #111827;
+  outline: 2px solid $brand;
   outline-offset: -2px;
 }
 
@@ -497,7 +505,7 @@ html:not(.dark) .gcal-staff input {
   align-items: center;
   gap: 2px;
   padding: 10px 8px 12px;
-  background: #111827;
+  background: $brand;
   color: #fff;
   border-left: 1px solid rgba(255, 255, 255, 0.2);
 }
@@ -589,7 +597,7 @@ html:not(.dark) .gcal-staff input {
   padding: 6px 8px 12px;
   border: 0;
   border-radius: 2px;
-  background: #111827;
+  background: $brand;
   color: #fff;
   text-align: left;
   z-index: 1;
@@ -765,7 +773,7 @@ html:not(.dark) .gcal-staff input {
 }
 
 .gcal-day-header span.is-today {
-  background: #111827;
+  background: $brand;
   color: #fff;
 }
 
@@ -807,7 +815,7 @@ html:not(.dark) .gcal-staff input {
 
 .quikly-calendar .rbc-current-time-indicator {
   height: 2px;
-  background-color: #111827;
+  background-color: $brand;
 }
 
 .quikly-calendar .rbc-current-time-indicator::before {
@@ -818,7 +826,7 @@ html:not(.dark) .gcal-staff input {
   width: 10px;
   height: 10px;
   border-radius: 999px;
-  background: #111827;
+  background: $brand;
 }
 
 .quikly-calendar .rbc-event {
@@ -829,12 +837,12 @@ html:not(.dark) .gcal-staff input {
 
 .quikly-calendar .rbc-event:focus,
 .quikly-calendar .rbc-event.rbc-selected {
-  outline: 2px solid #111827;
+  outline: 2px solid $brand;
 }
 
 html:not(.dark) .quikly-calendar .gcal-status-booked,
 html:not(.dark) .quikly-calendar .rbc-event {
-  background-color: #111827;
+  background-color: $brand;
   color: #fff;
 }
 
@@ -852,7 +860,7 @@ html:not(.dark) .quikly-calendar .gcal-status-no-show {
 
 html:not(.dark) .quikly-calendar .gcal-status-cancelled {
   background-color: #9ca3af;
-  color: #111827;
+  color: $brand;
 }
 
 .quikly-calendar .rbc-day-slot .rbc-event {
@@ -891,7 +899,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
   width: 26px;
   height: 26px;
   border-radius: 999px;
-  background: #111827;
+  background: $brand;
   color: #fff;
 }
 
@@ -914,14 +922,14 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 }
 
 .quikly-calendar .rbc-show-more {
-  color: #111827;
+  color: $brand;
   background: transparent;
   font-weight: 500;
 }
 
 .dark .quikly-calendar .gcal-status-booked,
 .dark .quikly-calendar .rbc-event {
-  background-color: #111827;
+  background-color: $brand;
   color: #fff;
 }
 
@@ -942,12 +950,12 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 }
 
 .dark body {
-  background: #0f172a;
-  color: #e5e7eb;
+  background: $dark-bg;
+  color: $dark-text;
 }
 
 .dark .bg-white {
-  background-color: #1e293b;
+  background-color: $dark-surface;
 }
 
 .dark [role='switch'] .bg-white {
@@ -956,7 +964,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 
 .dark .bg-gray-50,
 .dark .bg-gray-100 {
-  background-color: #0f172a;
+  background-color: $dark-bg;
 }
 
 .dark .bg-teal-50 {
@@ -967,17 +975,30 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .dark .border-gray-100,
 .dark .border-gray-200,
 .dark .border-gray-300 {
-  border-color: #334155;
+  border-color: $dark-border;
 }
 
 .dark .text-gray-500,
 .dark .text-gray-600,
 .dark .text-gray-700 {
-  color: #94a3b8;
+  color: $dark-muted;
 }
 
-.dark .text-gray-800 {
-  color: #e5e7eb;
+.dark .text-gray-800,
+.dark .text-gray-900 {
+  color: $dark-text;
+}
+
+.dark .text-gray-400 {
+  color: $dark-muted;
+}
+
+.dark .bg-gray-200 {
+  background-color: $dark-border;
+}
+
+.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: $dark-border;
 }
 
 .dark .text-teal-800 {
@@ -989,25 +1010,25 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 }
 
 .dark .hover\:bg-gray-50:hover {
-  background-color: #334155;
+  background-color: $dark-border;
 }
 
 .dark input,
 .dark select,
 .dark textarea {
-  background-color: #0f172a;
-  color: #e5e7eb;
+  background-color: $dark-bg;
+  color: $dark-text;
 }
 
 .dark input::placeholder,
 .dark textarea::placeholder {
-  color: #94a3b8;
+  color: $dark-muted;
 }
 
 .dark .theme-toggle {
-  background-color: #1e293b;
-  color: #e5e7eb;
-  border-color: #334155;
+  background-color: $dark-surface;
+  color: $dark-text;
+  border-color: $dark-border;
 }
 
 .dark .gcal-shell,
@@ -1031,9 +1052,9 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .dark .quikly-calendar .rbc-day-bg,
 .dark .quikly-calendar .rbc-header,
 .dark .quikly-calendar .rbc-today {
-  background-color: #1e293b;
-  color: #e5e7eb;
-  border-color: #334155;
+  background-color: $dark-surface;
+  color: $dark-text;
+  border-color: $dark-border;
 }
 
 .dark .gcal-topbar,
@@ -1047,7 +1068,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .dark .quikly-calendar .rbc-agenda-view table.rbc-agenda-table tbody > tr > td,
 .dark .quikly-calendar .rbc-agenda-view table.rbc-agenda-table thead > tr > th,
 .dark .quikly-calendar .rbc-time-content > * + * > * {
-  border-color: #334155;
+  border-color: $dark-border;
 }
 
 .dark .gcal-topbar h1,
@@ -1056,7 +1077,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .dark .gcal-mini-day,
 .dark .gcal-day-header span:last-child,
 .dark .gcal-create {
-  color: #e5e7eb;
+  color: $dark-text;
 }
 
 .dark .gcal-mini-dow,
@@ -1064,7 +1085,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .dark .quikly-calendar .rbc-header,
 .dark .quikly-calendar .rbc-label,
 .dark .quikly-calendar .rbc-agenda-view table.rbc-agenda-table thead > tr > th {
-  color: #94a3b8;
+  color: $dark-muted;
 }
 
 .dark .gcal-mini-day.is-outside {
@@ -1075,11 +1096,11 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .dark .gcal-nav button:hover,
 .dark .gcal-mini-head button:hover,
 .dark .gcal-mini-day:hover {
-  background: #334155;
+  background: $dark-border;
 }
 
 .dark .gcal-mini-day.is-selected {
-  background: #111827;
+  background: $brand;
   color: #fff;
 }
 
@@ -1089,7 +1110,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .dark .quikly-calendar .rbc-month-view .rbc-date-cell.rbc-now a,
 .dark .quikly-calendar .rbc-month-view .rbc-date-cell.rbc-now button {
   background: #fff;
-  color: #111827;
+  color: $brand;
 }
 
 .dark .quikly-calendar .rbc-current-time-indicator,
@@ -1104,11 +1125,11 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 }
 
 .dark .quikly-calendar .rbc-off-range-bg {
-  background: #0f172a;
+  background: $dark-bg;
 }
 
 .dark .quikly-calendar .rbc-day-slot .rbc-time-slot {
-  border-top-color: #334155;
+  border-top-color: $dark-border;
 }
 
 .dark .quikly-calendar .rbc-show-more {
@@ -1122,20 +1143,130 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 
 .dark .gcal-select__single-value,
 .dark .gcal-select__option {
-  color: #e5e7eb;
+  color: $dark-text;
 }
 
 .dark .gcal-select__option--is-focused {
-  background: #334155;
+  background: $dark-border;
 }
 
 .dark .gcal-select__option--is-selected {
   background: #fff;
-  color: #111827;
+  color: $brand;
 }
 
 .dark .gcal-select__dropdown-indicator {
-  color: #94a3b8;
+  color: $dark-muted;
+}
+
+.dark .quikly-calendar .rbc-calendar,
+.dark .quikly-calendar .rbc-time-view,
+.dark .quikly-calendar .rbc-month-view,
+.dark .quikly-calendar .rbc-agenda-view,
+.dark .quikly-calendar .rbc-time-content,
+.dark .quikly-calendar .rbc-time-header,
+.dark .quikly-calendar .rbc-time-header-content,
+.dark .quikly-calendar .rbc-day-slot,
+.dark .quikly-calendar .rbc-day-bg,
+.dark .quikly-calendar .rbc-month-row,
+.dark .quikly-calendar .rbc-header,
+.dark .quikly-calendar .rbc-today,
+.dark .quikly-calendar .rbc-time-gutter,
+.dark .quikly-calendar .rbc-time-header-gutter,
+.dark .quikly-calendar .rbc-overlay,
+.dark .quikly-calendar .rbc-agenda-table,
+.dark .staff-cal,
+.dark .staff-cal-head,
+.dark .staff-cal-chevron,
+.dark .staff-cal-slot {
+  background-color: $dark-surface;
+  color: $dark-text;
+  border-color: $dark-border;
+}
+
+.dark .quikly-calendar .rbc-today {
+  background-color: $dark-surface;
+}
+
+.dark .quikly-calendar .rbc-off-range-bg {
+  background-color: $dark-bg;
+}
+
+.dark .quikly-calendar .rbc-overlay {
+  background-color: $dark-surface;
+  border-color: $dark-border;
+  color: $dark-text;
+}
+
+.dark .staff-cal-gutter,
+.dark .staff-cal-times,
+.dark .staff-cal-col {
+  background-color: $dark-bg;
+  color: $dark-muted;
+}
+
+.dark .staff-cal-day,
+.dark .staff-cal-slot {
+  border-color: $dark-border;
+}
+
+.dark .staff-cal-day-label,
+.dark .staff-cal-time {
+  color: $dark-text;
+}
+
+.dark .staff-cal-slot:hover {
+  background-color: $dark-border;
+  color: $dark-text;
+}
+
+.report-table {
+  background-color: #fff;
+  color: $brand;
+}
+
+.report-table table,
+.report-table thead,
+.report-table tbody,
+.report-table th,
+.report-table td {
+  color: inherit;
+}
+
+.report-table thead {
+  background-color: #f9fafb;
+}
+
+.report-table tbody tr:hover {
+  background-color: #f9fafb;
+}
+
+.dark .report-table {
+  background-color: $dark-surface;
+  color: $dark-text;
+  border-color: $dark-border;
+}
+
+.dark .report-table thead {
+  background-color: $dark-bg;
+  color: $dark-muted;
+}
+
+.dark .report-table th,
+.dark .report-table td,
+.dark .report-table-title,
+.dark .report-table button {
+  color: $dark-text;
+}
+
+.dark .report-table tbody tr:hover {
+  background-color: $dark-border;
+}
+
+.dark .report-table .text-gray-900,
+.dark .report-table .text-gray-600,
+.dark .report-table .text-gray-500 {
+  color: $dark-text;
 }
 
 .quikly-datepicker-field,
@@ -1160,7 +1291,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .quikly-datepicker {
   border-color: #d1d5db;
   background: #fff;
-  color: #111827;
+  color: $brand;
   font-family: inherit;
 }
 
@@ -1173,18 +1304,18 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .quikly-datepicker .react-datepicker__day-name,
 .quikly-datepicker .react-datepicker__day,
 .quikly-datepicker .react-datepicker__time-list-item {
-  color: #111827;
+  color: $brand;
 }
 
 .quikly-datepicker .react-datepicker__day:hover,
 .quikly-datepicker .react-datepicker__time-list-item:hover {
-  background: #e5e7eb;
+  background: $dark-text;
 }
 
 .quikly-datepicker .react-datepicker__day--selected,
 .quikly-datepicker .react-datepicker__day--keyboard-selected,
 .quikly-datepicker .react-datepicker__time-list-item--selected {
-  background: #111827;
+  background: $brand;
   color: #fff;
 }
 
@@ -1197,28 +1328,28 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .dark .quikly-datepicker .react-datepicker__time-container,
 .dark .quikly-datepicker .react-datepicker__time,
 .dark .quikly-datepicker .react-datepicker__time-box {
-  background: #1e293b;
-  color: #e5e7eb;
-  border-color: #334155;
+  background: $dark-surface;
+  color: $dark-text;
+  border-color: $dark-border;
 }
 
 .dark .quikly-datepicker .react-datepicker__current-month,
 .dark .quikly-datepicker .react-datepicker__day-name,
 .dark .quikly-datepicker .react-datepicker__day,
 .dark .quikly-datepicker .react-datepicker__time-list-item {
-  color: #e5e7eb;
+  color: $dark-text;
 }
 
 .dark .quikly-datepicker .react-datepicker__day:hover,
 .dark .quikly-datepicker .react-datepicker__time-list-item:hover {
-  background: #334155;
+  background: $dark-border;
 }
 
 .dark .quikly-datepicker .react-datepicker__day--selected,
 .dark .quikly-datepicker .react-datepicker__day--keyboard-selected,
 .dark .quikly-datepicker .react-datepicker__time-list-item--selected {
   background: #fff;
-  color: #111827;
+  color: $brand;
 }
 
 .gcal-modal-backdrop {
@@ -1248,7 +1379,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #111827;
+  background: $brand;
   color: #fff;
   padding: 18px 24px;
 }
@@ -1285,7 +1416,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 
 .gcal-modal-kind-tabs button.is-active {
   background: #fff;
-  color: #111827;
+  color: $brand;
   font-weight: 500;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
@@ -1321,7 +1452,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
   display: flex;
   align-items: center;
   font-size: 14px;
-  color: #111827;
+  color: $brand;
 }
 
 .gcal-modal-when-fields {
@@ -1338,6 +1469,15 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
   margin-top: 10px;
 }
 
+.gcal-modal-select {
+  width: 100%;
+}
+
+.gcal-modal-when-fields > label {
+  display: block;
+  min-width: 0;
+}
+
 .gcal-modal-when-input {
   width: 100%;
   border: 1px solid #d1d5db;
@@ -1346,7 +1486,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
   font: inherit;
   font-size: 14px;
   background: #fff;
-  color: #111827;
+  color: $brand;
 }
 
 .gcal-modal-header .gcal-modal-close {
@@ -1389,10 +1529,10 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .gcal-modal-title {
   margin: 4px 0 12px;
   padding-bottom: 8px;
-  border-bottom: 2px solid #111827;
+  border-bottom: 2px solid $brand;
   font-size: 22px;
   font-weight: 400;
-  color: #111827;
+  color: $brand;
 }
 
 .gcal-modal-tabs {
@@ -1409,8 +1549,8 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 }
 
 .gcal-modal-tabs span.is-active {
-  background: #e5e7eb;
-  color: #111827;
+  background: $dark-text;
+  color: $brand;
   font-weight: 500;
 }
 
@@ -1434,7 +1574,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .gcal-modal-when {
   margin: 0 0 2px;
   font-size: 14px;
-  color: #111827;
+  color: $brand;
 }
 
 .gcal-modal-meta {
@@ -1462,7 +1602,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .gcal-modal-error {
   margin: 8px 0 0 36px;
   font-size: 13px;
-  color: #111827;
+  color: $brand;
 }
 
 .gcal-modal-actions {
@@ -1490,7 +1630,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .gcal-modal-cancel-booking {
   border: 0;
   background: transparent;
-  color: #111827;
+  color: $brand;
   font-size: 14px;
   font-weight: 500;
 }
@@ -1499,7 +1639,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
   margin-left: auto;
   border: 0;
   border-radius: 999px;
-  background: #111827;
+  background: $brand;
   color: #fff;
   padding: 8px 22px;
   font-size: 14px;
@@ -1511,45 +1651,45 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 }
 
 .dark .gcal-modal {
-  background: #1e293b;
-  color: #e5e7eb;
+  background: $dark-surface;
+  color: $dark-text;
 }
 
 .dark .gcal-modal-title,
 .dark .gcal-modal-when,
 .dark .gcal-modal-secondary button,
 .dark .gcal-modal-error {
-  color: #e5e7eb;
-  border-bottom-color: #e5e7eb;
+  color: $dark-text;
+  border-bottom-color: $dark-text;
 }
 
 .dark .gcal-modal-tabs span.is-active {
-  background: #334155;
+  background: $dark-border;
   color: #fff;
 }
 
 .dark .gcal-modal-close:hover {
-  background: #334155;
+  background: $dark-border;
 }
 
 .dark .gcal-modal-when-input {
-  color: #e5e7eb;
+  color: $dark-text;
 }
 
 .dark .gcal-modal-when-input {
-  background: #0f172a;
-  border-color: #334155;
+  background: $dark-bg;
+  border-color: $dark-border;
 }
 
 .dark .gcal-modal-save {
   background: #fff;
-  color: #111827;
+  color: $brand;
 }
 
 .dark .gcal-modal-notes textarea {
-  background: #0f172a;
-  color: #e5e7eb;
-  border-color: #334155;
+  background: $dark-bg;
+  color: $dark-text;
+  border-color: $dark-border;
 }
 
 .gcal-customer-value {
@@ -1567,7 +1707,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
   padding: 8px 12px;
   text-align: left;
   font-size: 14px;
-  color: #111827;
+  color: $brand;
 }
 
 .gcal-customer-clear,
@@ -1580,7 +1720,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 
 .gcal-customer-menu {
   margin-top: 4px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid $dark-text;
   border-radius: 6px;
   background: #fff;
   padding: 8px;
@@ -1643,7 +1783,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
   gap: 8px;
   border: 0;
   border-radius: 6px;
-  background: #111827;
+  background: $brand;
   color: #fff;
   padding: 8px 12px;
   font-size: 14px;
@@ -1653,7 +1793,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .gcal-customer-create {
   display: grid;
   gap: 10px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid $dark-text;
   border-radius: 8px;
   padding: 12px;
 }
@@ -1690,7 +1830,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .gcal-customer-submit {
   border: 0;
   border-radius: 6px;
-  background: #111827;
+  background: $brand;
   color: #fff;
   padding: 8px 12px;
   font-size: 14px;
@@ -1703,33 +1843,33 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 .gcal-customer-error {
   margin: 0;
   font-size: 13px;
-  color: #111827;
+  color: $brand;
 }
 
 .dark .gcal-customer-value,
 .dark .gcal-customer-menu,
 .dark .gcal-customer-create,
 .dark .gcal-customer-back {
-  background: #0f172a;
-  border-color: #334155;
-  color: #e5e7eb;
+  background: $dark-bg;
+  border-color: $dark-border;
+  color: $dark-text;
 }
 
 .dark .gcal-customer-toggle,
 .dark .gcal-customer-list button,
 .dark .gcal-customer-create label {
-  color: #e5e7eb;
+  color: $dark-text;
 }
 
 .dark .gcal-customer-list button:hover,
 .dark .gcal-customer-list button.is-selected {
-  background: #334155;
+  background: $dark-border;
 }
 
 .dark .gcal-customer-add,
 .dark .gcal-customer-submit {
   background: #fff;
-  color: #111827;
+  color: $brand;
 }
 
 .rich-text-email-content [data-slate-placeholder] {

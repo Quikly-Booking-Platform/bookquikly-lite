@@ -6,6 +6,7 @@ import { countrySelectOptions, findCountry } from '~/lib/countries'
 import { confirmPasswordError, emailFieldError, passwordFieldError } from '~/lib/field_validation'
 import { timezoneOptionsForCountry } from '~/lib/timezones'
 import { toast, toastError } from '~/ui/components/Toast'
+import QuiklyMarkIcon from '~/ui/components/QuiklyMarkIcon'
 import { useCompleteSetup, useSetupStatus } from './_hooks'
 
 const steps = ['Welcome', 'Business', 'Owner', 'Integrations']
@@ -115,7 +116,10 @@ export default function SetupWizard() {
 
   return (
     <div className="mx-auto max-w-xl px-4 py-10">
-      <h1 className="text-2xl font-semibold">Set up Quikly Lite</h1>
+      <div className="mb-4 flex items-center gap-3">
+        <QuiklyMarkIcon size={40} />
+        <h1 className="text-2xl font-semibold">Set up Quikly Lite</h1>
+      </div>
       <p className="mt-1 text-sm text-gray-600">
         Step {step + 1} of {steps.length}: {steps[step]}
       </p>

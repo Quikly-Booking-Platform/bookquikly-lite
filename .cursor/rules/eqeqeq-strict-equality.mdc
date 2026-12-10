@@ -1,0 +1,13 @@
+---
+description: Use strict equality and avoid == or !=
+alwaysApply: true
+---
+
+# Strict Equality
+
+Use `===` and `!==`. Do not use `==` or `!=`.
+
+```typescript
+value === null || value === undefined ? null : Number(value)
+Number(value ?? 0)
+```

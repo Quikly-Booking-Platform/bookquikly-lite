@@ -1,0 +1,19 @@
+---
+description: Keep list row actions consistent with Manage and Archive buttons
+globs: inertia/pages/**/*.tsx
+alwaysApply: true
+---
+
+# Uniform Action Buttons
+
+List row actions use the shared Manage and Archive buttons.
+
+```tsx
+import { ManageButton, ArchiveButton } from '~/layouts/StaffLayout'
+```
+
+- Use Manage as the primary row action.
+- Use Archive when the resource can be archived.
+- Set `title` and `aria-label` on action buttons.
+- Keep the Archive label even when an archive control uses a trash icon.
+- Do not use archive box icons for archive actions.

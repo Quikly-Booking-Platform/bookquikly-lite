@@ -1,0 +1,45 @@
+---
+description: React, Inertia, and AdonisJS architecture for Quikly Lite
+alwaysApply: true
+---
+
+# Architecture
+
+## Frontend
+
+- Use React functional components with TypeScript.
+- Use TanStack React Query for data fetching (`useQuery`, `useMutation`).
+- Validate API data with Zod and derive types with `z.infer`.
+- Place API hooks in `_hooks.ts` files beside the page.
+- Place Zod schemas in `_types.ts` files beside the page. Do not define schemas inline.
+- Pages live in `inertia/pages/`.
+- Use relative URLs for API calls.
+- Fetch records through APIs. Do not inject backend records into page props.
+- Handle loading, error, and data states.
+- Invalidate query caches after mutations.
+- Use shared form components instead of native controls. Text fields use `FormInput`.
+- Numeric fields use `FormInputNumber`.
+- Fetch JSON through `api` in `inertia/lib/api.ts`, which returns the unwrapped `data` payload.
+
+## Backend
+
+Follow Validator → Controller → Service → Repository.
+
+- Validators live in `app/validators/`.
+- Repositories live in `app/repositories/`.
+- Services live in `app/services/`.
+- Controllers live in `app/controllers/` and use one action per controller.
+- Mutation controllers validate body, query, and route params with Vine before calling services.
+- Controllers validate and call the service.
+- Services contain business logic and call repositories.
+- Repositories own Lucid queries.
+- JSON APIs return `{ data }`.
+- Use staff routes under `/staff`.
+
+## General
+
+- Write TypeScript.
+- Use async/await.
+- Use `node ace` for AdonisJS generators and database commands.
+- Use `yarn` for package commands.
+- Do not commit `.yarn/*` files unless `package.json` changed.

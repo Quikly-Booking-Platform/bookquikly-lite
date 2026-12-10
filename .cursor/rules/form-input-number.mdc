@@ -1,0 +1,21 @@
+---
+description: Use FormInputNumber for numeric fields
+alwaysApply: true
+---
+
+# Numeric Fields
+
+Quantity, price, duration, rate, and other numeric fields use `FormInputNumber` from `~/ui/forms/FormInputNumber`.
+
+Do not use `FormInput` with `type="number"` or a native `<input type="number">`.
+
+```tsx
+import FormInputNumber from '~/ui/forms/FormInputNumber'
+
+<FormInputNumber
+  label="Duration"
+  value={duration}
+  onChange={setDuration}
+  allowDecimal={false}
+/>
+```

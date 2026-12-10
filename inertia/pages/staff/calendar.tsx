@@ -5,7 +5,6 @@ import { Calendar, dayjsLocalizer, type View } from 'react-big-calendar'
 import Select from 'react-select'
 import dayjs from 'dayjs'
 import DatePicker from 'react-datepicker'
-import 'react-datepicker/dist/react-datepicker.css'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faAlignLeft,
@@ -22,15 +21,15 @@ import {
   faUserTie,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
-import 'react-big-calendar/lib/css/react-big-calendar.css'
 import StaffLayout from '~/layouts/StaffLayout'
-import FormSelectWithSearch from '~/ui/forms/FormSelectWithSearch'
+import AppSelect from '~/ui/forms/AppSelect'
 import CustomerPicker from '~/ui/forms/CustomerPicker'
 import { FormCancelButton, FormSubmitButton } from '~/ui/components/ThemedFormActionButtons'
 import Switch from '~/ui/components/Switch'
 import FormTextarea from '~/ui/forms/FormTextarea'
 import { toast, toastError } from '~/ui/components/Toast'
 import { api } from '~/lib/api'
+import { readCollapsed, saveCollapsed } from '~/lib/collapse'
 import { useBusiness } from './settings/_hooks'
 import { useAppointments, useCancelAppointment, useSaveAppointment } from './calendar/_hooks'
 import type { z } from 'zod'
@@ -688,7 +687,7 @@ export default function CalendarPage() {
   const [viewReady, setViewReady] = useState(false)
   const [miniMonth, setMiniMonth] = useState(() => startOfMonth(new Date()))
   const [hiddenStaff, setHiddenStaff] = useState<string[]>([])
-  const [sideCollapsed, setSideCollapsed] = useState(false)
+  const [sideCollapsed, setSideCollapsed] = useState(() => readCollapsed('quikly-calendar-sidebar'))
 
   const nameOf = (rows: any[] | undefined, id: string, key: string) =>
     rows?.find((row) => row.id === id)?.[key] || id
@@ -700,6 +699,7 @@ export default function CalendarPage() {
   const events = useMemo<CalendarEvent[]>(() => {
     return (query.data || [])
       .filter((appointment) => !hiddenStaff.includes(appointment.staffId))
+      .filter((appointment) => appointment.status !== 'cancelled')
       .map((appointment) => {
         const start = new Date(appointment.startsAt)
         const kind = appointment.kind || 'booking'
@@ -1086,29 +1086,22 @@ export default function CalendarPage() {
                                 showPopperArrow={false}
                               />
                             </label>
-                            <label>
-                              <select
-                                className="gcal-modal-when-input"
-                                aria-label="Time"
-                                value={splitStartsAt(editing.startsAt).time}
-                                onChange={(event) => {
-                                  const current = splitStartsAt(editing.startsAt)
-                                  setEditing({
-                                    ...editing,
-                                    startsAt: `${current.date}T${event.target.value}`,
-                                  })
-                                }}
-                              >
-                                {appointmentTimeOptions(
-                                  slotMinutes,
-                                  splitStartsAt(editing.startsAt).time
-                                ).map((option) => (
-                                  <option key={option.value} value={option.value}>
-                                    {option.label}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
+                            <AppSelect
+                              name="bookingTime"
+                              ariaLabel="Time"
+                              value={splitStartsAt(editing.startsAt).time}
+                              onChange={(time) => {
+                                const current = splitStartsAt(editing.startsAt)
+                                setEditing({
+                                  ...editing,
+                                  startsAt: `${current.date}T${time}`,
+                                })
+                              }}
+                              options={appointmentTimeOptions(
+                                slotMinutes,
+                                splitStartsAt(editing.startsAt).time
+                              )}
+                            />
                           </div>
                         </div>
                         <div className="gcal-modal-row">
@@ -1121,8 +1114,9 @@ export default function CalendarPage() {
                         </div>
                         <div className="gcal-modal-row">
                           <FontAwesomeIcon icon={faScissors} />
-                          <FormSelectWithSearch
+                          <AppSelect
                             name="serviceId"
+                            ariaLabel="Add service"
                             placeholder="Add service"
                             value={editing.serviceId}
                             onChange={(value) => {
@@ -1142,8 +1136,9 @@ export default function CalendarPage() {
                         </div>
                         <div className="gcal-modal-row">
                           <FontAwesomeIcon icon={faUserTie} />
-                          <FormSelectWithSearch
+                          <AppSelect
                             name="staffId"
+                            ariaLabel="Add staff"
                             placeholder="Add staff"
                             value={editing.staffId}
                             onChange={(value) => setEditing({ ...editing, staffId: value })}
@@ -1220,50 +1215,40 @@ export default function CalendarPage() {
                               <span className="gcal-modal-all-day-label">All day</span>
                             ) : (
                               <div className="gcal-modal-time-range">
-                                <select
-                                  className="gcal-modal-when-input"
-                                  aria-label="Task start time"
+                                <AppSelect
+                                  name="taskStartTime"
+                                  ariaLabel="Task start time"
                                   value={splitStartsAt(editing.startsAt).time}
-                                  onChange={(event) => {
+                                  onChange={(time) => {
                                     const date = splitStartsAt(editing.startsAt).date
-                                    const start = `${date}T${event.target.value}`
+                                    const start = `${date}T${time}`
                                     setEditing({
                                       ...editing,
                                       startsAt: start,
                                       endsAt: addMinutesLocal(start, 15),
                                     })
                                   }}
-                                >
-                                  {appointmentTimeOptions(
+                                  options={appointmentTimeOptions(
                                     slotMinutes,
                                     splitStartsAt(editing.startsAt).time
-                                  ).map((option) => (
-                                    <option key={option.value} value={option.value}>
-                                      {option.label}
-                                    </option>
-                                  ))}
-                                </select>
-                                <select
-                                  className="gcal-modal-when-input"
-                                  aria-label="Task end time"
+                                  )}
+                                />
+                                <AppSelect
+                                  name="taskEndTime"
+                                  ariaLabel="Task end time"
                                   value={splitStartsAt(editing.endsAt || editing.startsAt).time}
-                                  onChange={(event) => {
+                                  onChange={(time) => {
                                     const date = splitStartsAt(editing.startsAt).date
                                     setEditing({
                                       ...editing,
-                                      endsAt: `${date}T${event.target.value}`,
+                                      endsAt: `${date}T${time}`,
                                     })
                                   }}
-                                >
-                                  {appointmentTimeOptions(
+                                  options={appointmentTimeOptions(
                                     slotMinutes,
                                     splitStartsAt(editing.endsAt || editing.startsAt).time
-                                  ).map((option) => (
-                                    <option key={option.value} value={option.value}>
-                                      {option.label}
-                                    </option>
-                                  ))}
-                                </select>
+                                  )}
+                                />
                               </div>
                             )}
                           </div>
@@ -1278,8 +1263,9 @@ export default function CalendarPage() {
                         </label>
                         <div className="gcal-modal-row">
                           <FontAwesomeIcon icon={faUserTie} />
-                          <FormSelectWithSearch
+                          <AppSelect
                             name="taskStaffId"
+                            ariaLabel="Add assignee"
                             placeholder="Add assignee"
                             value={editing.staffId}
                             onChange={(value) => setEditing({ ...editing, staffId: value })}
@@ -1356,56 +1342,47 @@ export default function CalendarPage() {
                         <div className="gcal-modal-row">
                           <FontAwesomeIcon icon={faClock} />
                           <div className="gcal-modal-time-range">
-                            <select
-                              className="gcal-modal-when-input"
-                              aria-label="Block start time"
+                            <AppSelect
+                              name="blockStartTime"
+                              ariaLabel="Block start time"
                               value={splitStartsAt(editing.startsAt).time}
-                              onChange={(event) => {
+                              onChange={(time) => {
                                 const date = splitStartsAt(editing.startsAt).date
-                                const start = `${date}T${event.target.value}`
+                                const start = `${date}T${time}`
                                 setEditing({
                                   ...editing,
                                   startsAt: start,
                                   endsAt: addMinutesLocal(start, 30),
                                 })
                               }}
-                            >
-                              {appointmentTimeOptions(
+                              options={appointmentTimeOptions(
                                 slotMinutes,
                                 splitStartsAt(editing.startsAt).time
-                              ).map((option) => (
-                                <option key={option.value} value={option.value}>
-                                  {option.label}
-                                </option>
-                              ))}
-                            </select>
-                            <select
-                              className="gcal-modal-when-input"
-                              aria-label="Block end time"
+                              )}
+                            />
+                            <AppSelect
+                              name="blockEndTime"
+                              ariaLabel="Block end time"
                               value={splitStartsAt(editing.endsAt || editing.startsAt).time}
-                              onChange={(event) => {
+                              onChange={(time) => {
                                 const date = splitStartsAt(editing.startsAt).date
                                 setEditing({
                                   ...editing,
-                                  endsAt: `${date}T${event.target.value}`,
+                                  endsAt: `${date}T${time}`,
                                 })
                               }}
-                            >
-                              {appointmentTimeOptions(
+                              options={appointmentTimeOptions(
                                 slotMinutes,
                                 splitStartsAt(editing.endsAt || editing.startsAt).time
-                              ).map((option) => (
-                                <option key={option.value} value={option.value}>
-                                  {option.label}
-                                </option>
-                              ))}
-                            </select>
+                              )}
+                            />
                           </div>
                         </div>
                         <div className="gcal-modal-row">
                           <FontAwesomeIcon icon={faUserTie} />
-                          <FormSelectWithSearch
+                          <AppSelect
                             name="blockStaffId"
+                            ariaLabel="Add staff"
                             placeholder="Add staff"
                             value={editing.staffId}
                             onChange={(value) => setEditing({ ...editing, staffId: value })}
@@ -1419,8 +1396,9 @@ export default function CalendarPage() {
                         </div>
                         <div className="gcal-modal-row">
                           <FontAwesomeIcon icon={faScissors} />
-                          <FormSelectWithSearch
+                          <AppSelect
                             name="blockType"
+                            ariaLabel="Select appointment type"
                             placeholder="Select appointment type"
                             value={editing.blockType || 'blocked'}
                             onChange={(value) => setEditing({ ...editing, blockType: value })}
@@ -1506,7 +1484,13 @@ export default function CalendarPage() {
                 title={sideCollapsed ? 'Show calendar sidebar' : 'Hide calendar sidebar'}
                 aria-label={sideCollapsed ? 'Show calendar sidebar' : 'Hide calendar sidebar'}
                 aria-expanded={!sideCollapsed}
-                onClick={() => setSideCollapsed((current) => !current)}
+                onClick={() =>
+                  setSideCollapsed((current) => {
+                    const next = !current
+                    saveCollapsed('quikly-calendar-sidebar', next)
+                    return next
+                  })
+                }
               >
                 <FontAwesomeIcon icon={faBars} />
               </button>

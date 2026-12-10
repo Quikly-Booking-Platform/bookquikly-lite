@@ -1,0 +1,17 @@
+---
+description: Controllers validate and call services. Repositories own database access.
+globs: app/controllers/**/*.ts,app/services/**/*.ts,app/repositories/**/*.ts
+alwaysApply: true
+---
+
+# Thin Controllers
+
+Every HTTP endpoint follows Validator, Controller, Service, Repository.
+
+A controller may validate input, including UUID `:id` params with `idParamValidator`, call a service, and return the response. It does not query Lucid models or call repositories. Resolve `businessId` from `auth.user` after staff auth middleware.
+
+A service applies business rules and calls repositories.
+
+A repository owns database reads and writes, scoped to the logged-in business.
+
+Inertia shells that only render a page may skip a service when they do not load records.

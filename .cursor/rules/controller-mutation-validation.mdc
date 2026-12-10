@@ -1,0 +1,28 @@
+---
+description: Validate controller request input with Vine validators
+globs: app/controllers/**/*.ts
+alwaysApply: false
+---
+
+# Controller Request Validation
+
+Controllers that read request input or route params must validate through a Vine validator in `app/validators/` before business logic runs.
+
+## Required pattern
+
+```typescript
+import { idParamValidator } from '#validators/settings_validator'
+
+const { id } = await idParamValidator.validate(params)
+const payload = await request.validateUsing(exampleStoreValidator)
+```
+
+- Do not use raw `request.input()`, `request.only()`, or `request.all()` without a validator.
+- Validate UUID `:id` params with `idParamValidator`.
+- Controllers validate only. Business logic stays in services and repositories.
+
+After editing controllers or validators, format the changed files with Prettier:
+
+```bash
+yarn prettier --write <changed-files>
+```
