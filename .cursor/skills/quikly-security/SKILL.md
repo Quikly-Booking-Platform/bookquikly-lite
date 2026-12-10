@@ -100,10 +100,10 @@ This app is a local desktop booking system: AdonisJS 7, Lucid, SQLite (`better-s
 - Add rate limits and backoff on login and setup, quotas on message sending, and bounds on expensive operations such as appointment lists, search terms, date ranges, and multi-day block series.
 - Enforce appointment kind, status, and time ordering in `AppointmentService`. Validate price, duration, tax, and quantity on the server. Guard booking overlaps with the booking-gap check.
 - Use transactions when a write spans multiple records and a partial failure would leave inconsistent state.
-- Card payments stay off until credentials are saved and the matching setting is enabled. If Stripe checkout is added, validate amounts on the server and do not trust client prices.
+- Card payments are not part of this edition. If checkout is added later, validate amounts on the server and do not trust client prices.
 - `POST /api/setup` is public only while setup is incomplete. `SetupService.complete` keeps refusing once an owner exists. `POST /api/login` stays blocked until setup finishes.
 - Keep auth middleware, CSRF, validation, and business-scoped queries together.
-- Email, SMS, and payments start disabled.
+- Email and SMS start disabled.
 - Add functional tests for abuse cases and negative paths, including guest access, wrong passwords, inactive staff, invalid ids, and cross-business ids.
 - Limit body size, and avoid sync filesystem or crypto work in request handlers. `ensureRuntimeEnv` may use sync filesystem calls at startup only.
 - Keep `ReminderService` business-scoped, catch job failures, and avoid unbounded sends.

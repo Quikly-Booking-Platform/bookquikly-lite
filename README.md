@@ -2,7 +2,7 @@
 
 Quikly Lite is a lighter version of [Quikly Booking Platform](https://bookquikly.com).
 
-Offline desktop booking app for a one-location business, with unlimited staff. Staff manage bookings locally. Email, SMS, and card payments stay off until credentials are saved and the matching setting is enabled.
+Offline desktop booking app for a one-location business, with unlimited staff. Staff manage bookings locally. Email and SMS stay off until credentials are saved and the matching setting is enabled.
 
 ## Tech stack
 
@@ -10,7 +10,7 @@ Offline desktop booking app for a one-location business, with unlimited staff. S
 - **Frontend:** React 19, Inertia.js, TanStack Query, Tailwind CSS 4
 - **Desktop:** Tauri 2 with a bundled Node sidecar
 - **Tooling:** Yarn, Vite 8, TypeScript 5.7, ESLint, Prettier
-- **Optional integrations:** SMTP (Nodemailer), Twilio SMS, Stripe
+- **Optional integrations:** SMTP (Nodemailer), Twilio SMS
 
 ## Prerequisites
 
@@ -191,19 +191,18 @@ The wizard runs when no owner account exists. It collects:
 
 1. Business name, country, timezone, and currency. Country and timezone are chosen from predefined lists.
 2. The initial owner name, email, and password.
-3. Optional SMTP, Twilio, and Stripe details. These can be skipped.
+3. Optional SMTP and Twilio details. These can be skipped.
 
 Finishing setup creates the business, default branch, owner account, default tax, default category, and business hours, then signs the owner in.
 
 ## Optional integrations
 
-Email, SMS, and Stripe stay disabled until they are enabled in Settings and the required credentials are saved.
+Email and SMS stay disabled until they are enabled in Settings and the required credentials are saved.
 
 - SMTP: host, port, username, password, and from address
 - Twilio: account SID, auth token, and from number
-- Stripe: publishable key and secret key
 
-Cash, bank transfer, and mark-paid billing work without Stripe. Enabling email or SMS without saved credentials is rejected. Secrets are stored encrypted in the local database.
+Enabling email or SMS without saved credentials is rejected. Secrets are stored encrypted in the local database.
 
 ## What this edition includes
 

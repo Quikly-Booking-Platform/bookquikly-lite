@@ -72,7 +72,6 @@ export default class SetupService {
       currency: payload.currency.toUpperCase(),
       emailEnabled: false,
       smsEnabled: false,
-      stripeEnabled: false,
     })
 
     const branch = await BusinessRepository.createBranch({

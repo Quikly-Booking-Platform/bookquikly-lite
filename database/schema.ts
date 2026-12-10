@@ -8,26 +8,7 @@ import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
 export class AppointmentSchema extends BaseModel {
-  static $columns = [
-    'blockGroupId',
-    'blockType',
-    'branchId',
-    'businessId',
-    'createdAt',
-    'customerId',
-    'durationMinutes',
-    'endsAt',
-    'id',
-    'isAllDay',
-    'kind',
-    'notes',
-    'serviceId',
-    'staffId',
-    'startsAt',
-    'status',
-    'title',
-    'updatedAt',
-  ] as const
+  static $columns = ['blockGroupId', 'blockType', 'branchId', 'businessId', 'createdAt', 'customerId', 'durationMinutes', 'endsAt', 'id', 'isAllDay', 'kind', 'notes', 'serviceId', 'staffId', 'startsAt', 'status', 'title', 'updatedAt'] as const
   $columns = AppointmentSchema.$columns
   @column()
   declare blockGroupId: string | null
@@ -85,16 +66,7 @@ export class BranchSchema extends BaseModel {
 }
 
 export class BusinessHourSchema extends BaseModel {
-  static $columns = [
-    'businessId',
-    'closesAt',
-    'createdAt',
-    'id',
-    'isClosed',
-    'opensAt',
-    'updatedAt',
-    'weekday',
-  ] as const
+  static $columns = ['businessId', 'closesAt', 'createdAt', 'id', 'isClosed', 'opensAt', 'updatedAt', 'weekday'] as const
   $columns = BusinessHourSchema.$columns
   @column()
   declare businessId: string
@@ -115,18 +87,7 @@ export class BusinessHourSchema extends BaseModel {
 }
 
 export class BusinessSchema extends BaseModel {
-  static $columns = [
-    'countryIso2',
-    'createdAt',
-    'currency',
-    'emailEnabled',
-    'id',
-    'name',
-    'smsEnabled',
-    'stripeEnabled',
-    'timezone',
-    'updatedAt',
-  ] as const
+  static $columns = ['countryIso2', 'createdAt', 'currency', 'emailEnabled', 'id', 'name', 'smsEnabled', 'timezone', 'updatedAt'] as const
   $columns = BusinessSchema.$columns
   @column()
   declare countryIso2: string
@@ -143,25 +104,13 @@ export class BusinessSchema extends BaseModel {
   @column()
   declare smsEnabled: boolean
   @column()
-  declare stripeEnabled: boolean
-  @column()
   declare timezone: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
 }
 
 export class CorrespondenceSchema extends BaseModel {
-  static $columns = [
-    'businessId',
-    'channel',
-    'createdAt',
-    'errorMessage',
-    'id',
-    'recipient',
-    'status',
-    'subject',
-    'updatedAt',
-  ] as const
+  static $columns = ['businessId', 'channel', 'createdAt', 'errorMessage', 'id', 'recipient', 'status', 'subject', 'updatedAt'] as const
   $columns = CorrespondenceSchema.$columns
   @column()
   declare businessId: string
@@ -184,17 +133,7 @@ export class CorrespondenceSchema extends BaseModel {
 }
 
 export class CustomerSchema extends BaseModel {
-  static $columns = [
-    'archivedAt',
-    'businessId',
-    'createdAt',
-    'email',
-    'fullName',
-    'id',
-    'notes',
-    'phone',
-    'updatedAt',
-  ] as const
+  static $columns = ['archivedAt', 'businessId', 'createdAt', 'email', 'fullName', 'id', 'notes', 'phone', 'updatedAt'] as const
   $columns = CustomerSchema.$columns
   @column.dateTime()
   declare archivedAt: DateTime | null
@@ -217,23 +156,7 @@ export class CustomerSchema extends BaseModel {
 }
 
 export class ServiceSchema extends BaseModel {
-  static $columns = [
-    'archivedAt',
-    'businessId',
-    'categoryId',
-    'createdAt',
-    'description',
-    'durationMinutes',
-    'id',
-    'introPrice',
-    'introPriceEnabled',
-    'isActive',
-    'isPublic',
-    'name',
-    'price',
-    'taxRate',
-    'updatedAt',
-  ] as const
+  static $columns = ['archivedAt', 'businessId', 'categoryId', 'createdAt', 'description', 'durationMinutes', 'id', 'introPrice', 'introPriceEnabled', 'isActive', 'isPublic', 'name', 'price', 'taxRate', 'updatedAt'] as const
   $columns = ServiceSchema.$columns
   @column.dateTime()
   declare archivedAt: DateTime | null
@@ -285,25 +208,7 @@ export class SettingSchema extends BaseModel {
 }
 
 export class StaffSchema extends BaseModel {
-  static $columns = [
-    'bio',
-    'branchId',
-    'businessId',
-    'color',
-    'createdAt',
-    'email',
-    'fullName',
-    'id',
-    'isActive',
-    'isBookable',
-    'jobTitle',
-    'password',
-    'phone',
-    'phoneCode',
-    'role',
-    'scheduleJson',
-    'updatedAt',
-  ] as const
+  static $columns = ['bio', 'branchId', 'businessId', 'color', 'createdAt', 'email', 'fullName', 'id', 'isActive', 'isBookable', 'jobTitle', 'password', 'phone', 'phoneCode', 'role', 'scheduleJson', 'updatedAt'] as const
   $columns = StaffSchema.$columns
   @column()
   declare bio: string | null

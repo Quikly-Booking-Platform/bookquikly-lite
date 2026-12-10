@@ -21,7 +21,4 @@ export default class Business extends BaseAppModel {
 
   @column()
   declare smsEnabled: boolean
-
-  @column()
-  declare stripeEnabled: boolean
 }

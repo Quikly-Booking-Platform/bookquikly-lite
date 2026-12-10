@@ -26,7 +26,6 @@ const runtimeRoots = [
   'luxon',
   'nodemailer',
   'reflect-metadata',
-  'stripe',
   'twilio',
   'youch',
 ]

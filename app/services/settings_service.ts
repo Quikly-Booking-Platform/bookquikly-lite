@@ -81,7 +81,6 @@ export default class SettingsService {
     await BusinessRepository.update(business, {
       emailEnabled: payload.emailEnabled,
       smsEnabled: payload.smsEnabled,
-      stripeEnabled: false,
     })
     return this.publicIntegrations(businessId)
   }

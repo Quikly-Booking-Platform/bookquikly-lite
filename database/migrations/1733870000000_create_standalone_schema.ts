@@ -10,7 +10,6 @@ export default class extends BaseSchema {
       table.string('currency', 3).notNullable()
       table.boolean('email_enabled').notNullable().defaultTo(false)
       table.boolean('sms_enabled').notNullable().defaultTo(false)
-      table.boolean('stripe_enabled').notNullable().defaultTo(false)
       table.timestamp('created_at').notNullable()
       table.timestamp('updated_at').notNullable()
     })
