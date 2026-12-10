@@ -3,6 +3,7 @@ import StaffLayout from '~/layouts/StaffLayout'
 import FormInput from '~/ui/forms/FormInput'
 import FormSelectWithSearch from '~/ui/forms/FormSelectWithSearch'
 import Switch from '~/ui/components/Switch'
+import ThemeToggle from '~/ui/components/ThemeToggle'
 import { countrySelectOptions, findCountry } from '~/lib/countries'
 import { timezoneSelectOptions } from '~/lib/timezones'
 import { useBusiness, useIntegrations, useSaveBusiness, useSaveHours, useSaveIntegrations } from './settings/_hooks'
@@ -54,7 +55,10 @@ export default function SettingsPage() {
 
   return (
     <StaffLayout>
-      <h1 className="mb-4 text-2xl font-semibold">Settings</h1>
+      <div className="mb-4 flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">Settings</h1>
+        <ThemeToggle />
+      </div>
       {message ? <p className="mb-3 text-sm text-teal-800">{message}</p> : null}
       <div className="mb-4 flex gap-1 rounded-lg bg-gray-100 p-1" role="tablist" aria-label="Settings">
         {settingsTabs.map((item) => (

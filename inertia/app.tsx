@@ -1,8 +1,12 @@
 import './css/app.css'
+import '@fortawesome/fontawesome-svg-core/styles.css'
+import { config } from '@fortawesome/fontawesome-svg-core'
+
+config.autoAddCss = false
 import { createRoot } from 'react-dom/client'
 import { createInertiaApp } from '@inertiajs/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import ThemeToggle from '~/ui/components/ThemeToggle'
+import { ThemeSync } from '~/ui/components/ThemeToggle'
 import { applyTheme, readTheme } from '~/lib/theme'
 
 const pages = import.meta.glob('./pages/**/*.tsx')
@@ -22,7 +26,7 @@ createInertiaApp({
     createRoot(el).render(
       <QueryClientProvider client={queryClient}>
         <App {...props} />
-        <ThemeToggle />
+        <ThemeSync />
       </QueryClientProvider>
     )
   },

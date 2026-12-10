@@ -17,7 +17,7 @@ const links = [
   ['/staff/settings', 'Settings'],
 ]
 
-export default function StaffLayout({ children }: { children: ReactNode }) {
+export default function StaffLayout({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
   const page = usePage()
   return (
     <div className="min-h-screen md:flex">
@@ -41,7 +41,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
           Sign out
         </button>
       </aside>
-      <main className="flex-1 p-6">{children}</main>
+      <main className={compact ? 'min-w-0 flex-1 p-3' : 'flex-1 p-6'}>{children}</main>
     </div>
   )
 }
