@@ -2,7 +2,7 @@ import { useState } from 'react'
 import StaffLayout, { ArchiveButton, ManageButton } from '~/layouts/StaffLayout'
 import ReportTable from '~/components/ReportTable'
 import FormInput from '~/ui/forms/FormInput'
-import ThemedFormActionButtons from '~/ui/components/ThemedFormActionButtons'
+import { FormActionBar } from '~/ui/components/ThemedFormActionButtons'
 import { useArchiveCustomer, useCustomers, useSaveCustomer } from './customers/_hooks'
 
 export default function CustomersPage() {
@@ -53,12 +53,14 @@ export default function CustomersPage() {
             value={editing.notes || ''}
             onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
           />
-          <ThemedFormActionButtons
-            mode={editing.id ? 'edit' : 'create'}
-            resourceLabel="customer"
-            isPending={save.isPending}
-            onCancel={() => setEditing(null)}
-          />
+          <div className="md:col-span-2">
+            <FormActionBar
+              mode={editing.id ? 'edit' : 'create'}
+              resourceLabel="customer"
+              isPending={save.isPending}
+              onCancel={() => setEditing(null)}
+            />
+          </div>
         </form>
       ) : null}
       <ReportTable

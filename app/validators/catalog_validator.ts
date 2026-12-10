@@ -7,7 +7,6 @@ export const serviceValidator = vine.compile(
     price: vine.number().min(0),
     taxRate: vine.number().min(0).optional(),
     description: vine.string().trim().optional().nullable(),
-    imagePath: vine.string().trim().optional().nullable(),
     isPublic: vine.boolean().optional(),
     introPriceEnabled: vine.boolean().optional(),
     introPrice: vine.number().min(0).optional().nullable(),

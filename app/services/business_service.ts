@@ -7,7 +7,8 @@ export default class BusinessService {
     if (!business) throw new Exception('Business not found', { status: 404 })
     const hours = await BusinessRepository.hours(businessId)
     const branch = await BusinessRepository.defaultBranch(businessId)
-    return { business, hours, branch }
+    const branches = await BusinessRepository.listBranches(businessId)
+    return { business, hours, branch, branches }
   }
 
   static async update(
@@ -17,7 +18,6 @@ export default class BusinessService {
       timezone: string
       countryIso2: string
       currency: string
-      logoPath?: string | null
     }
   ) {
     const business = await BusinessRepository.find(businessId)
@@ -27,7 +27,6 @@ export default class BusinessService {
       timezone: payload.timezone,
       countryIso2: payload.countryIso2.toLowerCase(),
       currency: payload.currency.toUpperCase(),
-      logoPath: payload.logoPath === undefined ? business.logoPath : payload.logoPath,
     })
   }
 

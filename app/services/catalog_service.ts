@@ -8,7 +8,6 @@ type ServicePayload = {
   price: number
   taxRate?: number
   description?: string | null
-  imagePath?: string | null
   isPublic?: boolean
   introPriceEnabled?: boolean
   introPrice?: number | null
@@ -29,7 +28,6 @@ export default class CatalogService {
       price: payload.price,
       taxRate: payload.taxRate ?? 0,
       description: payload.description || null,
-      imagePath: payload.imagePath || null,
       isPublic: payload.isPublic ?? true,
       introPriceEnabled: payload.introPriceEnabled ?? false,
       introPrice: payload.introPriceEnabled ? (payload.introPrice ?? 0) : null,
@@ -47,7 +45,6 @@ export default class CatalogService {
       price: payload.price,
       taxRate: payload.taxRate ?? service.taxRate,
       description: payload.description ?? service.description,
-      imagePath: payload.imagePath === undefined ? service.imagePath : payload.imagePath,
       isPublic: payload.isPublic ?? service.isPublic,
       introPriceEnabled: payload.introPriceEnabled ?? service.introPriceEnabled,
       introPrice:

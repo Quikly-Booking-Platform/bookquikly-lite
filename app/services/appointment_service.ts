@@ -26,6 +26,9 @@ export default class AppointmentService {
   ) {
     const staff = await StaffRepository.findForBusiness(payload.staffId, businessId)
     if (!staff || !staff.isActive) throw new Exception('Staff member not found', { status: 404 })
+    if (!staff.isBookable) {
+      throw new Exception('This staff member cannot take appointments.', { status: 422 })
+    }
     const customer = await CustomerRepository.find(payload.customerId, businessId)
     if (!customer) throw new Exception('Customer not found', { status: 404 })
     const service = await CatalogRepository.findService(payload.serviceId, businessId)
@@ -80,6 +83,9 @@ export default class AppointmentService {
     if (!appointment) throw new Exception('Appointment not found', { status: 404 })
     const staff = await StaffRepository.findForBusiness(payload.staffId, businessId)
     if (!staff) throw new Exception('Staff member not found', { status: 404 })
+    if (!staff.isBookable && staff.id !== appointment.staffId) {
+      throw new Exception('This staff member cannot take appointments.', { status: 422 })
+    }
     const customer = await CustomerRepository.find(payload.customerId, businessId)
     if (!customer) throw new Exception('Customer not found', { status: 404 })
     const service = await CatalogRepository.findService(payload.serviceId, businessId)

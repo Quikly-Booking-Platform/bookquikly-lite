@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPlus, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { api } from '~/lib/api'
 import { useSaveCustomer } from '~/pages/staff/customers/_hooks'
+import { FormCancelButton, FormSubmitButton } from '~/ui/components/ThemedFormActionButtons'
 
 type Customer = {
   id: string
@@ -97,24 +98,19 @@ export default function CustomerPicker({ value, customers, onChange }: Props) {
         </label>
         {error ? <p className="gcal-customer-error">{error}</p> : null}
         <div className="gcal-customer-create-actions">
-          <button
-            type="button"
-            className="gcal-customer-back"
+          <FormCancelButton
             onClick={() => {
               setCreating(false)
               setError('')
             }}
-          >
-            Back
-          </button>
-          <button
+          />
+          <FormSubmitButton
+            mode="create"
+            resourceLabel="customer"
+            isPending={save.isPending}
             type="button"
-            className="gcal-customer-submit"
-            disabled={save.isPending}
             onClick={() => void createCustomer()}
-          >
-            {save.isPending ? 'Creating...' : 'Create Customer'}
-          </button>
+          />
         </div>
       </div>
     )

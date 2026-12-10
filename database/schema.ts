@@ -103,7 +103,6 @@ export class BusinessSchema extends BaseModel {
     'currency',
     'emailEnabled',
     'id',
-    'logoPath',
     'name',
     'smsEnabled',
     'stripeEnabled',
@@ -121,8 +120,6 @@ export class BusinessSchema extends BaseModel {
   declare emailEnabled: boolean
   @column({ isPrimary: true })
   declare id: string
-  @column()
-  declare logoPath: string | null
   @column()
   declare name: string
   @column()
@@ -210,7 +207,6 @@ export class ServiceSchema extends BaseModel {
     'description',
     'durationMinutes',
     'id',
-    'imagePath',
     'introPrice',
     'introPriceEnabled',
     'isActive',
@@ -235,8 +231,6 @@ export class ServiceSchema extends BaseModel {
   declare durationMinutes: number
   @column({ isPrimary: true })
   declare id: string
-  @column()
-  declare imagePath: string | null
   @column()
   declare introPrice: number | null
   @column()
@@ -274,22 +268,33 @@ export class SettingSchema extends BaseModel {
 
 export class StaffSchema extends BaseModel {
   static $columns = [
+    'bio',
     'branchId',
     'businessId',
+    'color',
     'createdAt',
     'email',
     'fullName',
     'id',
     'isActive',
+    'isBookable',
+    'jobTitle',
     'password',
+    'phone',
+    'phoneCode',
     'role',
+    'scheduleJson',
     'updatedAt',
   ] as const
   $columns = StaffSchema.$columns
   @column()
+  declare bio: string | null
+  @column()
   declare branchId: string
   @column()
   declare businessId: string
+  @column()
+  declare color: string
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()
@@ -300,10 +305,20 @@ export class StaffSchema extends BaseModel {
   declare id: string
   @column()
   declare isActive: boolean
+  @column()
+  declare isBookable: boolean
+  @column()
+  declare jobTitle: string | null
   @column({ serializeAs: null })
   declare password: string
   @column()
+  declare phone: string | null
+  @column()
+  declare phoneCode: string | null
+  @column()
   declare role: string
+  @column()
+  declare scheduleJson: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
 }

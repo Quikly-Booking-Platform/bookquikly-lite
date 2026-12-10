@@ -7,7 +7,6 @@ export const ServiceSchema = z.object({
   price: z.coerce.number(),
   taxRate: z.coerce.number(),
   description: z.string().nullable().optional(),
-  imagePath: z.string().nullable().optional(),
   isPublic: z.union([z.boolean(), z.number()]).optional(),
   introPriceEnabled: z.union([z.boolean(), z.number()]).optional(),
   introPrice: z.coerce.number().nullable().optional(),

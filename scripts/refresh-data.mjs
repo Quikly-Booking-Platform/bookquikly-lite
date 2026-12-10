@@ -18,7 +18,6 @@ for (const file of databaseFiles) {
 }
 
 fs.rmSync(path.join(dataDir, 'uploads'), { recursive: true, force: true })
-fs.mkdirSync(path.join(dataDir, 'uploads'), { recursive: true })
 
-console.log(`Cleared database and uploads in ${dataDir}`)
+console.log(`Cleared database in ${dataDir}`)
 console.log('Restart the app to recreate the database and run setup.')

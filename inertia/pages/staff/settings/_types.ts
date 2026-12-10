@@ -6,7 +6,6 @@ export const BusinessPayloadSchema = z.object({
     timezone: z.string(),
     countryIso2: z.string(),
     currency: z.string(),
-    logoPath: z.string().nullable().optional(),
   }),
   hours: z.array(
     z.object({
@@ -16,6 +15,21 @@ export const BusinessPayloadSchema = z.object({
       isClosed: z.union([z.boolean(), z.number()]),
     })
   ),
+  branch: z
+    .object({
+      id: z.string(),
+      name: z.string(),
+    })
+    .nullable()
+    .optional(),
+  branches: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+      })
+    )
+    .optional(),
 })
 
 export const IntegrationsSchema = z.object({

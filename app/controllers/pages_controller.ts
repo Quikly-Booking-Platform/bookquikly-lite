@@ -43,4 +43,18 @@ export default class PagesController {
     if (businessId) await SetupService.ensureInitialSetup(businessId)
     return (ctx.inertia.render as Function)('staff/service_form', { serviceId: ctx.params.id })
   }
+
+  async newStaff(ctx: HttpContext) {
+    if (await SetupService.needsSetup()) return ctx.response.redirect('/setup')
+    const businessId = ctx.auth.use('staff').user?.businessId
+    if (businessId) await SetupService.ensureInitialSetup(businessId)
+    return (ctx.inertia.render as Function)('staff/staff_form', { staffId: null })
+  }
+
+  async editStaff(ctx: HttpContext) {
+    if (await SetupService.needsSetup()) return ctx.response.redirect('/setup')
+    const businessId = ctx.auth.use('staff').user?.businessId
+    if (businessId) await SetupService.ensureInitialSetup(businessId)
+    return (ctx.inertia.render as Function)('staff/staff_form', { staffId: ctx.params.id })
+  }
 }

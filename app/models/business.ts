@@ -17,9 +17,6 @@ export default class Business extends BaseAppModel {
   declare currency: string
 
   @column()
-  declare logoPath: string | null
-
-  @column()
   declare emailEnabled: boolean
 
   @column()

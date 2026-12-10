@@ -23,7 +23,7 @@ export function resolveDataDir(): string {
 
 export function ensureRuntimeEnv() {
   const dataDir = resolveDataDir()
-  fs.mkdirSync(path.join(dataDir, 'uploads'), { recursive: true })
+  fs.mkdirSync(dataDir, { recursive: true })
 
   const keyPath = path.join(dataDir, 'app.key')
   if (!process.env.APP_KEY) {

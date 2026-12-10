@@ -37,6 +37,14 @@ export default class BusinessRepository {
     return Branch.query().where('business_id', businessId).where('is_default', true).first()
   }
 
+  static listBranches(businessId: string) {
+    return Branch.query().where('business_id', businessId).orderBy('name', 'asc')
+  }
+
+  static findBranch(id: string, businessId: string) {
+    return Branch.query().where('id', id).where('business_id', businessId).first()
+  }
+
   static createHour(payload: Partial<BusinessHour>) {
     return BusinessHour.create(payload)
   }

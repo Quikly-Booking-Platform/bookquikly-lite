@@ -25,34 +25,87 @@ router
     router.get('/staff', [PagesController, 'staff']).as('staff.home')
     router.get('/staff/services/new', [PagesController, 'newService']).as('staff.services.new')
     router.get('/staff/services/:id', [PagesController, 'editService']).as('staff.services.edit')
+    router.get('/staff/staff/new', [PagesController, 'newStaff']).as('staff.staff.new')
+    router.get('/staff/staff/:id', [PagesController, 'editStaff']).as('staff.staff.edit')
     router.get('/staff/:page', [PagesController, 'staff']).as('staff.page')
 
-    router.get('/staff/api/services', [() => import('#controllers/services_list_controller'), 'handle'])
-    router.post('/staff/api/services', [() => import('#controllers/services_store_controller'), 'handle'])
-    router.put('/staff/api/services/:id', [() => import('#controllers/services_update_controller'), 'handle'])
-    router.post('/staff/api/services/:id/archive', [() => import('#controllers/services_archive_controller'), 'handle'])
+    router.get('/staff/api/services', [
+      () => import('#controllers/services_list_controller'),
+      'handle',
+    ])
+    router.post('/staff/api/services', [
+      () => import('#controllers/services_store_controller'),
+      'handle',
+    ])
+    router.put('/staff/api/services/:id', [
+      () => import('#controllers/services_update_controller'),
+      'handle',
+    ])
+    router.post('/staff/api/services/:id/archive', [
+      () => import('#controllers/services_archive_controller'),
+      'handle',
+    ])
 
-    router.get('/staff/api/customers', [() => import('#controllers/customers_list_controller'), 'handle'])
-    router.post('/staff/api/customers', [() => import('#controllers/customers_store_controller'), 'handle'])
-    router.put('/staff/api/customers/:id', [() => import('#controllers/customers_update_controller'), 'handle'])
-    router.post('/staff/api/customers/:id/archive', [() => import('#controllers/customers_archive_controller'), 'handle'])
+    router.get('/staff/api/customers', [
+      () => import('#controllers/customers_list_controller'),
+      'handle',
+    ])
+    router.post('/staff/api/customers', [
+      () => import('#controllers/customers_store_controller'),
+      'handle',
+    ])
+    router.put('/staff/api/customers/:id', [
+      () => import('#controllers/customers_update_controller'),
+      'handle',
+    ])
+    router.post('/staff/api/customers/:id/archive', [
+      () => import('#controllers/customers_archive_controller'),
+      'handle',
+    ])
 
     router.get('/staff/api/staff', [() => import('#controllers/staff_list_controller'), 'handle'])
     router.post('/staff/api/staff', [() => import('#controllers/staff_store_controller'), 'handle'])
-    router.put('/staff/api/staff/:id', [() => import('#controllers/staff_update_controller'), 'handle'])
+    router.put('/staff/api/staff/:id', [
+      () => import('#controllers/staff_update_controller'),
+      'handle',
+    ])
+    router.get('/staff/api/appointments', [
+      () => import('#controllers/appointments_list_controller'),
+      'handle',
+    ])
+    router.post('/staff/api/appointments', [
+      () => import('#controllers/appointments_store_controller'),
+      'handle',
+    ])
+    router.put('/staff/api/appointments/:id', [
+      () => import('#controllers/appointments_update_controller'),
+      'handle',
+    ])
+    router.delete('/staff/api/appointments/:id', [
+      () => import('#controllers/appointments_delete_controller'),
+      'handle',
+    ])
 
-    router.get('/staff/api/appointments', [() => import('#controllers/appointments_list_controller'), 'handle'])
-    router.post('/staff/api/appointments', [() => import('#controllers/appointments_store_controller'), 'handle'])
-    router.put('/staff/api/appointments/:id', [() => import('#controllers/appointments_update_controller'), 'handle'])
-    router.delete('/staff/api/appointments/:id', [() => import('#controllers/appointments_delete_controller'), 'handle'])
-
-    router.get('/staff/api/business', [() => import('#controllers/business_show_controller'), 'handle'])
-    router.put('/staff/api/business', [() => import('#controllers/business_update_controller'), 'handle'])
+    router.get('/staff/api/business', [
+      () => import('#controllers/business_show_controller'),
+      'handle',
+    ])
+    router.put('/staff/api/business', [
+      () => import('#controllers/business_update_controller'),
+      'handle',
+    ])
     router.put('/staff/api/hours', [() => import('#controllers/hours_update_controller'), 'handle'])
-    router.get('/staff/api/integrations', [() => import('#controllers/integrations_show_controller'), 'handle'])
-    router.put('/staff/api/integrations', [() => import('#controllers/integrations_update_controller'), 'handle'])
-    router.post('/staff/api/messages', [() => import('#controllers/messages_store_controller'), 'handle'])
-    router.post('/staff/api/uploads', [() => import('#controllers/uploads_store_controller'), 'handle'])
-    router.get('/uploads/:name', [() => import('#controllers/uploads_show_controller'), 'handle'])
+    router.get('/staff/api/integrations', [
+      () => import('#controllers/integrations_show_controller'),
+      'handle',
+    ])
+    router.put('/staff/api/integrations', [
+      () => import('#controllers/integrations_update_controller'),
+      'handle',
+    ])
+    router.post('/staff/api/messages', [
+      () => import('#controllers/messages_store_controller'),
+      'handle',
+    ])
   })
   .use(middleware.auth({ guards: ['staff'] }))

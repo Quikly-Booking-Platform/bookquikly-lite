@@ -6,7 +6,6 @@ export const businessValidator = vine.compile(
     timezone: vine.string().trim().minLength(1),
     countryIso2: vine.string().trim().fixedLength(2),
     currency: vine.string().trim().fixedLength(3),
-    logoPath: vine.string().optional().nullable(),
   })
 )
 

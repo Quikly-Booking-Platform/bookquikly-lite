@@ -23,6 +23,12 @@ html:not(.dark) .bg-teal-50 {
   background-color: #f3f4f6;
 }
 
+html:not(.dark) .text-blue-600,
+html:not(.dark) .text-blue-800,
+html:not(.dark) .hover\:text-blue-800:hover {
+  color: #111111;
+}
+
 html:not(.dark) .text-red-600,
 html:not(.dark) .hover\:text-red-600:hover {
   color: #111111;
@@ -297,7 +303,194 @@ html:not(.dark) .gcal-staff input {
   position: relative;
   min-width: 0;
   flex: 1;
+  overflow-x: auto;
   background: #fff;
+}
+
+.quikly-calendar .rbc-time-view-resources .rbc-day-slot,
+.quikly-calendar .rbc-time-view-resources .rbc-time-header-content {
+  min-width: 132px;
+}
+
+.quikly-calendar .rbc-time-view .rbc-row-resource .rbc-header,
+.quikly-calendar .rbc-resource-grouping > .rbc-row:nth-child(2) .rbc-header {
+  min-height: 32px;
+  padding: 6px 4px;
+  font-size: 12px;
+  color: #3c4043;
+}
+
+.staff-cal {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 120px);
+  min-height: 640px;
+  overflow-x: auto;
+  background: #fff;
+}
+
+.staff-cal-head,
+.staff-cal-body {
+  display: flex;
+  min-width: max-content;
+}
+
+.staff-cal-body {
+  flex: 1;
+  overflow: auto;
+  align-items: flex-start;
+}
+
+.staff-cal-gutter,
+.staff-cal-times {
+  width: 72px;
+  flex: 0 0 72px;
+  background: #f8f9fa;
+}
+
+.staff-cal-time {
+  height: 32px;
+  padding: 2px 8px 0 0;
+  color: #70757a;
+  font-size: 11px;
+  text-align: right;
+}
+
+.staff-cal-day,
+.staff-cal-day-cols {
+  display: flex;
+  min-width: 0;
+}
+
+.staff-cal-day {
+  flex-direction: column;
+  border-left: 1px solid #dadce0;
+}
+
+.staff-cal-day-label {
+  padding: 8px 8px 6px;
+  color: #3c4043;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.staff-cal-day-label.is-today {
+  outline: 2px solid #111827;
+  outline-offset: -2px;
+}
+
+.staff-cal-staff-row,
+.staff-cal-day-cols {
+  display: flex;
+}
+
+.staff-cal-staff {
+  display: flex;
+  flex: 1;
+  min-width: 168px;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px 12px;
+  background: #111827;
+  color: #fff;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.staff-cal-staff strong {
+  font-size: 13px;
+}
+
+.staff-cal-staff span:last-child {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.staff-cal-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 4px;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.staff-cal-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.staff-cal-col {
+  position: relative;
+  flex: 1;
+  min-width: 168px;
+  border-left: 1px solid #e8eaed;
+}
+
+.staff-cal-slot {
+  display: block;
+  width: 100%;
+  height: 32px;
+  border: 0;
+  border-bottom: 1px solid #f1f3f4;
+  background: #fff;
+  color: #9aa0a6;
+  font-size: 12px;
+  text-align: center;
+}
+
+.staff-cal-slot:hover {
+  background: #f8f9fa;
+  color: #3c4043;
+}
+
+.staff-cal-event {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  overflow: hidden;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 2px;
+  background: #111827;
+  color: #fff;
+  text-align: left;
+  z-index: 1;
+}
+
+.staff-cal-event strong,
+.staff-cal-event span,
+.staff-cal-event em {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.staff-cal-event strong {
+  font-size: 12px;
+}
+
+.staff-cal-event span,
+.staff-cal-event em {
+  font-size: 11px;
+  font-style: italic;
+}
+
+.staff-cal-event.gcal-status-cancelled {
+  background: #9ca3af;
 }
 
 .quikly-calendar .rbc-calendar {
@@ -522,12 +715,12 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 
 .dark .quikly-calendar .gcal-status-booked,
 .dark .quikly-calendar .rbc-event {
-  background-color: #1a73e8;
+  background-color: #111827;
   color: #fff;
 }
 
 .dark .quikly-calendar .gcal-status-arrived {
-  background-color: #1d4ed8;
+  background-color: #374151;
 }
 
 .dark .quikly-calendar .gcal-status-completed {
@@ -680,8 +873,8 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 }
 
 .dark .gcal-mini-day.is-selected {
-  background: #1e3a5f;
-  color: #8ab4f8;
+  background: #111827;
+  color: #fff;
 }
 
 .dark .gcal-mini-day.is-today,
@@ -701,7 +894,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 
 .dark .quikly-calendar .rbc-event:focus,
 .dark .quikly-calendar .rbc-event.rbc-selected {
-  outline-color: #93c5fd;
+  outline-color: #ffffff;
 }
 
 .dark .quikly-calendar .rbc-off-range-bg {
@@ -714,7 +907,7 @@ html:not(.dark) .quikly-calendar .gcal-status-cancelled {
 
 .dark .quikly-calendar .rbc-show-more {
   background: transparent;
-  color: #8ab4f8;
+  color: #ffffff;
 }
 
 .dark .gcal-message {

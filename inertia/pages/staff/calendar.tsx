@@ -19,6 +19,7 @@ import StaffLayout from '~/layouts/StaffLayout'
 import DateTimePicker from '~/ui/forms/DateTimePicker'
 import FormSelectWithSearch from '~/ui/forms/FormSelectWithSearch'
 import CustomerPicker from '~/ui/forms/CustomerPicker'
+import { FormCancelButton, FormSubmitButton } from '~/ui/components/ThemedFormActionButtons'
 import { api } from '~/lib/api'
 import { useBusiness } from './settings/_hooks'
 import { useAppointments, useCancelAppointment, useSaveAppointment } from './calendar/_hooks'
@@ -30,10 +31,23 @@ type Appointment = z.infer<typeof AppointmentSchema>
 type CalendarEvent = {
   id: string
   title: string
+  customer: string
+  service: string
   start: Date
   end: Date
+  resourceId: string
   resource: Appointment
 }
+
+type StaffResource = {
+  id: string
+  title: string
+  role: string
+  color: string
+}
+
+const SLOT_MINUTES = 15
+const SLOT_HEIGHT = 32
 
 const localizer = dayjsLocalizer(dayjs)
 const viewOptions: { value: View; label: string }[] = [
@@ -42,7 +56,6 @@ const viewOptions: { value: View; label: string }[] = [
   { value: 'month', label: 'Month' },
   { value: 'agenda', label: 'Agenda' },
 ]
-const staffColors = ['#111827', '#374151', '#4b5563', '#6b7280', '#9ca3af', '#1f2937', '#d1d5db']
 const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
 function bookingWhen(startsAt: string, durationMinutes: number) {
@@ -102,8 +115,7 @@ function shiftDate(current: Date, view: View, direction: -1 | 1) {
 function rangeLabel(date: Date, view: View) {
   if (view === 'day') return dayjs(date).format('MMMM D, YYYY')
   if (view === 'week') {
-    const start = new Date(date)
-    start.setDate(date.getDate() - date.getDay())
+    const start = startOfWeek(date)
     const end = new Date(start)
     end.setDate(start.getDate() + 6)
     if (start.getMonth() === end.getMonth()) return dayjs(start).format('MMMM YYYY')
@@ -122,6 +134,172 @@ function DayHeader({ date }: { date: Date }) {
       <span className={today ? 'is-today' : undefined}>{date.getDate()}</span>
     </div>
   )
+}
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('')
+}
+
+function startOfWeek(value: Date) {
+  const start = new Date(value)
+  const day = start.getDay()
+  start.setDate(start.getDate() + (day === 0 ? -6 : 1 - day))
+  start.setHours(0, 0, 0, 0)
+  return start
+}
+
+function StaffSchedule({
+  days,
+  staff,
+  events,
+  scrollToTime,
+  onAdd,
+  onOpen,
+}: {
+  days: Date[]
+  staff: StaffResource[]
+  events: CalendarEvent[]
+  scrollToTime: Date
+  onAdd: (startsAt: Date, staffId: string) => void
+  onOpen: (appointment: Appointment) => void
+}) {
+  const bodyRef = useEffectBody(scrollToTime, days[0]?.toDateString() || '')
+  const startMinutes = 6 * 60
+  const endMinutes = 21 * 60
+  const slots = Array.from(
+    { length: (endMinutes - startMinutes) / SLOT_MINUTES },
+    (_, index) => startMinutes + index * SLOT_MINUTES
+  )
+  const today = new Date()
+
+  return (
+    <div className="staff-cal">
+      <div className="staff-cal-head">
+        <div className="staff-cal-gutter" />
+        {days.map((day) => (
+          <div
+            className="staff-cal-day"
+            key={day.toISOString()}
+            style={{ flex: staff.length || 1 }}
+          >
+            <div className={`staff-cal-day-label${sameDay(day, today) ? ' is-today' : ''}`}>
+              {dayjs(day).format('ddd, D MMM')}
+            </div>
+            <div className="staff-cal-staff-row">
+              {staff.map((member) => (
+                <div
+                  className="staff-cal-staff"
+                  key={member.id}
+                  style={{ background: member.color }}
+                >
+                  <span className="staff-cal-avatar">{initials(member.title)}</span>
+                  <strong>{member.title}</strong>
+                  <span>{member.role}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="staff-cal-body" ref={bodyRef}>
+        <div className="staff-cal-times">
+          {slots.map((minutes) => {
+            const hour = Math.floor(minutes / 60)
+            const minute = minutes % 60
+            const label = dayjs().hour(hour).minute(minute).format('h:mm a')
+            return (
+              <div className="staff-cal-time" key={minutes}>
+                {label}
+              </div>
+            )
+          })}
+        </div>
+        {days.map((day) => (
+          <div
+            className="staff-cal-day-cols"
+            key={day.toISOString()}
+            style={{ flex: staff.length || 1 }}
+          >
+            {staff.map((member) => {
+              const columnEvents = events.filter(
+                (event) => event.resourceId === member.id && sameDay(event.start, day)
+              )
+              return (
+                <div className="staff-cal-col" key={member.id}>
+                  {slots.map((minutes) => {
+                    const startsAt = new Date(day)
+                    startsAt.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0)
+                    const slotEnd = new Date(startsAt.getTime() + SLOT_MINUTES * 60_000)
+                    const covered = columnEvents.some(
+                      (event) => event.start < slotEnd && event.end > startsAt
+                    )
+                    return (
+                      <button
+                        type="button"
+                        key={minutes}
+                        className="staff-cal-slot"
+                        onClick={() => onAdd(startsAt, member.id)}
+                      >
+                        {covered ? '' : '+ Add'}
+                      </button>
+                    )
+                  })}
+                  {columnEvents.map((event) => {
+                    const start = event.start.getHours() * 60 + event.start.getMinutes()
+                    const duration = Math.max(
+                      (event.end.getTime() - event.start.getTime()) / 60_000,
+                      SLOT_MINUTES
+                    )
+                    const top = ((start - startMinutes) / SLOT_MINUTES) * SLOT_HEIGHT
+                    const height = (duration / SLOT_MINUTES) * SLOT_HEIGHT
+                    return (
+                      <button
+                        type="button"
+                        key={event.id}
+                        className={`staff-cal-event gcal-status-${event.resource.status}`}
+                        style={{
+                          top,
+                          height,
+                          background:
+                            staff.find((member) => member.id === event.resourceId)?.color ||
+                            '#111827',
+                        }}
+                        onClick={() => onOpen(event.resource)}
+                      >
+                        <strong>{event.customer}</strong>
+                        <span>{event.service}</span>
+                        <span>
+                          {dayjs(event.start).format('h:mm A')} -{' '}
+                          {dayjs(event.end).format('h:mm A')}
+                        </span>
+                        {event.resource.notes ? <em>{event.resource.notes}</em> : null}
+                      </button>
+                    )
+                  })}
+                </div>
+              )
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function useEffectBody(scrollToTime: Date, dayKey: string) {
+  const bodyRef = useMemo(() => ({ current: null as HTMLDivElement | null }), [])
+  useEffect(() => {
+    const body = bodyRef.current
+    if (!body) return
+    const minutes = scrollToTime.getHours() * 60 + scrollToTime.getMinutes()
+    body.scrollTop = Math.max(0, ((minutes - 6 * 60) / SLOT_MINUTES) * SLOT_HEIGHT)
+  }, [bodyRef, scrollToTime, dayKey])
+  return bodyRef
 }
 
 function BookingEvent({ event }: { event: CalendarEvent }) {
@@ -177,14 +355,17 @@ export default function CalendarPage() {
         return {
           id: appointment.id,
           title: `${customer} · ${service}`,
+          customer,
+          service,
           start,
           end,
+          resourceId: appointment.staffId,
           resource: appointment,
         }
       })
   }, [query.data, customers.data, services.data, hiddenStaff])
 
-  function openBooking(appointment?: Appointment, startsAt?: Date) {
+  function openBooking(appointment?: Appointment, startsAt?: Date, staffId?: string) {
     setMessage('')
     setFormError('')
     if (appointment) {
@@ -192,7 +373,7 @@ export default function CalendarPage() {
       return
     }
     setEditing({
-      staffId: '',
+      staffId: staffId || '',
       customerId: '',
       serviceId: '',
       startsAt: toLocalInput(startsAt || new Date()),
@@ -216,6 +397,37 @@ export default function CalendarPage() {
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
     )
   }
+
+  const staffResources = useMemo<StaffResource[]>(() => {
+    return (staff.data || [])
+      .filter(
+        (member) =>
+          !hiddenStaff.includes(member.id) &&
+          member.isActive !== false &&
+          member.isActive !== 0 &&
+          member.isBookable !== false &&
+          member.isBookable !== 0
+      )
+      .map((member) => ({
+        id: member.id,
+        title: member.fullName,
+        role: member.jobTitle || (member.role === 'owner' ? 'Owner' : 'Team member'),
+        color: `#${(member.color || '111827').replace('#', '')}`,
+      }))
+  }, [staff.data, hiddenStaff])
+  const scheduleDays = useMemo(() => {
+    if (view === 'day') {
+      const day = new Date(date)
+      day.setHours(0, 0, 0, 0)
+      return [day]
+    }
+    const start = startOfWeek(date)
+    return Array.from({ length: 7 }, (_, index) => {
+      const day = new Date(start)
+      day.setDate(start.getDate() + index)
+      return day
+    })
+  }, [date, view])
 
   const today = new Date()
   const cells = monthCells(miniMonth)
@@ -382,10 +594,16 @@ export default function CalendarPage() {
                       placeholder="Add staff"
                       value={editing.staffId}
                       onChange={(value) => setEditing({ ...editing, staffId: value })}
-                      options={(staff.data || []).map((row) => ({
-                        value: row.id,
-                        label: row.fullName,
-                      }))}
+                      options={(staff.data || [])
+                        .filter(
+                          (row) =>
+                            (row.isBookable !== false && row.isBookable !== 0) ||
+                            row.id === editing?.staffId
+                        )
+                        .map((row) => ({
+                          value: row.id,
+                          label: row.fullName,
+                        }))}
                     />
                   </div>
                   <div className="gcal-modal-row">
@@ -416,9 +634,12 @@ export default function CalendarPage() {
                         </button>
                       ) : null}
                     </div>
-                    <button type="submit" className="gcal-modal-save" disabled={save.isPending}>
-                      {save.isPending ? 'Saving...' : 'Save'}
-                    </button>
+                    <FormCancelButton onClick={() => setEditing(null)} />
+                    <FormSubmitButton
+                      mode={editing.id ? 'edit' : 'create'}
+                      resourceLabel="booking"
+                      isPending={save.isPending}
+                    />
                   </div>
                 </form>
               </div>,
@@ -485,60 +706,85 @@ export default function CalendarPage() {
             </div>
             <div className="gcal-staff">
               <p>Staff</p>
-              {(staff.data || []).map((member, index) => {
-                const visible = !hiddenStaff.includes(member.id)
-                const color = staffColors[index % staffColors.length]
-                return (
-                  <label key={member.id}>
-                    <input
-                      type="checkbox"
-                      checked={visible}
-                      onChange={() => toggleStaff(member.id)}
-                    />
-                    <span className="gcal-staff-dot" style={{ background: color }} />
-                    {member.fullName}
-                  </label>
+              {(staff.data || [])
+                .filter(
+                  (member) =>
+                    member.isBookable !== false &&
+                    member.isBookable !== 0 &&
+                    member.isActive !== false &&
+                    member.isActive !== 0
                 )
-              })}
+                .map((member) => {
+                  const visible = !hiddenStaff.includes(member.id)
+                  const color = `#${(member.color || '111827').replace('#', '')}`
+                  return (
+                    <label key={member.id}>
+                      <input
+                        type="checkbox"
+                        checked={visible}
+                        onChange={() => toggleStaff(member.id)}
+                      />
+                      <span className="gcal-staff-dot" style={{ background: color }} />
+                      {member.fullName}
+                    </label>
+                  )
+                })}
             </div>
           </aside>
 
           <div className="quikly-calendar gcal-main">
             {query.isLoading ? <p className="gcal-loading">Loading bookings...</p> : null}
-            <Calendar
-              key={`calendar-${view}-${date.toDateString()}-${scrollToTime.getHours()}-${scrollToTime.getMinutes()}`}
-              localizer={localizer}
-              scrollToTime={scrollToTime}
-              events={events}
-              startAccessor="start"
-              endAccessor="end"
-              date={date}
-              view={view}
-              views={['month', 'week', 'day', 'agenda']}
-              onNavigate={setDate}
-              onView={setView}
-              toolbar={false}
-              selectable
-              popup
-              step={30}
-              timeslots={2}
-              formats={{
-                timeGutterFormat: (value: Date) => dayjs(value).format('h A'),
-                weekdayFormat: (value: Date) => dayjs(value).format('ddd').toUpperCase(),
-              }}
-              components={{
-                week: { header: DayHeader },
-                day: { header: DayHeader },
-                event: BookingEvent,
-              }}
-              onSelectSlot={(slot) => openBooking(undefined, slot.start)}
-              onSelectEvent={(event) => openBooking(event.resource)}
-              eventPropGetter={(event) => ({
-                className: `gcal-status-${event.resource.status}`,
-                style: { border: 'none' },
-              })}
-              style={{ height: 'calc(100vh - 120px)', minHeight: 640 }}
-            />
+            {view === 'day' || view === 'week' ? (
+              <StaffSchedule
+                days={scheduleDays}
+                staff={staffResources}
+                events={events}
+                scrollToTime={scrollToTime}
+                onAdd={(startsAt, staffId) => openBooking(undefined, startsAt, staffId)}
+                onOpen={(appointment) => openBooking(appointment)}
+              />
+            ) : (
+              <Calendar
+                key={`calendar-${view}-${date.toDateString()}-${scrollToTime.getHours()}-${scrollToTime.getMinutes()}-${staffResources.map((member) => member.id).join(',')}`}
+                localizer={localizer}
+                scrollToTime={scrollToTime}
+                events={events}
+                startAccessor="start"
+                endAccessor="end"
+                date={date}
+                view={view}
+                views={['month', 'week', 'day', 'agenda']}
+                onNavigate={setDate}
+                onView={setView}
+                toolbar={false}
+                selectable
+                popup
+                step={30}
+                timeslots={2}
+                formats={{
+                  timeGutterFormat: (value: Date) => dayjs(value).format('h A'),
+                  weekdayFormat: (value: Date) => dayjs(value).format('ddd').toUpperCase(),
+                }}
+                components={{
+                  week: { header: DayHeader },
+                  day: { header: DayHeader },
+                  event: BookingEvent,
+                }}
+                onSelectSlot={(slot) =>
+                  openBooking(
+                    undefined,
+                    slot.start,
+                    slot.resourceId ? String(slot.resourceId) : undefined
+                  )
+                }
+                onSelectEvent={(event) => openBooking(event.resource)}
+                eventPropGetter={(event) => ({
+                  className: `gcal-status-${event.resource.status}`,
+                  style: { border: 'none' },
+                })}
+                style={{ height: 'calc(100vh - 120px)', minHeight: 640 }}
+              />
+            )}
           </div>
         </div>
       </div>

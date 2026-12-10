@@ -4,6 +4,7 @@ import FormInput from '~/ui/forms/FormInput'
 import FormSelectWithSearch from '~/ui/forms/FormSelectWithSearch'
 import Switch from '~/ui/components/Switch'
 import ThemeToggle from '~/ui/components/ThemeToggle'
+import { FormActionBar } from '~/ui/components/ThemedFormActionButtons'
 import { countrySelectOptions, findCountry } from '~/lib/countries'
 import { timezoneSelectOptions } from '~/lib/timezones'
 import {
@@ -13,8 +14,6 @@ import {
   useSaveHours,
   useSaveIntegrations,
 } from './settings/_hooks'
-import { api } from '~/lib/api'
-
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const settingsTabs = ['Business', 'Hours', 'Integrations'] as const
 const integrationTabs = ['SMTP', 'Twilio'] as const
@@ -30,7 +29,6 @@ export default function SettingsPage() {
     timezone: '',
     countryIso2: '',
     currency: '',
-    logoPath: '',
   })
   const [hours, setHours] = useState<any[]>([])
   const [integrations, setIntegrations] = useState<any>(null)
@@ -50,7 +48,6 @@ export default function SettingsPage() {
         timezone: businessQuery.data.business.timezone,
         countryIso2: businessQuery.data.business.countryIso2,
         currency: businessQuery.data.business.currency,
-        logoPath: businessQuery.data.business.logoPath || '',
       })
       setHours(
         businessQuery.data.hours.map((hour) => ({ ...hour, isClosed: Boolean(hour.isClosed) }))
@@ -140,27 +137,22 @@ export default function SettingsPage() {
             value={business.currency}
             onChange={(e) => setBusiness({ ...business, currency: e.target.value })}
           />
-          <label className="text-sm">
-            <span className="mb-1 block font-medium">Logo</span>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={async (event) => {
-                const file = event.target.files?.[0]
-                if (!file) return
-                const body = new FormData()
-                body.append('file', file)
-                const result = await api<{ path: string }>('/staff/api/uploads', {
-                  method: 'POST',
-                  body,
+          <div className="md:col-span-2">
+            <FormActionBar
+              mode="edit"
+              resourceLabel="business"
+              isPending={saveBusiness.isPending || saveHours.isPending}
+              onCancel={() => {
+                if (!businessQuery.data) return
+                setBusiness({
+                  name: businessQuery.data.business.name,
+                  timezone: businessQuery.data.business.timezone,
+                  countryIso2: businessQuery.data.business.countryIso2,
+                  currency: businessQuery.data.business.currency,
                 })
-                setBusiness((current) => ({ ...current, logoPath: result.path }))
               }}
             />
-          </label>
-          <button type="submit" className="rounded-md bg-teal-700 px-4 py-2 text-sm text-white">
-            Save changes
-          </button>
+          </div>
         </form>
       ) : null}
 
@@ -211,9 +203,20 @@ export default function SettingsPage() {
               </label>
             </div>
           ))}
-          <button type="submit" className="rounded-md bg-teal-700 px-4 py-2 text-sm text-white">
-            Save changes
-          </button>
+          <FormActionBar
+            mode="edit"
+            resourceLabel="hours"
+            isPending={saveBusiness.isPending || saveHours.isPending}
+            onCancel={() => {
+              if (!businessQuery.data) return
+              setHours(
+                businessQuery.data.hours.map((hour) => ({
+                  ...hour,
+                  isClosed: Boolean(hour.isClosed),
+                }))
+              )
+            }}
+          />
         </form>
       ) : null}
 
@@ -346,12 +349,15 @@ export default function SettingsPage() {
             </div>
           ) : null}
 
-          <button
-            type="submit"
-            className="w-fit rounded-md bg-teal-700 px-4 py-2 text-sm text-white"
-          >
-            Save changes
-          </button>
+          <FormActionBar
+            mode="edit"
+            resourceLabel="integrations"
+            isPending={saveIntegrations.isPending}
+            onCancel={() => {
+              if (!integrationsQuery.data) return
+              setIntegrations({ ...integrationsQuery.data, smtpPassword: '', twilioToken: '' })
+            }}
+          />
         </form>
       ) : null}
     </StaffLayout>

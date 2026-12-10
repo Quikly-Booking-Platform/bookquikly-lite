@@ -79,7 +79,7 @@ export function renderElement({ attributes, children, element }: RenderElementPr
         <a
           {...attributes}
           href={element.url}
-          className="text-blue-600 underline hover:text-blue-800"
+          className="text-gray-900 underline hover:text-black"
           style={style}
         >
           {children}

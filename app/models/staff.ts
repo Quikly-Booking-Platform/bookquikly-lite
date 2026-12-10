@@ -34,5 +34,26 @@ export default class Staff extends compose(BaseAppModel, AuthFinder) {
   @column()
   declare isActive: boolean
 
+  @column()
+  declare jobTitle: string | null
+
+  @column()
+  declare bio: string | null
+
+  @column()
+  declare phone: string | null
+
+  @column()
+  declare phoneCode: string | null
+
+  @column()
+  declare color: string
+
+  @column()
+  declare isBookable: boolean
+
+  @column()
+  declare scheduleJson: string | null
+
   static accessTokens = DbAccessTokensProvider.forModel(Staff)
 }

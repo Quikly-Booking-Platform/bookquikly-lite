@@ -26,9 +26,6 @@ export default class Service extends BaseAppModel {
   declare description: string | null
 
   @column()
-  declare imagePath: string | null
-
-  @column()
   declare isPublic: boolean
 
   @column()
