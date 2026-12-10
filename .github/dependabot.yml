@@ -1,0 +1,27 @@
+# Dependabot version + security updates.
+# Ignoring a dependency by name also suppresses security-update attempts when
+# GitHub has an advisory but npm has no fixed release (security_update_not_found).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    ignore:
+      # braces <= 3.0.3, latest on npm is 3.0.3, no patched release. Transitive via micromatch.
+      - dependency-name: braces
+      # picomatch <= 4.0.7, latest on npm is 4.0.7, no patched release yet. Transitive via Vite.
+      - dependency-name: picomatch
+
+  - package-ecosystem: cargo
+    directory: /src-tauri
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
