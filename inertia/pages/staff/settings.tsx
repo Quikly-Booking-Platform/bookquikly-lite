@@ -5,17 +5,31 @@ import FormSelectWithSearch from '~/ui/forms/FormSelectWithSearch'
 import Switch from '~/ui/components/Switch'
 import ThemeToggle from '~/ui/components/ThemeToggle'
 import { FormActionBar } from '~/ui/components/ThemedFormActionButtons'
+import { toast, toastError } from '~/ui/components/Toast'
 import { countrySelectOptions, findCountry } from '~/lib/countries'
-import { timezoneSelectOptions } from '~/lib/timezones'
+import { timezoneOptionsForCountry } from '~/lib/timezones'
 import {
   useBusiness,
   useIntegrations,
   useSaveBusiness,
+  useSaveCalendarSettings,
   useSaveHours,
   useSaveIntegrations,
 } from './settings/_hooks'
+import type { CalendarSettings } from './settings/_types'
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const settingsTabs = ['Business', 'Hours', 'Integrations'] as const
+const defaultCalendar: CalendarSettings = {
+  slotMinutes: 15,
+  weekStartsOn: 1,
+  bookingGapMinutes: 5,
+  bookingEmailDelayMinutes: 5,
+  defaultView: 'week',
+  scheduleMode: 'staff',
+  hoursPadding: 0,
+  showTimezone: false,
+  hideStaffWithoutSchedule: false,
+}
 const integrationTabs = ['SMTP', 'Twilio'] as const
 
 export default function SettingsPage() {
@@ -23,7 +37,9 @@ export default function SettingsPage() {
   const integrationsQuery = useIntegrations()
   const saveBusiness = useSaveBusiness()
   const saveHours = useSaveHours()
+  const saveCalendar = useSaveCalendarSettings()
   const saveIntegrations = useSaveIntegrations()
+  const [calendar, setCalendar] = useState<CalendarSettings>(defaultCalendar)
   const [business, setBusiness] = useState({
     name: '',
     timezone: '',
@@ -32,14 +48,21 @@ export default function SettingsPage() {
   })
   const [hours, setHours] = useState<any[]>([])
   const [integrations, setIntegrations] = useState<any>(null)
-  const [message, setMessage] = useState('')
   const [tab, setTab] = useState<(typeof settingsTabs)[number]>('Business')
   const [integrationTab, setIntegrationTab] = useState<(typeof integrationTabs)[number]>('SMTP')
   const countries = useMemo(
     () => countrySelectOptions(business.countryIso2),
     [business.countryIso2]
   )
-  const timezones = useMemo(() => timezoneSelectOptions(business.timezone), [business.timezone])
+  const timezones = useMemo(
+    () =>
+      timezoneOptionsForCountry(
+        business.countryIso2,
+        findCountry(business.countryIso2)?.timezone,
+        business.timezone
+      ),
+    [business.countryIso2, business.timezone]
+  )
 
   useEffect(() => {
     if (businessQuery.data) {
@@ -52,6 +75,14 @@ export default function SettingsPage() {
       setHours(
         businessQuery.data.hours.map((hour) => ({ ...hour, isClosed: Boolean(hour.isClosed) }))
       )
+      if (businessQuery.data.calendar) {
+        setCalendar({
+          ...defaultCalendar,
+          ...businessQuery.data.calendar,
+          showTimezone: Boolean(businessQuery.data.calendar.showTimezone),
+          hideStaffWithoutSchedule: Boolean(businessQuery.data.calendar.hideStaffWithoutSchedule),
+        })
+      }
     }
   }, [businessQuery.data])
 
@@ -61,10 +92,15 @@ export default function SettingsPage() {
     }
   }, [integrationsQuery.data])
 
-  async function saveBusinessDetails() {
-    await saveBusiness.mutateAsync(business)
-    await saveHours.mutateAsync(hours)
-    setMessage('Business details saved.')
+  async function saveBusinessDetails(successMessage = 'Business details saved.') {
+    try {
+      await saveBusiness.mutateAsync(business)
+      await saveHours.mutateAsync(hours)
+      await saveCalendar.mutateAsync(calendar)
+      toast.success(successMessage)
+    } catch (error) {
+      toastError(error, 'Could not save business details.')
+    }
   }
 
   return (
@@ -73,7 +109,6 @@ export default function SettingsPage() {
         <h1 className="text-2xl font-semibold">Settings</h1>
         <ThemeToggle />
       </div>
-      {message ? <p className="mb-3 text-sm text-teal-800">{message}</p> : null}
       <div
         className="mb-4 flex gap-1 rounded-lg bg-gray-100 p-1"
         role="tablist"
@@ -107,15 +142,6 @@ export default function SettingsPage() {
             onChange={(e) => setBusiness({ ...business, name: e.target.value })}
           />
           <FormSelectWithSearch
-            name="timezone"
-            label="Timezone"
-            placeholder="Select a timezone"
-            searchPlaceholder="Search timezones..."
-            value={business.timezone}
-            onChange={(value) => setBusiness({ ...business, timezone: value })}
-            options={timezones}
-          />
-          <FormSelectWithSearch
             name="countryIso2"
             label="Country"
             placeholder="Select a country"
@@ -132,16 +158,185 @@ export default function SettingsPage() {
             }}
             options={countries}
           />
+          <FormSelectWithSearch
+            name="timezone"
+            label="Timezone"
+            placeholder="Select a timezone"
+            searchPlaceholder="Search timezones..."
+            value={business.timezone}
+            onChange={(value) => setBusiness({ ...business, timezone: value })}
+            options={timezones}
+          />
           <FormInput
             label="Currency"
             value={business.currency}
             onChange={(e) => setBusiness({ ...business, currency: e.target.value })}
           />
+          <div className="md:col-span-2 mt-2">
+            <h2 className="text-lg font-semibold">Calendar details</h2>
+            <p className="text-sm text-gray-600">
+              Control how the calendar looks, including timeslot interval, week start, booking gap,
+              booking change email delay, default view, calendar schedule, hours padding, and
+              whether slot times show a timezone label.
+            </p>
+          </div>
+          <div>
+            <FormSelectWithSearch
+              name="slotMinutes"
+              label="Timeslot Interval"
+              value={String(calendar.slotMinutes)}
+              onChange={(value) => setCalendar({ ...calendar, slotMinutes: Number(value) })}
+              options={[5, 10, 15, 20, 30, 60].map((value) => ({
+                value: String(value),
+                label: `${value} minutes`,
+              }))}
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              This controls the time intervals shown in your calendar.
+            </p>
+          </div>
+          <div>
+            <FormSelectWithSearch
+              name="weekStartsOn"
+              label="Week Starts On"
+              value={String(calendar.weekStartsOn)}
+              onChange={(value) => setCalendar({ ...calendar, weekStartsOn: Number(value) })}
+              options={[
+                { value: '1', label: 'Monday' },
+                { value: '0', label: 'Sunday' },
+              ]}
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Choose which day your calendar week should start on.
+            </p>
+          </div>
+          <div>
+            <FormSelectWithSearch
+              name="bookingGapMinutes"
+              label="Next Booking Gap (minutes)"
+              value={String(calendar.bookingGapMinutes)}
+              onChange={(value) => setCalendar({ ...calendar, bookingGapMinutes: Number(value) })}
+              options={[0, 5, 10, 15, 30].map((value) => ({
+                value: String(value),
+                label: `${value} minutes`,
+              }))}
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Buffer time between appointments. The next available booking slot will start after
+              this gap from the previous appointment.
+            </p>
+          </div>
+          <div>
+            <FormSelectWithSearch
+              name="bookingEmailDelayMinutes"
+              label="Booking change email delay"
+              value={String(calendar.bookingEmailDelayMinutes)}
+              onChange={(value) =>
+                setCalendar({ ...calendar, bookingEmailDelayMinutes: Number(value) })
+              }
+              options={[0, 1, 5, 10, 15, 30].map((value) => ({
+                value: String(value),
+                label: `${value} minutes`,
+              }))}
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Wait this long after the last calendar edit before sending update emails. Edits inside
+              this window are grouped into one email.
+            </p>
+          </div>
+          <div>
+            <FormSelectWithSearch
+              name="defaultView"
+              label="Default Calendar Mode"
+              value={calendar.defaultView}
+              onChange={(value) =>
+                setCalendar({
+                  ...calendar,
+                  defaultView: value as CalendarSettings['defaultView'],
+                })
+              }
+              options={[
+                { value: 'day', label: 'Day' },
+                { value: '3day', label: '3 days' },
+                { value: 'week', label: 'Week' },
+                { value: 'month', label: 'Month' },
+                { value: 'agenda', label: 'Agenda' },
+              ]}
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Choose which view the calendar opens to by default.
+            </p>
+          </div>
+          <div>
+            <FormSelectWithSearch
+              name="scheduleMode"
+              label="Calendar schedule"
+              value={calendar.scheduleMode}
+              onChange={(value) =>
+                setCalendar({
+                  ...calendar,
+                  scheduleMode: value as CalendarSettings['scheduleMode'],
+                })
+              }
+              options={[
+                { value: 'staff', label: 'Staff scheduled' },
+                { value: 'service', label: 'Service scheduled' },
+              ]}
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Staff scheduled uses each team member&apos;s working hours. Service scheduled uses
+              business hours for every column. Empty time inside those hours stays clickable to add
+              a booking.
+            </p>
+          </div>
+          <div>
+            <FormSelectWithSearch
+              name="hoursPadding"
+              label="Business Hours Padding (hours)"
+              value={String(calendar.hoursPadding)}
+              onChange={(value) => setCalendar({ ...calendar, hoursPadding: Number(value) })}
+              options={[0, 1, 2, 3].map((value) => ({
+                value: String(value),
+                label: String(value),
+              }))}
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Adds extra hours at the start and end of your business hours in the calendar view.
+            </p>
+          </div>
+          <label className="flex items-start gap-3 rounded-xl border border-gray-200 p-3 md:col-span-2">
+            <Switch
+              id="showTimezone"
+              checked={!!calendar.showTimezone}
+              onChange={(checked) => setCalendar({ ...calendar, showTimezone: checked })}
+            />
+            <span>
+              <span className="block text-sm font-medium">Show timezone on appointment slots</span>
+              <span className="text-xs text-gray-500">
+                When enabled, booked slots show the clinic timezone next to the time.
+              </span>
+            </span>
+          </label>
+          <label className="flex items-start gap-3 rounded-xl border border-gray-200 p-3 md:col-span-2">
+            <Switch
+              id="hideStaffWithoutSchedule"
+              checked={!!calendar.hideStaffWithoutSchedule}
+              onChange={(checked) =>
+                setCalendar({ ...calendar, hideStaffWithoutSchedule: checked })
+              }
+            />
+            <span>
+              <span className="block text-sm font-medium">Hide staff with no schedule</span>
+              <span className="text-xs text-gray-500">
+                When enabled, bookable staff with no hours are omitted from calendar columns.
+              </span>
+            </span>
+          </label>
           <div className="md:col-span-2">
             <FormActionBar
               mode="edit"
               resourceLabel="business"
-              isPending={saveBusiness.isPending || saveHours.isPending}
+              isPending={saveBusiness.isPending || saveHours.isPending || saveCalendar.isPending}
               onCancel={() => {
                 if (!businessQuery.data) return
                 setBusiness({
@@ -150,6 +345,16 @@ export default function SettingsPage() {
                   countryIso2: businessQuery.data.business.countryIso2,
                   currency: businessQuery.data.business.currency,
                 })
+                if (businessQuery.data.calendar) {
+                  setCalendar({
+                    ...defaultCalendar,
+                    ...businessQuery.data.calendar,
+                    showTimezone: Boolean(businessQuery.data.calendar.showTimezone),
+                    hideStaffWithoutSchedule: Boolean(
+                      businessQuery.data.calendar.hideStaffWithoutSchedule
+                    ),
+                  })
+                }
               }}
             />
           </div>
@@ -161,7 +366,7 @@ export default function SettingsPage() {
           className="mb-6 space-y-2 rounded-xl border bg-white p-4"
           onSubmit={async (event) => {
             event.preventDefault()
-            await saveBusinessDetails()
+            await saveBusinessDetails('Hours saved.')
           }}
         >
           {hours.map((hour, index) => (
@@ -225,12 +430,11 @@ export default function SettingsPage() {
           className="grid gap-3 rounded-xl border bg-white p-4"
           onSubmit={async (event) => {
             event.preventDefault()
-            setMessage('')
             try {
               await saveIntegrations.mutateAsync(integrations)
-              setMessage('Integration settings saved.')
+              toast.success('Integration settings saved.')
             } catch (error) {
-              setMessage(error instanceof Error ? error.message : 'Could not save integrations.')
+              toastError(error, 'Could not save integrations.')
             }
           }}
         >

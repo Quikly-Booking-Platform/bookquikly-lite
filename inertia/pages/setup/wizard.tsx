@@ -3,7 +3,8 @@ import FormInput from '~/ui/forms/FormInput'
 import FormSelectWithSearch from '~/ui/forms/FormSelectWithSearch'
 import { countrySelectOptions, findCountry } from '~/lib/countries'
 import { confirmPasswordError, emailFieldError, passwordFieldError } from '~/lib/field_validation'
-import { timezoneSelectOptions } from '~/lib/timezones'
+import { timezoneOptionsForCountry } from '~/lib/timezones'
+import { toast, toastError } from '~/ui/components/Toast'
 import { useCompleteSetup, useSetupStatus } from './_hooks'
 
 const steps = ['Welcome', 'Business', 'Owner', 'Integrations']
@@ -24,7 +25,6 @@ export default function SetupWizard() {
   const complete = useCompleteSetup()
   const [step, setStep] = useState(0)
   const [integrationTab, setIntegrationTab] = useState<(typeof integrationTabs)[number]>('SMTP')
-  const [error, setError] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [ownerTouched, setOwnerTouched] = useState({
     email: false,
@@ -51,7 +51,15 @@ export default function SetupWizard() {
   })
 
   const countries = useMemo(() => countrySelectOptions(form.countryIso2), [form.countryIso2])
-  const timezones = useMemo(() => timezoneSelectOptions(form.timezone), [form.timezone])
+  const timezones = useMemo(
+    () =>
+      timezoneOptionsForCountry(
+        form.countryIso2,
+        findCountry(form.countryIso2)?.timezone,
+        form.timezone
+      ),
+    [form.countryIso2, form.timezone]
+  )
 
   function set<K extends keyof typeof form>(key: K, value: string) {
     setForm((current) => ({ ...current, [key]: value }))
@@ -81,29 +89,26 @@ export default function SetupWizard() {
   function continueStep() {
     if (step === 2 && !ownerFieldsValid()) {
       setOwnerAttempted(true)
-      setError('')
       return
     }
-    setError('')
     setStep((value) => value + 1)
   }
 
   async function finish(skipIntegrations = false) {
     if (!ownerFieldsValid()) {
       setOwnerAttempted(true)
-      setError('')
       setStep(2)
       return
     }
-    setError('')
     const payload = skipIntegrations
       ? { ...form, ...Object.fromEntries(integrationKeys.map((key) => [key, ''])) }
       : form
     try {
       await complete.mutateAsync(payload)
+      toast.success('Setup complete.')
       window.location.href = '/staff'
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Setup failed')
+      toastError(err, 'Setup failed')
     }
   }
 
@@ -130,15 +135,6 @@ export default function SetupWizard() {
               onChange={(e) => set('businessName', e.target.value)}
             />
             <FormSelectWithSearch
-              name="timezone"
-              label="Timezone"
-              placeholder="Select a timezone"
-              searchPlaceholder="Search timezones..."
-              value={form.timezone}
-              onChange={(value) => set('timezone', value)}
-              options={timezones}
-            />
-            <FormSelectWithSearch
               name="countryIso2"
               label="Country"
               placeholder="Select a country"
@@ -146,6 +142,15 @@ export default function SetupWizard() {
               value={form.countryIso2}
               onChange={setCountry}
               options={countries}
+            />
+            <FormSelectWithSearch
+              name="timezone"
+              label="Timezone"
+              placeholder="Select a timezone"
+              searchPlaceholder="Search timezones..."
+              value={form.timezone}
+              onChange={(value) => set('timezone', value)}
+              options={timezones}
             />
             <FormInput
               label="Currency"
@@ -263,7 +268,6 @@ export default function SetupWizard() {
             ) : null}
           </>
         ) : null}
-        {error ? <p className="text-sm text-red-600">{error}</p> : null}
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"

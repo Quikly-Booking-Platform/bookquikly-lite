@@ -30,7 +30,22 @@ export const BusinessPayloadSchema = z.object({
       })
     )
     .optional(),
+  calendar: z
+    .object({
+      slotMinutes: z.coerce.number(),
+      weekStartsOn: z.coerce.number(),
+      bookingGapMinutes: z.coerce.number(),
+      bookingEmailDelayMinutes: z.coerce.number(),
+      defaultView: z.enum(['day', '3day', 'week', 'month', 'agenda']),
+      scheduleMode: z.enum(['staff', 'service']),
+      hoursPadding: z.coerce.number(),
+      showTimezone: z.union([z.boolean(), z.number()]),
+      hideStaffWithoutSchedule: z.union([z.boolean(), z.number()]),
+    })
+    .optional(),
 })
+
+export type CalendarSettings = NonNullable<z.infer<typeof BusinessPayloadSchema>['calendar']>
 
 export const IntegrationsSchema = z.object({
   emailEnabled: z.boolean(),

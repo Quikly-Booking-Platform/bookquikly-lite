@@ -7,6 +7,7 @@ import ReportTable from '~/components/ReportTable'
 import { formatCountryPrice } from '~/lib/countries'
 import { useBusiness } from './settings/_hooks'
 import { useArchiveService, useServices } from './services/_hooks'
+import { toast, toastError } from '~/ui/components/Toast'
 
 export default function ServicesPage() {
   const query = useServices()
@@ -33,7 +34,15 @@ export default function ServicesPage() {
         >
           Manage
         </Link>
-        <ArchiveButton label={row.name} onClick={() => archive.mutate(row.id)} />
+        <ArchiveButton
+          label={row.name}
+          onClick={() => {
+            void archive
+              .mutateAsync(row.id)
+              .then(() => toast.success('Service archived.'))
+              .catch((error) => toastError(error, 'Could not archive service.'))
+          }}
+        />
       </div>
     )
   }

@@ -4,6 +4,7 @@ import StaffLayout from '~/layouts/StaffLayout'
 import Switch from '~/ui/components/Switch'
 import Tooltip from '~/ui/components/Tooltip'
 import { FormActionBar } from '~/ui/components/ThemedFormActionButtons'
+import { toast, toastError } from '~/ui/components/Toast'
 import RichTextEditor from '~/ui/forms/rich-text/Editor'
 import { useBusiness } from './settings/_hooks'
 import { useSaveService, useServices } from './services/_hooks'
@@ -49,7 +50,6 @@ export default function ServiceFormPage({ serviceId }: { serviceId: string | nul
   const save = useSaveService()
   const business = useBusiness()
   const [editing, setEditing] = useState<any>(serviceId ? null : { ...emptyService })
-  const [error, setError] = useState('')
   const currency = business.data?.business.currency || ''
   const missing =
     Boolean(serviceId) &&
@@ -96,20 +96,19 @@ export default function ServiceFormPage({ serviceId }: { serviceId: string | nul
         <form
           onSubmit={async (event) => {
             event.preventDefault()
-            setError('')
             if (!editing.name.trim() || !editing.durationMinutes || editing.price === '') {
-              setError('Enter a name, duration, and price.')
+              toast.error('Enter a name, duration, and price.')
               return
             }
             if (
               !isDecimalValue(String(editing.durationMinutes)) ||
               Number(editing.durationMinutes) <= 0
             ) {
-              setError('Duration must be a decimal number greater than 0.')
+              toast.error('Duration must be a decimal number greater than 0.')
               return
             }
             if (!isDecimalValue(String(editing.price)) || Number(editing.price) < 0) {
-              setError('Price must be a decimal number.')
+              toast.error('Price must be a decimal number.')
               return
             }
             if (
@@ -117,7 +116,7 @@ export default function ServiceFormPage({ serviceId }: { serviceId: string | nul
               editing.introPrice !== '' &&
               (!isDecimalValue(String(editing.introPrice)) || Number(editing.introPrice) < 0)
             ) {
-              setError('Introductory price must be a decimal number.')
+              toast.error('Introductory price must be a decimal number.')
               return
             }
             try {
@@ -132,9 +131,10 @@ export default function ServiceFormPage({ serviceId }: { serviceId: string | nul
                 introPriceEnabled: Boolean(editing.introPriceEnabled),
                 introPrice: editing.introPriceEnabled ? Number(editing.introPrice) || 0 : null,
               })
+              toast.success(serviceId ? 'Service updated.' : 'Service created.')
               router.visit('/staff/services')
             } catch (caught) {
-              setError(caught instanceof Error ? caught.message : 'Could not save service.')
+              toastError(caught, 'Could not save service.')
             }
           }}
         >
@@ -262,7 +262,6 @@ export default function ServiceFormPage({ serviceId }: { serviceId: string | nul
               </div>
             </div>
           </div>
-          {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
           <div className="mt-4">{actions}</div>
         </form>
       )}

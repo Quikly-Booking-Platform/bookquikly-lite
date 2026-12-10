@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import FormInput from '~/ui/forms/FormInput'
 import { emailFieldError } from '~/lib/field_validation'
+import { toastError } from '~/ui/components/Toast'
 import { useLogin } from './_hooks'
 import { LoginSchema } from './_types'
 
@@ -8,7 +9,6 @@ export default function LoginPage() {
   const login = useLogin()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
   const [touched, setTouched] = useState({ email: false, password: false })
   const [attempted, setAttempted] = useState(false)
   const emailError = emailFieldError(email)
@@ -21,7 +21,6 @@ export default function LoginPage() {
         className="mt-6 space-y-4 rounded-xl border border-gray-200 bg-white p-6"
         onSubmit={async (event) => {
           event.preventDefault()
-          setError('')
           setAttempted(true)
           const parsed = LoginSchema.safeParse({ email, password })
           if (!parsed.success || emailError || passwordError) {
@@ -31,7 +30,7 @@ export default function LoginPage() {
             await login.mutateAsync(parsed.data)
             window.location.href = '/staff'
           } catch (err) {
-            setError(err instanceof Error ? err.message : 'Sign in failed')
+            toastError(err, 'Sign in failed')
           }
         }}
       >
@@ -51,7 +50,6 @@ export default function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           onBlur={() => setTouched((current) => ({ ...current, password: true }))}
         />
-        {error ? <p className="text-sm text-red-600">{error}</p> : null}
         <button
           type="submit"
           className="rounded-md bg-teal-700 px-4 py-2 text-sm text-white"

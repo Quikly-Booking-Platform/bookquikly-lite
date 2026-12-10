@@ -14,10 +14,10 @@ export default class Appointment extends BaseAppModel {
   declare staffId: string
 
   @column()
-  declare customerId: string
+  declare customerId: string | null
 
   @column()
-  declare serviceId: string
+  declare serviceId: string | null
 
   @column()
   declare startsAt: string
@@ -30,4 +30,19 @@ export default class Appointment extends BaseAppModel {
 
   @column()
   declare notes: string | null
+
+  @column()
+  declare kind: string
+
+  @column()
+  declare title: string | null
+
+  @column()
+  declare endsAt: string | null
+
+  @column()
+  declare isAllDay: boolean
+
+  @column()
+  declare blockType: string | null
 }

@@ -4,11 +4,16 @@ import { useQuery } from '@tanstack/react-query'
 import { Calendar, dayjsLocalizer, type View } from 'react-big-calendar'
 import Select from 'react-select'
 import dayjs from 'dayjs'
+import DatePicker from 'react-datepicker'
+import 'react-datepicker/dist/react-datepicker.css'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faAlignLeft,
+  faBan,
+  faCalendar,
   faClock,
-  faGripLines,
+  faEnvelope,
+  faFile,
   faScissors,
   faUser,
   faUserTie,
@@ -16,10 +21,12 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import 'react-big-calendar/lib/css/react-big-calendar.css'
 import StaffLayout from '~/layouts/StaffLayout'
-import DateTimePicker from '~/ui/forms/DateTimePicker'
 import FormSelectWithSearch from '~/ui/forms/FormSelectWithSearch'
 import CustomerPicker from '~/ui/forms/CustomerPicker'
 import { FormCancelButton, FormSubmitButton } from '~/ui/components/ThemedFormActionButtons'
+import Switch from '~/ui/components/Switch'
+import FormTextarea from '~/ui/forms/FormTextarea'
+import { toast, toastError } from '~/ui/components/Toast'
 import { api } from '~/lib/api'
 import { useBusiness } from './settings/_hooks'
 import { useAppointments, useCancelAppointment, useSaveAppointment } from './calendar/_hooks'
@@ -37,6 +44,8 @@ type CalendarEvent = {
   end: Date
   resourceId: string
   resource: Appointment
+  hasEmail: boolean
+  kind: string
 }
 
 type StaffResource = {
@@ -46,30 +55,106 @@ type StaffResource = {
   color: string
 }
 
-const SLOT_MINUTES = 15
 const SLOT_HEIGHT = 32
 
+type CalendarView = View | '3day'
+
 const localizer = dayjsLocalizer(dayjs)
-const viewOptions: { value: View; label: string }[] = [
+const viewOptions: { value: CalendarView; label: string }[] = [
   { value: 'day', label: 'Day' },
+  { value: '3day', label: '3 days' },
   { value: 'week', label: 'Week' },
   { value: 'month', label: 'Month' },
   { value: 'agenda', label: 'Agenda' },
 ]
-const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+const weekdayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+const blockTypeOptions = [
+  { value: 'blocked', label: 'Blocked' },
+  { value: 'lunch', label: 'Lunch' },
+  { value: 'meeting', label: 'Meeting' },
+  { value: 'workshop', label: 'Workshop' },
+  { value: 'travel', label: 'Travel' },
+  { value: 'out_of_office', label: 'Out Of Office (OOO)' },
+  { value: 'admin_tasks', label: 'Admin Tasks' },
+  { value: 'others', label: 'Others' },
+]
 
-function bookingWhen(startsAt: string, durationMinutes: number) {
-  const match = startsAt.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/)
-  if (!match) return startsAt
-  const start = new Date(
-    Number(match[1]),
-    Number(match[2]) - 1,
-    Number(match[3]),
-    Number(match[4]),
-    Number(match[5])
+function addMinutesLocal(value: string, minutes: number) {
+  const date = new Date(value)
+  date.setMinutes(date.getMinutes() + minutes)
+  return toLocalInput(date)
+}
+
+function endLocal(appointment: Appointment) {
+  if (appointment.endsAt) return toLocalInput(appointment.endsAt)
+  const start = new Date(appointment.startsAt)
+  return toLocalInput(
+    new Date(start.getTime() + Math.max(appointment.durationMinutes || 30, 1) * 60_000)
   )
-  const end = new Date(start.getTime() + Math.max(durationMinutes, 1) * 60_000)
-  return `${dayjs(start).format('dddd, D MMMM')} · ${dayjs(start).format('h:mma')} – ${dayjs(end).format('h:mma')}`
+}
+
+function modalTitle(editing: { id?: string; kind?: string }) {
+  const kind = editing.kind || 'booking'
+  const action = editing.id ? 'Edit' : 'Add'
+  if (kind === 'task') return `${action} Task`
+  if (kind === 'block') return `${action} Block`
+  return `${action} Appointment`
+}
+
+function timezoneLabel(zone?: string) {
+  if (!zone) return ''
+  try {
+    const parts = new Intl.DateTimeFormat('en', {
+      timeZone: zone,
+      timeZoneName: 'short',
+    }).formatToParts(new Date())
+    return parts.find((part) => part.type === 'timeZoneName')?.value || zone
+  } catch {
+    return zone
+  }
+}
+
+function hasSchedule(schedule?: { isClosed?: boolean | number; ranges?: unknown[] }[]) {
+  return Boolean(
+    schedule?.some((day) => !day.isClosed && Array.isArray(day.ranges) && day.ranges.length > 0)
+  )
+}
+
+function minutesOf(value: string) {
+  const [hour, minute] = value.split(':').map(Number)
+  return (hour || 0) * 60 + (minute || 0)
+}
+
+function splitStartsAt(value: string) {
+  const match = value.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/)
+  return { date: match?.[1] || '', time: match?.[2] || '09:00' }
+}
+
+function parseDateValue(value: string) {
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!match) return null
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+}
+
+function formatDateValue(date: Date) {
+  const pad = (part: number) => String(part).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+function appointmentTimeOptions(interval: number, current?: string) {
+  const step = Math.max(5, interval || 15)
+  const options: { value: string; label: string }[] = []
+  for (let minutes = 0; minutes < 24 * 60; minutes += step) {
+    const value = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+    options.push({ value, label: dayjs(`2026-01-01T${value}`).format('hh:mm A') })
+  }
+  if (current && !options.some((option) => option.value === current)) {
+    options.unshift({
+      value: current,
+      label: dayjs(`2026-01-01T${current}`).format('hh:mm A'),
+    })
+  }
+  return options
 }
 
 function toLocalInput(value: string | Date) {
@@ -93,10 +178,11 @@ function startOfMonth(value: Date) {
   return new Date(value.getFullYear(), value.getMonth(), 1)
 }
 
-function monthCells(month: Date) {
+function monthCells(month: Date, weekStartsOn = 1) {
   const first = startOfMonth(month)
   const start = new Date(first)
-  start.setDate(1 - first.getDay())
+  const offset = (first.getDay() - weekStartsOn + 7) % 7
+  start.setDate(1 - offset)
   return Array.from({ length: 42 }, (_, index) => {
     const cell = new Date(start)
     cell.setDate(start.getDate() + index)
@@ -104,18 +190,24 @@ function monthCells(month: Date) {
   })
 }
 
-function shiftDate(current: Date, view: View, direction: -1 | 1) {
+function shiftDate(current: Date, view: CalendarView, direction: -1 | 1) {
   const next = new Date(current)
   if (view === 'day') next.setDate(next.getDate() + direction)
+  else if (view === '3day') next.setDate(next.getDate() + direction * 3)
   else if (view === 'month') next.setMonth(next.getMonth() + direction)
   else next.setDate(next.getDate() + direction * 7)
   return next
 }
 
-function rangeLabel(date: Date, view: View) {
+function rangeLabel(date: Date, view: CalendarView, weekStartsOn = 1) {
   if (view === 'day') return dayjs(date).format('MMMM D, YYYY')
+  if (view === '3day') {
+    const end = new Date(date)
+    end.setDate(date.getDate() + 2)
+    return `${dayjs(date).format('MMM D')} – ${dayjs(end).format('MMM D, YYYY')}`
+  }
   if (view === 'week') {
-    const start = startOfWeek(date)
+    const start = startOfWeek(date, weekStartsOn)
     const end = new Date(start)
     end.setDate(start.getDate() + 6)
     if (start.getMonth() === end.getMonth()) return dayjs(start).format('MMMM YYYY')
@@ -145,19 +237,28 @@ function initials(name: string) {
     .join('')
 }
 
-function startOfWeek(value: Date) {
+function startOfWeek(value: Date, weekStartsOn = 1) {
   const start = new Date(value)
   const day = start.getDay()
-  start.setDate(start.getDate() + (day === 0 ? -6 : 1 - day))
+  const diff = (day - weekStartsOn + 7) % 7
+  start.setDate(start.getDate() - diff)
   start.setHours(0, 0, 0, 0)
   return start
 }
+
+type HourRange = { opensAt: string; closesAt: string }
 
 function StaffSchedule({
   days,
   staff,
   events,
   scrollToTime,
+  slotMinutes,
+  startMinutes,
+  endMinutes,
+  showTimezone,
+  timezone,
+  isOpen,
   onAdd,
   onOpen,
 }: {
@@ -165,16 +266,28 @@ function StaffSchedule({
   staff: StaffResource[]
   events: CalendarEvent[]
   scrollToTime: Date
+  slotMinutes: number
+  startMinutes: number
+  endMinutes: number
+  showTimezone: boolean
+  timezone: string
+  isOpen: (staffId: string, day: Date, minutes: number) => boolean
   onAdd: (startsAt: Date, staffId: string) => void
   onOpen: (appointment: Appointment) => void
 }) {
-  const bodyRef = useEffectBody(scrollToTime, days[0]?.toDateString() || '')
-  const startMinutes = 6 * 60
-  const endMinutes = 21 * 60
-  const slots = Array.from(
-    { length: (endMinutes - startMinutes) / SLOT_MINUTES },
-    (_, index) => startMinutes + index * SLOT_MINUTES
+  const bodyRef = useEffectBody(
+    scrollToTime,
+    days[0]?.toDateString() || '',
+    startMinutes,
+    slotMinutes
   )
+  const slots = Array.from(
+    { length: Math.max(1, Math.ceil((endMinutes - startMinutes) / slotMinutes)) },
+    (_, index) => startMinutes + index * slotMinutes
+  )
+  const zone = timezoneLabel(timezone)
+  const timeLabel = (value: Date) =>
+    `${dayjs(value).format('h:mm A')}${showTimezone && zone ? ` ${zone}` : ''}`
   const today = new Date()
 
   return (
@@ -234,18 +347,21 @@ function StaffSchedule({
                   {slots.map((minutes) => {
                     const startsAt = new Date(day)
                     startsAt.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0)
-                    const slotEnd = new Date(startsAt.getTime() + SLOT_MINUTES * 60_000)
+                    const slotEnd = new Date(startsAt.getTime() + slotMinutes * 60_000)
                     const covered = columnEvents.some(
                       (event) => event.start < slotEnd && event.end > startsAt
                     )
+                    const open = isOpen(member.id, day, minutes)
                     return (
                       <button
                         type="button"
                         key={minutes}
-                        className="staff-cal-slot"
-                        onClick={() => onAdd(startsAt, member.id)}
+                        className={`staff-cal-slot${open ? '' : ' is-closed'}`}
+                        onClick={() => {
+                          if (open) onAdd(startsAt, member.id)
+                        }}
                       >
-                        {covered ? '' : '+ Add'}
+                        {covered || !open ? '' : '+ Add'}
                       </button>
                     )
                   })}
@@ -253,15 +369,15 @@ function StaffSchedule({
                     const start = event.start.getHours() * 60 + event.start.getMinutes()
                     const duration = Math.max(
                       (event.end.getTime() - event.start.getTime()) / 60_000,
-                      SLOT_MINUTES
+                      1
                     )
-                    const top = ((start - startMinutes) / SLOT_MINUTES) * SLOT_HEIGHT
-                    const height = (duration / SLOT_MINUTES) * SLOT_HEIGHT
+                    const top = ((start - startMinutes) / slotMinutes) * SLOT_HEIGHT
+                    const height = (duration / slotMinutes) * SLOT_HEIGHT
                     return (
                       <button
                         type="button"
                         key={event.id}
-                        className={`staff-cal-event gcal-status-${event.resource.status}`}
+                        className={`staff-cal-event gcal-status-${event.resource.status}${height <= 72 ? ' is-short' : ''}`}
                         style={{
                           top,
                           height,
@@ -271,13 +387,32 @@ function StaffSchedule({
                         }}
                         onClick={() => onOpen(event.resource)}
                       >
+                        {event.hasEmail ||
+                        event.resource.notes ||
+                        event.resource.status === 'cancelled' ||
+                        event.kind === 'block' ? (
+                          <span className="staff-cal-event-icons">
+                            {event.hasEmail ? (
+                              <FontAwesomeIcon icon={faEnvelope} title="Email Sent" />
+                            ) : null}
+                            {event.resource.notes ? (
+                              <FontAwesomeIcon icon={faFile} title="Has Notes" />
+                            ) : null}
+                            {event.resource.status === 'cancelled' || event.kind === 'block' ? (
+                              <FontAwesomeIcon
+                                icon={faBan}
+                                title={event.kind === 'block' ? 'Blocked' : 'Cancelled'}
+                              />
+                            ) : null}
+                          </span>
+                        ) : null}
                         <strong>{event.customer}</strong>
                         <span>{event.service}</span>
                         <span>
-                          {dayjs(event.start).format('h:mm A')} -{' '}
-                          {dayjs(event.end).format('h:mm A')}
+                          {timeLabel(event.start)} - {timeLabel(event.end)}
                         </span>
                         {event.resource.notes ? <em>{event.resource.notes}</em> : null}
+                        <span className="staff-cal-event-handle" aria-hidden="true" />
                       </button>
                     )
                   })}
@@ -291,23 +426,40 @@ function StaffSchedule({
   )
 }
 
-function useEffectBody(scrollToTime: Date, dayKey: string) {
+function useEffectBody(
+  scrollToTime: Date,
+  dayKey: string,
+  startMinutes: number,
+  slotMinutes: number
+) {
   const bodyRef = useMemo(() => ({ current: null as HTMLDivElement | null }), [])
   useEffect(() => {
     const body = bodyRef.current
     if (!body) return
     const minutes = scrollToTime.getHours() * 60 + scrollToTime.getMinutes()
-    body.scrollTop = Math.max(0, ((minutes - 6 * 60) / SLOT_MINUTES) * SLOT_HEIGHT)
-  }, [bodyRef, scrollToTime, dayKey])
+    body.scrollTop = Math.max(0, ((minutes - startMinutes) / slotMinutes) * SLOT_HEIGHT)
+  }, [bodyRef, scrollToTime, dayKey, startMinutes, slotMinutes])
   return bodyRef
 }
 
-function BookingEvent({ event }: { event: CalendarEvent }) {
+function BookingEvent({
+  event,
+  showTimezone,
+  timezone,
+}: {
+  event: CalendarEvent
+  showTimezone?: boolean
+  timezone?: string
+}) {
+  const zone = timezoneLabel(timezone)
+  const suffix = showTimezone && zone ? ` ${zone}` : ''
   return (
     <div className="gcal-event">
       <strong>{event.title}</strong>
       <span>
-        {dayjs(event.start).format('h:mm A')} – {dayjs(event.end).format('h:mm A')}
+        {dayjs(event.start).format('h:mm A')}
+        {suffix} – {dayjs(event.end).format('h:mm A')}
+        {suffix}
       </span>
     </div>
   )
@@ -329,11 +481,10 @@ export default function CalendarPage() {
   const businessQuery = useBusiness()
   const [editing, setEditing] = useState<any>(null)
   const [date, setDate] = useState(new Date())
-  const [view, setView] = useState<View>('week')
-  const [message, setMessage] = useState('')
+  const [view, setView] = useState<CalendarView>('week')
+  const [viewReady, setViewReady] = useState(false)
   const [miniMonth, setMiniMonth] = useState(() => startOfMonth(new Date()))
   const [hiddenStaff, setHiddenStaff] = useState<string[]>([])
-  const [formError, setFormError] = useState('')
 
   const nameOf = (rows: any[] | undefined, id: string, key: string) =>
     rows?.find((row) => row.id === id)?.[key] || id
@@ -347,38 +498,73 @@ export default function CalendarPage() {
       .filter((appointment) => !hiddenStaff.includes(appointment.staffId))
       .map((appointment) => {
         const start = new Date(appointment.startsAt)
-        const end = new Date(
-          start.getTime() + Math.max(appointment.durationMinutes || 30, 1) * 60_000
+        const kind = appointment.kind || 'booking'
+        const durationMinutes = Math.max(Number(appointment.durationMinutes) || 30, 1)
+        const end = new Date(start.getTime() + durationMinutes * 60_000)
+        const customer = appointment.customerId
+          ? nameOf(customers.data, appointment.customerId, 'fullName')
+          : ''
+        const hasEmail = Boolean(
+          appointment.customerId &&
+          customers.data?.find((row) => row.id === appointment.customerId)?.email
         )
-        const customer = nameOf(customers.data, appointment.customerId, 'fullName')
-        const service = nameOf(services.data, appointment.serviceId, 'name')
+        const service = appointment.serviceId
+          ? nameOf(services.data, appointment.serviceId, 'name')
+          : ''
+        const title =
+          kind === 'task'
+            ? appointment.title || 'Task'
+            : kind === 'block'
+              ? appointment.title ||
+                blockTypeOptions.find((option) => option.value === appointment.blockType)?.label ||
+                'Blocked'
+              : `${customer} · ${service}`
         return {
           id: appointment.id,
-          title: `${customer} · ${service}`,
-          customer,
-          service,
+          title,
+          customer: kind === 'booking' ? customer : title,
+          service: kind === 'booking' ? service : kind === 'task' ? 'Task' : 'Block',
           start,
           end,
           resourceId: appointment.staffId,
           resource: appointment,
+          hasEmail,
+          kind,
         }
       })
   }, [query.data, customers.data, services.data, hiddenStaff])
 
-  function openBooking(appointment?: Appointment, startsAt?: Date, staffId?: string) {
-    setMessage('')
-    setFormError('')
+  function openBooking(appointment?: Appointment, slotStart?: Date, staffId?: string) {
     if (appointment) {
-      setEditing({ ...appointment, startsAt: toLocalInput(appointment.startsAt) })
+      const startsAt = toLocalInput(appointment.startsAt)
+      setEditing({
+        ...appointment,
+        kind: appointment.kind || 'booking',
+        title: appointment.title || '',
+        startsAt,
+        endsAt: endLocal(appointment),
+        endDate: startsAt.slice(0, 10),
+        isAllDay: Boolean(appointment.isAllDay),
+        blockType: appointment.blockType || 'blocked',
+        customerId: appointment.customerId || '',
+        serviceId: appointment.serviceId || '',
+      })
       return
     }
+    const startsAt = toLocalInput(slotStart || new Date())
     setEditing({
+      kind: 'booking',
       staffId: staffId || '',
       customerId: '',
       serviceId: '',
-      startsAt: toLocalInput(startsAt || new Date()),
+      startsAt,
+      endsAt: addMinutesLocal(startsAt, 15),
+      endDate: startsAt.slice(0, 10),
       durationMinutes: 30,
       notes: '',
+      title: '',
+      isAllDay: false,
+      blockType: 'blocked',
       status: 'booked',
     })
   }
@@ -398,6 +584,20 @@ export default function CalendarPage() {
     )
   }
 
+  const calendarSettings = businessQuery.data?.calendar
+  const slotMinutes = calendarSettings?.slotMinutes || 15
+  const weekStartsOn = calendarSettings?.weekStartsOn === 0 ? 0 : 1
+  const scheduleMode = calendarSettings?.scheduleMode || 'staff'
+  const hideStaffWithoutSchedule = Boolean(calendarSettings?.hideStaffWithoutSchedule)
+  const showTimezone = Boolean(calendarSettings?.showTimezone)
+  const hoursPadding = Number(calendarSettings?.hoursPadding || 0)
+
+  useEffect(() => {
+    if (viewReady || !calendarSettings?.defaultView) return
+    setView(calendarSettings.defaultView)
+    setViewReady(true)
+  }, [calendarSettings?.defaultView, viewReady])
+
   const staffResources = useMemo<StaffResource[]>(() => {
     return (staff.data || [])
       .filter(
@@ -406,7 +606,8 @@ export default function CalendarPage() {
           member.isActive !== false &&
           member.isActive !== 0 &&
           member.isBookable !== false &&
-          member.isBookable !== 0
+          member.isBookable !== 0 &&
+          !(hideStaffWithoutSchedule && scheduleMode === 'staff' && !hasSchedule(member.schedule))
       )
       .map((member) => ({
         id: member.id,
@@ -414,23 +615,73 @@ export default function CalendarPage() {
         role: member.jobTitle || (member.role === 'owner' ? 'Owner' : 'Team member'),
         color: `#${(member.color || '111827').replace('#', '')}`,
       }))
-  }, [staff.data, hiddenStaff])
+  }, [staff.data, hiddenStaff, hideStaffWithoutSchedule, scheduleMode])
   const scheduleDays = useMemo(() => {
     if (view === 'day') {
       const day = new Date(date)
       day.setHours(0, 0, 0, 0)
       return [day]
     }
-    const start = startOfWeek(date)
+    if (view === '3day') {
+      const start = new Date(date)
+      start.setHours(0, 0, 0, 0)
+      return Array.from({ length: 3 }, (_, index) => {
+        const day = new Date(start)
+        day.setDate(start.getDate() + index)
+        return day
+      })
+    }
+    const start = startOfWeek(date, weekStartsOn)
     return Array.from({ length: 7 }, (_, index) => {
       const day = new Date(start)
       day.setDate(start.getDate() + index)
       return day
     })
-  }, [date, view])
+  }, [date, view, weekStartsOn])
 
   const today = new Date()
-  const cells = monthCells(miniMonth)
+  const cells = monthCells(miniMonth, weekStartsOn)
+  const weekdays = Array.from(
+    { length: 7 },
+    (_, index) => weekdayLetters[(weekStartsOn + index) % 7]
+  )
+  const visibleRange = useMemo(() => {
+    const hours = businessQuery.data?.hours || []
+    const openHours = hours.filter((hour) => !hour.isClosed)
+    const opens = openHours.map((hour) => minutesOf(hour.opensAt))
+    const closes = openHours.map((hour) => minutesOf(hour.closesAt))
+    const start = Math.max(0, (opens.length ? Math.min(...opens) : 6 * 60) - hoursPadding * 60)
+    const end = Math.min(
+      24 * 60,
+      (closes.length ? Math.max(...closes) : 21 * 60) + hoursPadding * 60
+    )
+    return { start, end: Math.max(end, start + slotMinutes) }
+  }, [businessQuery.data, hoursPadding, slotMinutes])
+
+  function slotIsOpen(staffId: string, day: Date, minutes: number) {
+    const weekday = day.getDay()
+    const businessHours = (businessQuery.data?.hours || []).filter(
+      (hour) => Number(hour.weekday) === weekday && !hour.isClosed
+    )
+    const inRanges = (ranges: HourRange[]) =>
+      ranges.some(
+        (range) => minutes >= minutesOf(range.opensAt) && minutes < minutesOf(range.closesAt)
+      )
+    if (scheduleMode === 'service') {
+      return inRanges(
+        businessHours.map((hour) => ({ opensAt: hour.opensAt, closesAt: hour.closesAt }))
+      )
+    }
+    const member = (staff.data || []).find((row) => row.id === staffId)
+    const daySchedule = member?.schedule?.find((item: any) => Number(item.weekday) === weekday)
+    if (!daySchedule) {
+      return inRanges(
+        businessHours.map((hour) => ({ opensAt: hour.opensAt, closesAt: hour.closesAt }))
+      )
+    }
+    if (daySchedule.isClosed) return false
+    return inRanges(daySchedule.ranges || [])
+  }
   const scrollToTime = useMemo(() => {
     const hours = businessQuery.data?.hours || []
     const openHours = hours.filter((hour) => !hour.isClosed)
@@ -469,7 +720,7 @@ export default function CalendarPage() {
               ›
             </button>
           </div>
-          <p className="gcal-range">{rangeLabel(date, view)}</p>
+          <p className="gcal-range">{rangeLabel(date, view, weekStartsOn)}</p>
           <div className="gcal-view">
             <Select
               aria-label="Calendar view"
@@ -490,7 +741,6 @@ export default function CalendarPage() {
           </div>
         </header>
 
-        {message ? <p className="gcal-message">{message}</p> : null}
         {editing
           ? createPortal(
               <div
@@ -506,28 +756,57 @@ export default function CalendarPage() {
                   aria-labelledby="booking-modal-title"
                   onSubmit={async (event) => {
                     event.preventDefault()
-                    setFormError('')
-                    if (!editing.customerId || !editing.serviceId || !editing.staffId) {
-                      setFormError('Choose a customer, service, and staff member.')
+                    const kind = editing.kind || 'booking'
+                    if (
+                      kind === 'booking' &&
+                      (!editing.customerId || !editing.serviceId || !editing.staffId)
+                    ) {
+                      toast.error('Choose a customer, service, and staff member.')
+                      return
+                    }
+                    if (kind === 'task' && !editing.title?.trim()) {
+                      toast.error('Enter a task title.')
+                      return
+                    }
+                    if (kind !== 'booking' && !editing.staffId) {
+                      toast.error('Choose a staff member.')
                       return
                     }
                     try {
+                      const date = splitStartsAt(editing.startsAt).date
                       await save.mutateAsync({
-                        ...editing,
-                        startsAt: new Date(editing.startsAt).toISOString(),
+                        id: editing.id,
+                        kind,
+                        staffId: editing.staffId,
+                        customerId: editing.customerId || null,
+                        serviceId: kind === 'booking' ? editing.serviceId : null,
+                        startsAt:
+                          kind === 'task' && editing.isAllDay
+                            ? new Date(`${date}T00:00`).toISOString()
+                            : new Date(editing.startsAt).toISOString(),
+                        endsAt: editing.endsAt ? new Date(editing.endsAt).toISOString() : null,
+                        endDate: kind === 'block' ? editing.endDate : null,
                         durationMinutes: Number(editing.durationMinutes) || 30,
+                        notes: editing.notes || null,
+                        title: editing.title || null,
+                        isAllDay: Boolean(editing.isAllDay),
+                        blockType: editing.blockType || 'blocked',
                       })
                       setEditing(null)
-                      setMessage('Booking saved.')
-                    } catch (error) {
-                      setFormError(
-                        error instanceof Error ? error.message : 'Could not save booking.'
+                      toast.success(
+                        kind === 'task'
+                          ? 'Task saved.'
+                          : kind === 'block'
+                            ? 'Block saved.'
+                            : 'Booking saved.'
                       )
+                    } catch (error) {
+                      toastError(error, 'Could not save this calendar entry.')
                     }
                   }}
                 >
-                  <div className="gcal-modal-bar">
-                    <FontAwesomeIcon icon={faGripLines} className="gcal-modal-grip" />
+                  <div className="gcal-modal-header">
+                    <h2 id="booking-modal-title">{modalTitle(editing)}</h2>
                     <button
                       type="button"
                       className="gcal-modal-close"
@@ -537,109 +816,461 @@ export default function CalendarPage() {
                       <FontAwesomeIcon icon={faXmark} />
                     </button>
                   </div>
-                  <h2 id="booking-modal-title" className="gcal-modal-title">
-                    {editing.serviceId
-                      ? nameOf(services.data, editing.serviceId, 'name')
-                      : 'Add booking'}
-                  </h2>
-                  <div className="gcal-modal-tabs">
-                    <span className="is-active">Booking</span>
-                  </div>
-                  <div className="gcal-modal-row">
-                    <FontAwesomeIcon icon={faClock} />
-                    <div>
-                      <p className="gcal-modal-when">
-                        {bookingWhen(editing.startsAt, Number(editing.durationMinutes) || 30)}
-                      </p>
-                      {editing.status ? <p className="gcal-modal-meta">{editing.status}</p> : null}
-                      <DateTimePicker
-                        value={editing.startsAt}
-                        onChange={(value) => setEditing({ ...editing, startsAt: value })}
-                      />
+                  <div className="gcal-modal-body">
+                    {editing.id ? null : (
+                      <div
+                        className="gcal-modal-kind-tabs"
+                        role="tablist"
+                        aria-label="Calendar entry"
+                      >
+                        {(
+                          [
+                            ['booking', 'Booking'],
+                            ['task', 'Task'],
+                            ['block', 'Block'],
+                          ] as const
+                        ).map(([value, label]) => (
+                          <button
+                            key={value}
+                            type="button"
+                            role="tab"
+                            aria-selected={(editing.kind || 'booking') === value}
+                            className={
+                              (editing.kind || 'booking') === value ? 'is-active' : undefined
+                            }
+                            onClick={() => setEditing({ ...editing, kind: value })}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {(editing.kind || 'booking') === 'booking' ? (
+                      <div>
+                        <div className="gcal-modal-row gcal-modal-when-row">
+                          <FontAwesomeIcon icon={faCalendar} />
+                          <div className="gcal-modal-when-fields">
+                            <label>
+                              <DatePicker
+                                selected={parseDateValue(splitStartsAt(editing.startsAt).date)}
+                                onChange={(date: Date | null) => {
+                                  if (!date) return
+                                  const current = splitStartsAt(editing.startsAt)
+                                  setEditing({
+                                    ...editing,
+                                    startsAt: `${formatDateValue(date)}T${current.time}`,
+                                  })
+                                }}
+                                dateFormat="yyyy-MM-dd"
+                                aria-label="Date"
+                                className="gcal-modal-when-input"
+                                wrapperClassName="quikly-datepicker-field"
+                                calendarClassName="quikly-datepicker"
+                                popperClassName="quikly-datepicker-popper"
+                                popperPlacement="bottom-start"
+                                popperProps={{ strategy: 'fixed' }}
+                                portalId="quikly-datepicker-portal"
+                                showPopperArrow={false}
+                              />
+                            </label>
+                            <label>
+                              <select
+                                className="gcal-modal-when-input"
+                                aria-label="Time"
+                                value={splitStartsAt(editing.startsAt).time}
+                                onChange={(event) => {
+                                  const current = splitStartsAt(editing.startsAt)
+                                  setEditing({
+                                    ...editing,
+                                    startsAt: `${current.date}T${event.target.value}`,
+                                  })
+                                }}
+                              >
+                                {appointmentTimeOptions(
+                                  slotMinutes,
+                                  splitStartsAt(editing.startsAt).time
+                                ).map((option) => (
+                                  <option key={option.value} value={option.value}>
+                                    {option.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          </div>
+                        </div>
+                        <div className="gcal-modal-row">
+                          <FontAwesomeIcon icon={faUser} />
+                          <CustomerPicker
+                            value={editing.customerId}
+                            customers={customers.data || []}
+                            onChange={(value) => setEditing({ ...editing, customerId: value })}
+                          />
+                        </div>
+                        <div className="gcal-modal-row">
+                          <FontAwesomeIcon icon={faScissors} />
+                          <FormSelectWithSearch
+                            name="serviceId"
+                            placeholder="Add service"
+                            value={editing.serviceId}
+                            onChange={(value) => {
+                              const service = (services.data || []).find((row) => row.id === value)
+                              setEditing({
+                                ...editing,
+                                serviceId: value,
+                                durationMinutes:
+                                  service?.durationMinutes || editing.durationMinutes || 30,
+                              })
+                            }}
+                            options={(services.data || []).map((row) => ({
+                              value: row.id,
+                              label: row.name,
+                            }))}
+                          />
+                        </div>
+                        <div className="gcal-modal-row">
+                          <FontAwesomeIcon icon={faUserTie} />
+                          <FormSelectWithSearch
+                            name="staffId"
+                            placeholder="Add staff"
+                            value={editing.staffId}
+                            onChange={(value) => setEditing({ ...editing, staffId: value })}
+                            options={(staff.data || [])
+                              .filter(
+                                (row) =>
+                                  (row.isBookable !== false && row.isBookable !== 0) ||
+                                  row.id === editing?.staffId
+                              )
+                              .map((row) => ({
+                                value: row.id,
+                                label: row.fullName,
+                              }))}
+                          />
+                        </div>
+                        <div className="gcal-modal-row">
+                          <FontAwesomeIcon icon={faAlignLeft} />
+                          <label className="gcal-modal-notes">
+                            <textarea
+                              rows={3}
+                              aria-label="Notes"
+                              value={editing.notes || ''}
+                              onChange={(event) =>
+                                setEditing({ ...editing, notes: event.target.value })
+                              }
+                              placeholder="Add note"
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    ) : null}
+                    {(editing.kind || 'booking') === 'task' ? (
+                      <>
+                        <div className="gcal-modal-row">
+                          <FontAwesomeIcon icon={faAlignLeft} />
+                          <label className="gcal-modal-title-field">
+                            <FormTextarea
+                              className="gcal-modal-when-input gcal-modal-title-input"
+                              placeholder="Add task"
+                              aria-label="Task title"
+                              value={editing.title || ''}
+                              onChange={(event) =>
+                                setEditing({ ...editing, title: event.target.value })
+                              }
+                            />
+                          </label>
+                        </div>
+                        <div className="gcal-modal-row gcal-modal-when-row">
+                          <FontAwesomeIcon icon={faClock} />
+                          <div className="gcal-modal-when-fields">
+                            <DatePicker
+                              selected={parseDateValue(splitStartsAt(editing.startsAt).date)}
+                              onChange={(date: Date | null) => {
+                                if (!date) return
+                                const nextDate = formatDateValue(date)
+                                setEditing({
+                                  ...editing,
+                                  startsAt: `${nextDate}T${splitStartsAt(editing.startsAt).time}`,
+                                  endsAt: `${nextDate}T${splitStartsAt(editing.endsAt || editing.startsAt).time}`,
+                                })
+                              }}
+                              dateFormat="yyyy-MM-dd"
+                              aria-label="Task date"
+                              className="gcal-modal-when-input"
+                              wrapperClassName="quikly-datepicker-field"
+                              calendarClassName="quikly-datepicker"
+                              popperClassName="quikly-datepicker-popper"
+                              popperPlacement="bottom-start"
+                              popperProps={{ strategy: 'fixed' }}
+                              portalId="quikly-datepicker-portal"
+                              showPopperArrow={false}
+                            />
+                            {editing.isAllDay ? (
+                              <span className="gcal-modal-all-day-label">All day</span>
+                            ) : (
+                              <div className="gcal-modal-time-range">
+                                <select
+                                  className="gcal-modal-when-input"
+                                  aria-label="Task start time"
+                                  value={splitStartsAt(editing.startsAt).time}
+                                  onChange={(event) => {
+                                    const date = splitStartsAt(editing.startsAt).date
+                                    const start = `${date}T${event.target.value}`
+                                    setEditing({
+                                      ...editing,
+                                      startsAt: start,
+                                      endsAt: addMinutesLocal(start, 15),
+                                    })
+                                  }}
+                                >
+                                  {appointmentTimeOptions(
+                                    slotMinutes,
+                                    splitStartsAt(editing.startsAt).time
+                                  ).map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                      {option.label}
+                                    </option>
+                                  ))}
+                                </select>
+                                <select
+                                  className="gcal-modal-when-input"
+                                  aria-label="Task end time"
+                                  value={splitStartsAt(editing.endsAt || editing.startsAt).time}
+                                  onChange={(event) => {
+                                    const date = splitStartsAt(editing.startsAt).date
+                                    setEditing({
+                                      ...editing,
+                                      endsAt: `${date}T${event.target.value}`,
+                                    })
+                                  }}
+                                >
+                                  {appointmentTimeOptions(
+                                    slotMinutes,
+                                    splitStartsAt(editing.endsAt || editing.startsAt).time
+                                  ).map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                      {option.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        <label className="gcal-modal-switch">
+                          <Switch
+                            id="taskAllDay"
+                            checked={!!editing.isAllDay}
+                            onChange={(checked) => setEditing({ ...editing, isAllDay: checked })}
+                          />
+                          All day
+                        </label>
+                        <div className="gcal-modal-row">
+                          <FontAwesomeIcon icon={faUserTie} />
+                          <FormSelectWithSearch
+                            name="taskStaffId"
+                            placeholder="Add assignee"
+                            value={editing.staffId}
+                            onChange={(value) => setEditing({ ...editing, staffId: value })}
+                            options={(staff.data || [])
+                              .filter((row) => row.isActive !== false && row.isActive !== 0)
+                              .map((row) => ({
+                                value: row.id,
+                                label: row.fullName,
+                              }))}
+                          />
+                        </div>
+                        <div className="gcal-modal-row">
+                          <FontAwesomeIcon icon={faUser} />
+                          <CustomerPicker
+                            value={editing.customerId || ''}
+                            customers={customers.data || []}
+                            onChange={(value) => setEditing({ ...editing, customerId: value })}
+                          />
+                        </div>
+                      </>
+                    ) : null}
+                    {(editing.kind || 'booking') === 'block' ? (
+                      <>
+                        <div className="gcal-modal-row gcal-modal-when-row">
+                          <FontAwesomeIcon icon={faCalendar} />
+                          <div className="gcal-modal-when-fields">
+                            <DatePicker
+                              selected={parseDateValue(splitStartsAt(editing.startsAt).date)}
+                              onChange={(date: Date | null) => {
+                                if (!date) return
+                                const nextDate = formatDateValue(date)
+                                setEditing({
+                                  ...editing,
+                                  startsAt: `${nextDate}T${splitStartsAt(editing.startsAt).time}`,
+                                  endsAt: `${nextDate}T${splitStartsAt(editing.endsAt || editing.startsAt).time}`,
+                                  endDate:
+                                    editing.endDate && editing.endDate >= nextDate
+                                      ? editing.endDate
+                                      : nextDate,
+                                })
+                              }}
+                              dateFormat="yyyy-MM-dd"
+                              aria-label="Block start date"
+                              className="gcal-modal-when-input"
+                              wrapperClassName="quikly-datepicker-field"
+                              calendarClassName="quikly-datepicker"
+                              popperClassName="quikly-datepicker-popper"
+                              popperPlacement="bottom-start"
+                              popperProps={{ strategy: 'fixed' }}
+                              portalId="quikly-datepicker-portal"
+                              showPopperArrow={false}
+                            />
+                            <DatePicker
+                              selected={parseDateValue(
+                                editing.endDate || splitStartsAt(editing.startsAt).date
+                              )}
+                              onChange={(date: Date | null) => {
+                                if (!date) return
+                                setEditing({ ...editing, endDate: formatDateValue(date) })
+                              }}
+                              dateFormat="yyyy-MM-dd"
+                              aria-label="Block end date"
+                              className="gcal-modal-when-input"
+                              wrapperClassName="quikly-datepicker-field"
+                              calendarClassName="quikly-datepicker"
+                              popperClassName="quikly-datepicker-popper"
+                              popperPlacement="bottom-start"
+                              popperProps={{ strategy: 'fixed' }}
+                              portalId="quikly-datepicker-portal"
+                              showPopperArrow={false}
+                            />
+                          </div>
+                        </div>
+                        <div className="gcal-modal-row">
+                          <FontAwesomeIcon icon={faClock} />
+                          <div className="gcal-modal-time-range">
+                            <select
+                              className="gcal-modal-when-input"
+                              aria-label="Block start time"
+                              value={splitStartsAt(editing.startsAt).time}
+                              onChange={(event) => {
+                                const date = splitStartsAt(editing.startsAt).date
+                                const start = `${date}T${event.target.value}`
+                                setEditing({
+                                  ...editing,
+                                  startsAt: start,
+                                  endsAt: addMinutesLocal(start, 30),
+                                })
+                              }}
+                            >
+                              {appointmentTimeOptions(
+                                slotMinutes,
+                                splitStartsAt(editing.startsAt).time
+                              ).map((option) => (
+                                <option key={option.value} value={option.value}>
+                                  {option.label}
+                                </option>
+                              ))}
+                            </select>
+                            <select
+                              className="gcal-modal-when-input"
+                              aria-label="Block end time"
+                              value={splitStartsAt(editing.endsAt || editing.startsAt).time}
+                              onChange={(event) => {
+                                const date = splitStartsAt(editing.startsAt).date
+                                setEditing({
+                                  ...editing,
+                                  endsAt: `${date}T${event.target.value}`,
+                                })
+                              }}
+                            >
+                              {appointmentTimeOptions(
+                                slotMinutes,
+                                splitStartsAt(editing.endsAt || editing.startsAt).time
+                              ).map((option) => (
+                                <option key={option.value} value={option.value}>
+                                  {option.label}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                        <div className="gcal-modal-row">
+                          <FontAwesomeIcon icon={faUserTie} />
+                          <FormSelectWithSearch
+                            name="blockStaffId"
+                            placeholder="Add staff"
+                            value={editing.staffId}
+                            onChange={(value) => setEditing({ ...editing, staffId: value })}
+                            options={(staff.data || [])
+                              .filter((row) => row.isActive !== false && row.isActive !== 0)
+                              .map((row) => ({
+                                value: row.id,
+                                label: row.fullName,
+                              }))}
+                          />
+                        </div>
+                        <div className="gcal-modal-row">
+                          <FontAwesomeIcon icon={faScissors} />
+                          <FormSelectWithSearch
+                            name="blockType"
+                            placeholder="Select appointment type"
+                            value={editing.blockType || 'blocked'}
+                            onChange={(value) => setEditing({ ...editing, blockType: value })}
+                            options={blockTypeOptions}
+                          />
+                        </div>
+                        <div className="gcal-modal-row">
+                          <FontAwesomeIcon icon={faAlignLeft} />
+                          <label className="gcal-modal-notes">
+                            <textarea
+                              rows={3}
+                              aria-label="Block notes"
+                              value={editing.notes || ''}
+                              onChange={(event) =>
+                                setEditing({ ...editing, notes: event.target.value })
+                              }
+                              placeholder="Add a reason for blocking this time slot..."
+                            />
+                          </label>
+                        </div>
+                      </>
+                    ) : null}
+                    <div className="gcal-modal-actions">
+                      <div className="gcal-modal-secondary">
+                        {editing.id ? (
+                          <button
+                            type="button"
+                            className="gcal-modal-cancel-booking"
+                            onClick={async () => {
+                              try {
+                                await cancel.mutateAsync(editing.id)
+                                setEditing(null)
+                                toast.success(
+                                  (editing.kind || 'booking') === 'booking'
+                                    ? 'Booking cancelled.'
+                                    : (editing.kind || 'booking') === 'task'
+                                      ? 'Task deleted.'
+                                      : 'Block deleted.'
+                                )
+                              } catch (error) {
+                                toastError(error, 'Could not remove this calendar entry.')
+                              }
+                            }}
+                          >
+                            {(editing.kind || 'booking') === 'booking'
+                              ? 'Cancel booking'
+                              : (editing.kind || 'booking') === 'task'
+                                ? 'Delete task'
+                                : 'Delete block'}
+                          </button>
+                        ) : (
+                          <FormCancelButton onClick={() => setEditing(null)} />
+                        )}
+                      </div>
+                      <div className="gcal-modal-actions-end">
+                        {editing.id ? <FormCancelButton onClick={() => setEditing(null)} /> : null}
+                        <FormSubmitButton
+                          mode={editing.id ? 'edit' : 'create'}
+                          resourceLabel={editing.kind || 'booking'}
+                          isPending={save.isPending}
+                        />
+                      </div>
                     </div>
-                  </div>
-                  <div className="gcal-modal-row">
-                    <FontAwesomeIcon icon={faUser} />
-                    <CustomerPicker
-                      value={editing.customerId}
-                      customers={customers.data || []}
-                      onChange={(value) => setEditing({ ...editing, customerId: value })}
-                    />
-                  </div>
-                  <div className="gcal-modal-row">
-                    <FontAwesomeIcon icon={faScissors} />
-                    <FormSelectWithSearch
-                      name="serviceId"
-                      placeholder="Add service"
-                      value={editing.serviceId}
-                      onChange={(value) => {
-                        const service = (services.data || []).find((row) => row.id === value)
-                        setEditing({
-                          ...editing,
-                          serviceId: value,
-                          durationMinutes:
-                            service?.durationMinutes || editing.durationMinutes || 30,
-                        })
-                      }}
-                      options={(services.data || []).map((row) => ({
-                        value: row.id,
-                        label: row.name,
-                      }))}
-                    />
-                  </div>
-                  <div className="gcal-modal-row">
-                    <FontAwesomeIcon icon={faUserTie} />
-                    <FormSelectWithSearch
-                      name="staffId"
-                      placeholder="Add staff"
-                      value={editing.staffId}
-                      onChange={(value) => setEditing({ ...editing, staffId: value })}
-                      options={(staff.data || [])
-                        .filter(
-                          (row) =>
-                            (row.isBookable !== false && row.isBookable !== 0) ||
-                            row.id === editing?.staffId
-                        )
-                        .map((row) => ({
-                          value: row.id,
-                          label: row.fullName,
-                        }))}
-                    />
-                  </div>
-                  <div className="gcal-modal-row">
-                    <FontAwesomeIcon icon={faAlignLeft} />
-                    <label className="gcal-modal-notes">
-                      <textarea
-                        rows={3}
-                        aria-label="Notes"
-                        value={editing.notes || ''}
-                        onChange={(event) => setEditing({ ...editing, notes: event.target.value })}
-                        placeholder="Add note"
-                      />
-                    </label>
-                  </div>
-                  {formError ? <p className="gcal-modal-error">{formError}</p> : null}
-                  <div className="gcal-modal-actions">
-                    <div className="gcal-modal-secondary">
-                      {editing.id ? (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await cancel.mutateAsync(editing.id)
-                            setEditing(null)
-                            setMessage('Booking cancelled.')
-                          }}
-                        >
-                          Cancel booking
-                        </button>
-                      ) : null}
-                    </div>
-                    <FormCancelButton onClick={() => setEditing(null)} />
-                    <FormSubmitButton
-                      mode={editing.id ? 'edit' : 'create'}
-                      resourceLabel="booking"
-                      isPending={save.isPending}
-                    />
                   </div>
                 </form>
               </div>,
@@ -712,7 +1343,12 @@ export default function CalendarPage() {
                     member.isBookable !== false &&
                     member.isBookable !== 0 &&
                     member.isActive !== false &&
-                    member.isActive !== 0
+                    member.isActive !== 0 &&
+                    !(
+                      hideStaffWithoutSchedule &&
+                      scheduleMode === 'staff' &&
+                      !hasSchedule(member.schedule)
+                    )
                 )
                 .map((member) => {
                   const visible = !hiddenStaff.includes(member.id)
@@ -734,12 +1370,18 @@ export default function CalendarPage() {
 
           <div className="quikly-calendar gcal-main">
             {query.isLoading ? <p className="gcal-loading">Loading bookings...</p> : null}
-            {view === 'day' || view === 'week' ? (
+            {view === 'day' || view === 'week' || view === '3day' ? (
               <StaffSchedule
                 days={scheduleDays}
                 staff={staffResources}
                 events={events}
                 scrollToTime={scrollToTime}
+                slotMinutes={slotMinutes}
+                startMinutes={visibleRange.start}
+                endMinutes={visibleRange.end}
+                showTimezone={showTimezone}
+                timezone={businessQuery.data?.business.timezone || ''}
+                isOpen={slotIsOpen}
                 onAdd={(startsAt, staffId) => openBooking(undefined, startsAt, staffId)}
                 onOpen={(appointment) => openBooking(appointment)}
               />
@@ -752,15 +1394,15 @@ export default function CalendarPage() {
                 startAccessor="start"
                 endAccessor="end"
                 date={date}
-                view={view}
+                view={view as View}
                 views={['month', 'week', 'day', 'agenda']}
                 onNavigate={setDate}
                 onView={setView}
                 toolbar={false}
                 selectable
                 popup
-                step={30}
-                timeslots={2}
+                step={slotMinutes}
+                timeslots={1}
                 formats={{
                   timeGutterFormat: (value: Date) => dayjs(value).format('h A'),
                   weekdayFormat: (value: Date) => dayjs(value).format('ddd').toUpperCase(),
@@ -768,7 +1410,13 @@ export default function CalendarPage() {
                 components={{
                   week: { header: DayHeader },
                   day: { header: DayHeader },
-                  event: BookingEvent,
+                  event: (props: { event: CalendarEvent }) => (
+                    <BookingEvent
+                      event={props.event}
+                      showTimezone={showTimezone}
+                      timezone={businessQuery.data?.business.timezone}
+                    />
+                  ),
                 }}
                 onSelectSlot={(slot) =>
                   openBooking(

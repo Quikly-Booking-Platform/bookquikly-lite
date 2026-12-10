@@ -22,6 +22,7 @@ export default class ReminderService {
     if (!from || !to) return
     const appointments = await AppointmentRepository.upcoming(business.id, from, to)
     for (const appointment of appointments) {
+      if ((appointment.kind && appointment.kind !== 'booking') || !appointment.customerId) continue
       const customer = await CustomerRepository.find(appointment.customerId, business.id)
       if (!customer) continue
       const body = `Reminder: you have a booking at ${appointment.startsAt}.`

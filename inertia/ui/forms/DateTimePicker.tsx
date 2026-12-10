@@ -5,6 +5,7 @@ type Props = {
   label?: string
   value: string
   onChange: (value: string) => void
+  timeIntervals?: number
 }
 
 function parseLocal(value: string) {
@@ -24,7 +25,7 @@ function formatLocal(date: Date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
-export default function DateTimePicker({ label, value, onChange }: Props) {
+export default function DateTimePicker({ label, value, onChange, timeIntervals = 15 }: Props) {
   return (
     <div className="block text-sm">
       {label ? <span className="mb-1 block font-medium text-gray-700">{label}</span> : null}
@@ -34,7 +35,7 @@ export default function DateTimePicker({ label, value, onChange }: Props) {
           if (date) onChange(formatLocal(date))
         }}
         showTimeSelect
-        timeIntervals={15}
+        timeIntervals={timeIntervals}
         timeCaption="Time"
         dateFormat="d MMM yyyy, h:mm aa"
         className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"

@@ -8,6 +8,7 @@ import FormSelectWithSearch from '~/ui/forms/FormSelectWithSearch'
 import Switch from '~/ui/components/Switch'
 import RichTextEditor from '~/ui/forms/rich-text/Editor'
 import { FormActionBar } from '~/ui/components/ThemedFormActionButtons'
+import { toast, toastError } from '~/ui/components/Toast'
 import { confirmPasswordError, emailFieldError, passwordFieldError } from '~/lib/field_validation'
 import { dialCodeForCountry, dialCodeOptions } from '~/lib/phone_codes'
 import { useBusiness } from './settings/_hooks'
@@ -96,7 +97,6 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [selectedDay, setSelectedDay] = useState(1)
   const [attempted, setAttempted] = useState(false)
-  const [error, setError] = useState('')
   const [loadedId, setLoadedId] = useState<string | null>(null)
   const missing =
     Boolean(staffId) && !query.isLoading && !(query.data || []).some((row) => row.id === staffId)
@@ -204,7 +204,6 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
           onSubmit={async (event) => {
             event.preventDefault()
             setAttempted(true)
-            setError('')
             if (
               !editing.fullName.trim() ||
               !editing.jobTitle ||
@@ -215,11 +214,11 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
               confirmError ||
               !colorValid
             ) {
-              setError('Complete the required staff details.')
+              toast.error('Complete the required staff details.')
               return
             }
             if (bioLength > 5000) {
-              setError('Bio must be 5000 characters or fewer.')
+              toast.error('Bio must be 5000 characters or fewer.')
               return
             }
             try {
@@ -239,9 +238,10 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
               }
               if (editing.password) payload.password = editing.password
               await save.mutateAsync(payload)
+              toast.success(staffId ? 'Staff updated.' : 'Staff created.')
               router.visit('/staff/staff')
             } catch (caught) {
-              setError(caught instanceof Error ? caught.message : 'Could not save staff.')
+              toastError(caught, 'Could not save staff.')
             }
           }}
         >
@@ -601,7 +601,6 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
             </div>
           </div>
 
-          {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
           <div className="mt-4">{actions}</div>
         </form>
       )}

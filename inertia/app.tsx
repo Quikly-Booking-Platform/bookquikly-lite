@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client'
 import { createInertiaApp } from '@inertiajs/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ThemeSync } from '~/ui/components/ThemeToggle'
+import { ToastHost } from '~/ui/components/Toast'
 import { applyTheme, readTheme } from '~/lib/theme'
 
 const pages = import.meta.glob('./pages/**/*.tsx')
@@ -27,6 +28,7 @@ createInertiaApp({
       <QueryClientProvider client={queryClient}>
         <App {...props} />
         <ThemeSync />
+        <ToastHost />
       </QueryClientProvider>
     )
   },

@@ -34,6 +34,15 @@ export function useSaveHours() {
   })
 }
 
+export function useSaveCalendarSettings() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: unknown) =>
+      api('/staff/api/calendar-settings', { method: 'PUT', body: JSON.stringify(payload) }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['business'] }),
+  })
+}
+
 export function useSaveIntegrations() {
   const client = useQueryClient()
   return useMutation({

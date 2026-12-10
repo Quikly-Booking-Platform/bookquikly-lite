@@ -1,5 +1,6 @@
 import { Exception } from '@adonisjs/core/exceptions'
 import BusinessRepository from '#repositories/business_repository'
+import CalendarSettingsService from '#services/calendar_settings_service'
 
 export default class BusinessService {
   static async show(businessId: string) {
@@ -8,7 +9,8 @@ export default class BusinessService {
     const hours = await BusinessRepository.hours(businessId)
     const branch = await BusinessRepository.defaultBranch(businessId)
     const branches = await BusinessRepository.listBranches(businessId)
-    return { business, hours, branch, branches }
+    const calendar = await CalendarSettingsService.show(businessId)
+    return { business, hours, branch, branches, calendar }
   }
 
   static async update(

@@ -4,6 +4,7 @@ import { faPlus, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { api } from '~/lib/api'
 import { useSaveCustomer } from '~/pages/staff/customers/_hooks'
 import { FormCancelButton, FormSubmitButton } from '~/ui/components/ThemedFormActionButtons'
+import { toast, toastError } from '~/ui/components/Toast'
 
 type Customer = {
   id: string
@@ -27,7 +28,6 @@ export default function CustomerPicker({ value, customers, onChange }: Props) {
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
-  const [error, setError] = useState('')
   const [createdName, setCreatedName] = useState('')
 
   const selected = customers.find((customer) => customer.id === value)
@@ -59,9 +59,8 @@ export default function CustomerPicker({ value, customers, onChange }: Props) {
   const empty = useMemo(() => results.length === 0, [results])
 
   async function createCustomer() {
-    setError('')
     if (!fullName.trim()) {
-      setError('Enter a customer name.')
+      toast.error('Enter a customer name.')
       return
     }
     try {
@@ -76,8 +75,9 @@ export default function CustomerPicker({ value, customers, onChange }: Props) {
       setCreating(false)
       setOpen(false)
       setQuery('')
+      toast.success('Customer created.')
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not create customer.')
+      toastError(caught, 'Could not create customer.')
     }
   }
 
@@ -96,12 +96,10 @@ export default function CustomerPicker({ value, customers, onChange }: Props) {
           <span>Email (Optional)</span>
           <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
         </label>
-        {error ? <p className="gcal-customer-error">{error}</p> : null}
         <div className="gcal-customer-create-actions">
           <FormCancelButton
             onClick={() => {
               setCreating(false)
-              setError('')
             }}
           />
           <FormSubmitButton
@@ -165,7 +163,6 @@ export default function CustomerPicker({ value, customers, onChange }: Props) {
                   setFullName(query.trim())
                   setPhone('')
                   setEmail('')
-                  setError('')
                   setCreating(true)
                 }}
               >

@@ -9,6 +9,20 @@ export const businessValidator = vine.compile(
   })
 )
 
+export const calendarSettingsValidator = vine.compile(
+  vine.object({
+    slotMinutes: vine.number().optional(),
+    weekStartsOn: vine.number().min(0).max(6).optional(),
+    bookingGapMinutes: vine.number().min(0).optional(),
+    bookingEmailDelayMinutes: vine.number().min(0).optional(),
+    defaultView: vine.enum(['day', '3day', 'week', 'month', 'agenda'] as const).optional(),
+    scheduleMode: vine.enum(['staff', 'service'] as const).optional(),
+    hoursPadding: vine.number().min(0).max(6).optional(),
+    showTimezone: vine.boolean().optional(),
+    hideStaffWithoutSchedule: vine.boolean().optional(),
+  })
+)
+
 export const hoursValidator = vine.compile(
   vine.object({
     hours: vine.array(

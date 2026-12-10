@@ -3,6 +3,7 @@ import StaffLayout, { ArchiveButton, ManageButton } from '~/layouts/StaffLayout'
 import ReportTable from '~/components/ReportTable'
 import FormInput from '~/ui/forms/FormInput'
 import { FormActionBar } from '~/ui/components/ThemedFormActionButtons'
+import { toast, toastError } from '~/ui/components/Toast'
 import { useArchiveCustomer, useCustomers, useSaveCustomer } from './customers/_hooks'
 
 export default function CustomersPage() {
@@ -28,8 +29,13 @@ export default function CustomersPage() {
           className="mb-4 grid gap-3 rounded-xl border bg-white p-4 md:grid-cols-2"
           onSubmit={async (event) => {
             event.preventDefault()
-            await save.mutateAsync(editing)
-            setEditing(null)
+            try {
+              await save.mutateAsync(editing)
+              toast.success(editing.id ? 'Customer updated.' : 'Customer created.')
+              setEditing(null)
+            } catch (error) {
+              toastError(error, 'Could not save customer.')
+            }
           }}
         >
           <FormInput
@@ -94,7 +100,15 @@ export default function CustomersPage() {
             render: (row) => (
               <div className="flex justify-end gap-2">
                 <ManageButton label={row.fullName} onClick={() => setEditing(row)} />
-                <ArchiveButton label={row.fullName} onClick={() => archive.mutate(row.id)} />
+                <ArchiveButton
+                  label={row.fullName}
+                  onClick={() => {
+                    void archive
+                      .mutateAsync(row.id)
+                      .then(() => toast.success('Customer archived.'))
+                      .catch((error) => toastError(error, 'Could not archive customer.'))
+                  }}
+                />
               </div>
             ),
           },

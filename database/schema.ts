@@ -9,20 +9,27 @@ import { DateTime } from 'luxon'
 
 export class AppointmentSchema extends BaseModel {
   static $columns = [
+    'blockType',
     'branchId',
     'businessId',
     'createdAt',
     'customerId',
     'durationMinutes',
+    'endsAt',
     'id',
+    'isAllDay',
+    'kind',
     'notes',
     'serviceId',
     'staffId',
     'startsAt',
     'status',
+    'title',
     'updatedAt',
   ] as const
   $columns = AppointmentSchema.$columns
+  @column()
+  declare blockType: string | null
   @column()
   declare branchId: string
   @column()
@@ -30,21 +37,29 @@ export class AppointmentSchema extends BaseModel {
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()
-  declare customerId: string
+  declare customerId: string | null
   @column()
-  declare durationMinutes: number
+  declare durationMinutes: any
+  @column()
+  declare endsAt: string | null
   @column({ isPrimary: true })
   declare id: string
   @column()
+  declare isAllDay: boolean
+  @column()
+  declare kind: string
+  @column()
   declare notes: string | null
   @column()
-  declare serviceId: string
+  declare serviceId: string | null
   @column()
   declare staffId: string
   @column()
   declare startsAt: string
   @column()
   declare status: string
+  @column()
+  declare title: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
 }
@@ -103,6 +118,7 @@ export class BusinessSchema extends BaseModel {
     'currency',
     'emailEnabled',
     'id',
+    'logoPath',
     'name',
     'smsEnabled',
     'stripeEnabled',
@@ -120,6 +136,8 @@ export class BusinessSchema extends BaseModel {
   declare emailEnabled: boolean
   @column({ isPrimary: true })
   declare id: string
+  @column()
+  declare logoPath: string | null
   @column()
   declare name: string
   @column()
@@ -207,6 +225,7 @@ export class ServiceSchema extends BaseModel {
     'description',
     'durationMinutes',
     'id',
+    'imagePath',
     'introPrice',
     'introPriceEnabled',
     'isActive',
@@ -231,6 +250,8 @@ export class ServiceSchema extends BaseModel {
   declare durationMinutes: number
   @column({ isPrimary: true })
   declare id: string
+  @column()
+  declare imagePath: string | null
   @column()
   declare introPrice: number | null
   @column()
@@ -276,6 +297,7 @@ export class StaffSchema extends BaseModel {
     'email',
     'fullName',
     'id',
+    'imagePath',
     'isActive',
     'isBookable',
     'jobTitle',
@@ -303,6 +325,8 @@ export class StaffSchema extends BaseModel {
   declare fullName: string
   @column({ isPrimary: true })
   declare id: string
+  @column()
+  declare imagePath: string | null
   @column()
   declare isActive: boolean
   @column()

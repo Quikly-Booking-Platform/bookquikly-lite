@@ -95,6 +95,10 @@ router
       'handle',
     ])
     router.put('/staff/api/hours', [() => import('#controllers/hours_update_controller'), 'handle'])
+    router.put('/staff/api/calendar-settings', [
+      () => import('#controllers/calendar_settings_update_controller'),
+      'handle',
+    ])
     router.get('/staff/api/integrations', [
       () => import('#controllers/integrations_show_controller'),
       'handle',
