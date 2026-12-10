@@ -1,0 +1,11 @@
+import { z } from 'zod'
+export const ServiceSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  categoryId: z.string().nullable(),
+  durationMinutes: z.coerce.number(),
+  price: z.coerce.number(),
+  taxRate: z.coerce.number(),
+  isActive: z.union([z.boolean(), z.number()]),
+})
+export type Service = z.infer<typeof ServiceSchema>

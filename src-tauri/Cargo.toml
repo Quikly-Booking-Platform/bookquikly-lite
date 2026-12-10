@@ -1,0 +1,19 @@
+[package]
+name = "quikly-standalone"
+version = "0.1.0"
+description = "Standalone Quikly desktop app"
+authors = ["Quikly"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-shell = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lib]
+name = "quikly_standalone_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
