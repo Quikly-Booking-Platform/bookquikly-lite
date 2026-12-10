@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { router } from '@inertiajs/react'
 import FormInput from '~/ui/forms/FormInput'
 import { emailFieldError } from '~/lib/field_validation'
 import { toastError } from '~/ui/components/Toast'
@@ -28,7 +29,7 @@ export default function LoginPage() {
           }
           try {
             await login.mutateAsync(parsed.data)
-            window.location.href = '/staff'
+            router.visit('/staff/calendar')
           } catch (err) {
             toastError(err, 'Sign in failed')
           }

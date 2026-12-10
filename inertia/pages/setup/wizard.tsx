@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { router } from '@inertiajs/react'
 import FormInput from '~/ui/forms/FormInput'
 import FormSelectWithSearch from '~/ui/forms/FormSelectWithSearch'
 import { countrySelectOptions, findCountry } from '~/lib/countries'
@@ -106,7 +107,7 @@ export default function SetupWizard() {
     try {
       await complete.mutateAsync(payload)
       toast.success('Setup complete.')
-      window.location.href = '/staff'
+      router.visit('/staff/calendar')
     } catch (err) {
       toastError(err, 'Setup failed')
     }

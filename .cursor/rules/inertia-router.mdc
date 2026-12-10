@@ -1,0 +1,16 @@
+---
+description: Use the Inertia router for in-app navigation
+alwaysApply: true
+---
+
+# Use the Inertia router
+
+Navigate with `router` from `@inertiajs/react`, including `router.visit`.
+
+Use this for sign-in, setup completion, sign-out, and other in-app page changes.
+
+```tsx
+import { router } from '@inertiajs/react'
+
+router.visit('/staff/calendar')
+```

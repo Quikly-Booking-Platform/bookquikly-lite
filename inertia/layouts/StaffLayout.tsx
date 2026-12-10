@@ -1,15 +1,24 @@
-import { Link, usePage } from '@inertiajs/react'
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, router, usePage } from '@inertiajs/react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import {
+  faBars,
+  faCalendar,
+  faGear,
+  faRightFromBracket,
+  faScissors,
+  faUser,
+  faUserTie,
+} from '@fortawesome/free-solid-svg-icons'
 import { api } from '~/lib/api'
 
 const links = [
-  ['/staff', 'Home'],
-  ['/staff/calendar', 'Calendar'],
-  ['/staff/customers', 'Customers'],
-  ['/staff/services', 'Services'],
-  ['/staff/staff', 'Staff'],
-  ['/staff/settings', 'Settings'],
-]
+  ['/staff/calendar', 'Calendar', faCalendar],
+  ['/staff/customers', 'Customers', faUser],
+  ['/staff/services', 'Services', faScissors],
+  ['/staff/staff', 'Staff', faUserTie],
+  ['/staff/settings', 'Settings', faGear],
+] as const
 
 export default function StaffLayout({
   children,
@@ -19,36 +28,79 @@ export default function StaffLayout({
   compact?: boolean
 }) {
   const page = usePage()
+  const [collapsed, setCollapsed] = useState(false)
+
+  useEffect(() => {
+    setCollapsed(localStorage.getItem('quikly-sidebar') === 'collapsed')
+  }, [])
+
+  function toggleSidebar() {
+    setCollapsed((current) => {
+      const next = !current
+      localStorage.setItem('quikly-sidebar', next ? 'collapsed' : 'open')
+      return next
+    })
+  }
+
   return (
     <div className="min-h-screen md:flex">
-      <aside className="w-full bg-slate-900 text-white md:min-h-screen md:w-56">
-        <div className="px-4 py-5 text-lg font-semibold">Quikly</div>
+      <aside
+        className={`flex w-full flex-col bg-slate-900 text-white md:min-h-screen ${collapsed ? 'md:w-16' : 'md:w-56'}`}
+      >
+        <div
+          className={`flex items-start gap-2 py-5 ${collapsed ? 'justify-center px-2' : 'px-4'}`}
+        >
+          {collapsed ? null : (
+            <div>
+              <div className="text-lg font-semibold leading-tight">Quikly</div>
+              <div className="mt-0.5 text-xs font-normal text-slate-300">Booking Platform</div>
+            </div>
+          )}
+          <button
+            type="button"
+            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-300 hover:bg-slate-800 ${collapsed ? '' : 'ml-auto'}`}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+            onClick={toggleSidebar}
+          >
+            <FontAwesomeIcon icon={faBars} className="h-3.5 w-3.5" />
+          </button>
+        </div>
         <nav className="flex flex-col gap-1 px-2 pb-4">
-          {links.map(([href, label]) => {
+          {links.map(([href, label, icon]) => {
             const path = page.url.split('?')[0]
-            const active =
-              href === '/staff' ? path === '/staff' : path === href || path.startsWith(`${href}/`)
+            const active = path === href || path.startsWith(`${href}/`)
             return (
               <Link
                 key={href}
                 href={href}
-                className={`rounded-md px-3 py-2 text-sm ${active ? 'bg-teal-700' : 'hover:bg-slate-800'}`}
+                title={label}
+                className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm ${collapsed ? 'justify-center' : ''} ${active ? 'bg-teal-700' : 'hover:bg-slate-800'}`}
               >
-                {label}
+                <FontAwesomeIcon icon={icon} className="h-3.5 w-3.5" />
+                {collapsed ? null : label}
               </Link>
             )
           })}
         </nav>
-        <button
-          type="button"
-          className="mx-4 mb-4 text-sm text-slate-300"
-          onClick={async () => {
-            await api('/api/logout', { method: 'POST', body: '{}' })
-            window.location.href = '/login'
-          }}
+        <div
+          className={`mt-auto border-t border-slate-700 py-4 ${collapsed ? 'flex justify-center px-2' : 'px-4'}`}
         >
-          Sign out
-        </button>
+          <button
+            type="button"
+            title="Sign out"
+            aria-label="Sign out"
+            className="inline-flex items-center gap-2 text-sm text-slate-300"
+            onClick={async () => {
+              await api('/api/logout', { method: 'POST', body: '{}' })
+              router.visit('/login')
+            }}
+          >
+            <FontAwesomeIcon icon={faRightFromBracket} className="h-3.5 w-3.5" />
+            {collapsed ? null : 'Sign out'}
+          </button>
+        </div>
       </aside>
       <main className={compact ? 'min-w-0 flex-1 p-3' : 'flex-1 p-6'}>{children}</main>
     </div>

@@ -4,7 +4,7 @@ import SetupService from '#services/setup_service'
 export default class PagesController {
   async home(ctx: HttpContext) {
     if (await SetupService.needsSetup()) return ctx.response.redirect('/setup')
-    if (await ctx.auth.use('staff').check()) return ctx.response.redirect('/staff')
+    if (await ctx.auth.use('staff').check()) return ctx.response.redirect('/staff/calendar')
     return ctx.response.redirect('/login')
   }
 
@@ -22,8 +22,9 @@ export default class PagesController {
     if (await SetupService.needsSetup()) return ctx.response.redirect('/setup')
     const businessId = ctx.auth.use('staff').user?.businessId
     if (businessId) await SetupService.ensureInitialSetup(businessId)
-    const page = ctx.params.page || 'home'
-    const allowed = ['home', 'calendar', 'customers', 'services', 'staff', 'settings']
+    const page = ctx.params.page || 'calendar'
+    if (!ctx.params.page || page === 'home') return ctx.response.redirect('/staff/calendar')
+    const allowed = ['calendar', 'customers', 'services', 'staff', 'settings']
     if (!allowed.includes(page)) {
       return (ctx.inertia.render as Function)('errors/not_found', {})
     }
