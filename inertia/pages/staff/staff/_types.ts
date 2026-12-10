@@ -22,7 +22,6 @@ export const StaffSchema = z.object({
   phone: z.string().nullable().optional(),
   phoneCode: z.string().nullable().optional(),
   color: z.string().nullable().optional(),
-  isBookable: z.union([z.boolean(), z.number()]).nullable().optional(),
   branchId: z.string().nullable().optional(),
   schedule: z.array(StaffScheduleSchema).optional(),
 })

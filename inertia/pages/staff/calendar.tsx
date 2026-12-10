@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Calendar, dayjsLocalizer, type View } from 'react-big-calendar'
@@ -10,6 +10,9 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faAlignLeft,
   faBan,
+  faBars,
+  faChevronLeft,
+  faChevronRight,
   faCalendar,
   faClock,
   faEnvelope,
@@ -248,6 +251,27 @@ function startOfWeek(value: Date, weekStartsOn = 1) {
 
 type HourRange = { opensAt: string; closesAt: string }
 
+type DragPreview = {
+  id: string
+  staffId: string
+  start: Date
+  duration: number
+}
+
+function snapMinutes(value: number, slotMinutes: number) {
+  return Math.round(value / slotMinutes) * slotMinutes
+}
+
+function minutesOfDate(value: Date) {
+  return value.getHours() * 60 + value.getMinutes()
+}
+
+function dateAtMinutes(day: Date, minutes: number) {
+  const next = new Date(day)
+  next.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0)
+  return next
+}
+
 function StaffSchedule({
   days,
   staff,
@@ -259,8 +283,10 @@ function StaffSchedule({
   showTimezone,
   timezone,
   isOpen,
+  isBusinessClosed,
   onAdd,
   onOpen,
+  onMove,
 }: {
   days: Date[]
   staff: StaffResource[]
@@ -272,15 +298,53 @@ function StaffSchedule({
   showTimezone: boolean
   timezone: string
   isOpen: (staffId: string, day: Date, minutes: number) => boolean
+  isBusinessClosed: (day: Date, minutes: number) => boolean
   onAdd: (startsAt: Date, staffId: string) => void
   onOpen: (appointment: Appointment) => void
+  onMove: (
+    appointment: Appointment,
+    startsAt: Date,
+    staffId: string,
+    durationMinutes: number
+  ) => Promise<void>
 }) {
+  const [preview, setPreview] = useState<DragPreview | null>(null)
+  const [moreLeft, setMoreLeft] = useState(false)
+  const [moreRight, setMoreRight] = useState(false)
+  const skipClick = useRef(false)
   const bodyRef = useEffectBody(
     scrollToTime,
     days[0]?.toDateString() || '',
     startMinutes,
     slotMinutes
   )
+
+  function updateDayOverflow() {
+    const body = bodyRef.current
+    if (!body) return
+    setMoreLeft(body.scrollLeft > 2)
+    setMoreRight(body.scrollLeft + body.clientWidth < body.scrollWidth - 2)
+  }
+
+  useEffect(() => {
+    const body = bodyRef.current
+    if (!body) return
+    updateDayOverflow()
+    body.addEventListener('scroll', updateDayOverflow)
+    const observer = new ResizeObserver(updateDayOverflow)
+    observer.observe(body)
+    return () => {
+      body.removeEventListener('scroll', updateDayOverflow)
+      observer.disconnect()
+    }
+  }, [bodyRef, days.length, staff.length, days[0]?.toDateString()])
+
+  function scrollDays(direction: number) {
+    const body = bodyRef.current
+    if (!body) return
+    const day = body.querySelector('.staff-cal-day-cols') as HTMLElement | null
+    body.scrollBy({ left: direction * (day?.offsetWidth || 168), behavior: 'smooth' })
+  }
   const slots = Array.from(
     { length: Math.max(1, Math.ceil((endMinutes - startMinutes) / slotMinutes)) },
     (_, index) => startMinutes + index * slotMinutes
@@ -291,136 +355,275 @@ function StaffSchedule({
   const today = new Date()
 
   return (
-    <div className="staff-cal">
-      <div className="staff-cal-head">
-        <div className="staff-cal-gutter" />
-        {days.map((day) => (
-          <div
-            className="staff-cal-day"
-            key={day.toISOString()}
-            style={{ flex: staff.length || 1 }}
+    <div className="staff-cal-wrap">
+      {moreLeft ? (
+        <div className="staff-cal-chevron-col is-left">
+          <button
+            type="button"
+            className="staff-cal-chevron"
+            aria-label="Previous days"
+            onClick={() => scrollDays(-1)}
           >
-            <div className={`staff-cal-day-label${sameDay(day, today) ? ' is-today' : ''}`}>
-              {dayjs(day).format('ddd, D MMM')}
-            </div>
-            <div className="staff-cal-staff-row">
-              {staff.map((member) => (
-                <div
-                  className="staff-cal-staff"
-                  key={member.id}
-                  style={{ background: member.color }}
-                >
-                  <span className="staff-cal-avatar">{initials(member.title)}</span>
-                  <strong>{member.title}</strong>
-                  <span>{member.role}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="staff-cal-body" ref={bodyRef}>
-        <div className="staff-cal-times">
-          {slots.map((minutes) => {
-            const hour = Math.floor(minutes / 60)
-            const minute = minutes % 60
-            const label = dayjs().hour(hour).minute(minute).format('h:mm a')
-            return (
-              <div className="staff-cal-time" key={minutes}>
-                {label}
-              </div>
-            )
-          })}
+            <FontAwesomeIcon icon={faChevronLeft} />
+          </button>
         </div>
-        {days.map((day) => (
-          <div
-            className="staff-cal-day-cols"
-            key={day.toISOString()}
-            style={{ flex: staff.length || 1 }}
+      ) : null}
+      {moreRight ? (
+        <div className="staff-cal-chevron-col is-right">
+          <button
+            type="button"
+            className="staff-cal-chevron"
+            aria-label="Next days"
+            onClick={() => scrollDays(1)}
           >
-            {staff.map((member) => {
-              const columnEvents = events.filter(
-                (event) => event.resourceId === member.id && sameDay(event.start, day)
-              )
+            <FontAwesomeIcon icon={faChevronRight} />
+          </button>
+        </div>
+      ) : null}
+      <div className="staff-cal" ref={bodyRef}>
+        <div className="staff-cal-head">
+          <div className="staff-cal-gutter" />
+          {days.map((day) => (
+            <div
+              className="staff-cal-day"
+              key={day.toISOString()}
+              style={{ flex: staff.length || 1 }}
+            >
+              <div className={`staff-cal-day-label${sameDay(day, today) ? ' is-today' : ''}`}>
+                {dayjs(day).format('ddd, D MMM')}
+              </div>
+              <div className="staff-cal-staff-row">
+                {staff.map((member) => (
+                  <div
+                    className="staff-cal-staff"
+                    key={member.id}
+                    style={{ background: member.color }}
+                  >
+                    <span className="staff-cal-avatar">{initials(member.title)}</span>
+                    <strong>{member.title}</strong>
+                    <span>{member.role}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="staff-cal-body">
+          <div className="staff-cal-times">
+            {slots.map((minutes) => {
+              const hour = Math.floor(minutes / 60)
+              const minute = minutes % 60
+              const label = dayjs().hour(hour).minute(minute).format('h:mm a')
               return (
-                <div className="staff-cal-col" key={member.id}>
-                  {slots.map((minutes) => {
-                    const startsAt = new Date(day)
-                    startsAt.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0)
-                    const slotEnd = new Date(startsAt.getTime() + slotMinutes * 60_000)
-                    const covered = columnEvents.some(
-                      (event) => event.start < slotEnd && event.end > startsAt
-                    )
-                    const open = isOpen(member.id, day, minutes)
-                    return (
-                      <button
-                        type="button"
-                        key={minutes}
-                        className={`staff-cal-slot${open ? '' : ' is-closed'}`}
-                        onClick={() => {
-                          if (open) onAdd(startsAt, member.id)
-                        }}
-                      >
-                        {covered || !open ? '' : '+ Add'}
-                      </button>
-                    )
-                  })}
-                  {columnEvents.map((event) => {
-                    const start = event.start.getHours() * 60 + event.start.getMinutes()
-                    const duration = Math.max(
-                      (event.end.getTime() - event.start.getTime()) / 60_000,
-                      1
-                    )
-                    const top = ((start - startMinutes) / slotMinutes) * SLOT_HEIGHT
-                    const height = (duration / slotMinutes) * SLOT_HEIGHT
-                    return (
-                      <button
-                        type="button"
-                        key={event.id}
-                        className={`staff-cal-event gcal-status-${event.resource.status}${height <= 72 ? ' is-short' : ''}`}
-                        style={{
-                          top,
-                          height,
-                          background:
-                            staff.find((member) => member.id === event.resourceId)?.color ||
-                            '#111827',
-                        }}
-                        onClick={() => onOpen(event.resource)}
-                      >
-                        {event.hasEmail ||
-                        event.resource.notes ||
-                        event.resource.status === 'cancelled' ||
-                        event.kind === 'block' ? (
-                          <span className="staff-cal-event-icons">
-                            {event.hasEmail ? (
-                              <FontAwesomeIcon icon={faEnvelope} title="Email Sent" />
-                            ) : null}
-                            {event.resource.notes ? (
-                              <FontAwesomeIcon icon={faFile} title="Has Notes" />
-                            ) : null}
-                            {event.resource.status === 'cancelled' || event.kind === 'block' ? (
-                              <FontAwesomeIcon
-                                icon={faBan}
-                                title={event.kind === 'block' ? 'Blocked' : 'Cancelled'}
-                              />
-                            ) : null}
-                          </span>
-                        ) : null}
-                        <strong>{event.customer}</strong>
-                        <span>{event.service}</span>
-                        <span>
-                          {timeLabel(event.start)} - {timeLabel(event.end)}
-                        </span>
-                        {event.resource.notes ? <em>{event.resource.notes}</em> : null}
-                        <span className="staff-cal-event-handle" aria-hidden="true" />
-                      </button>
-                    )
-                  })}
+                <div className="staff-cal-time" key={minutes}>
+                  {label}
                 </div>
               )
             })}
           </div>
-        ))}
+          {days.map((day) => (
+            <div
+              className="staff-cal-day-cols"
+              key={day.toISOString()}
+              style={{ flex: staff.length || 1 }}
+            >
+              {staff.map((member) => {
+                const columnEvents = events.filter((event) => {
+                  if (preview?.id === event.id) {
+                    return preview.staffId === member.id && sameDay(preview.start, day)
+                  }
+                  return event.resourceId === member.id && sameDay(event.start, day)
+                })
+                return (
+                  <div
+                    className="staff-cal-col"
+                    key={member.id}
+                    data-staff-id={member.id}
+                    data-day={day.toISOString()}
+                  >
+                    {slots.map((minutes) => {
+                      const startsAt = new Date(day)
+                      startsAt.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0)
+                      const slotEnd = new Date(startsAt.getTime() + slotMinutes * 60_000)
+                      const covered = columnEvents.some((event) => {
+                        const active = preview?.id === event.id ? preview : null
+                        const start = active?.start || event.start
+                        const span = active
+                          ? active.duration
+                          : (event.end.getTime() - event.start.getTime()) / 60_000
+                        const end = new Date(start.getTime() + span * 60_000)
+                        return start < slotEnd && end > startsAt
+                      })
+                      const open = isOpen(member.id, day, minutes)
+                      const closedHours = isBusinessClosed(day, minutes)
+                      const unavailable = !open && !closedHours
+                      return (
+                        <button
+                          type="button"
+                          key={minutes}
+                          className={`staff-cal-slot${closedHours ? ' is-closed' : ''}${unavailable ? ' is-unavailable' : ''}`}
+                          onClick={() => onAdd(startsAt, member.id)}
+                        >
+                          {covered ? '' : '+ Add'}
+                        </button>
+                      )
+                    })}
+                    {columnEvents.map((event) => {
+                      const active = preview?.id === event.id ? preview : null
+                      const startDate = active?.start || event.start
+                      const start = minutesOfDate(startDate)
+                      const duration = Math.max(
+                        active
+                          ? active.duration
+                          : (event.end.getTime() - event.start.getTime()) / 60_000,
+                        1
+                      )
+                      const top = ((start - startMinutes) / slotMinutes) * SLOT_HEIGHT
+                      const height = (duration / slotMinutes) * SLOT_HEIGHT
+                      const locked = event.resource.status === 'cancelled'
+                      return (
+                        <button
+                          type="button"
+                          key={event.id}
+                          className={`staff-cal-event gcal-status-${event.resource.status}${height <= 72 ? ' is-short' : ''}${active ? ' is-dragging' : ''}`}
+                          style={{
+                            top,
+                            height,
+                            background:
+                              staff.find(
+                                (member) => member.id === (active?.staffId || event.resourceId)
+                              )?.color || '#111827',
+                          }}
+                          onClick={() => {
+                            if (skipClick.current) {
+                              skipClick.current = false
+                              return
+                            }
+                            onOpen(event.resource)
+                          }}
+                          onPointerDown={(pointerEvent) => {
+                            if (locked || pointerEvent.button !== 0) return
+                            const target = pointerEvent.target as HTMLElement
+                            const mode = target.closest('.staff-cal-event-handle')
+                              ? 'resize'
+                              : 'move'
+                            const originX = pointerEvent.clientX
+                            const originY = pointerEvent.clientY
+                            const originalStart = minutesOfDate(event.start)
+                            const originalDuration = Math.max(
+                              (event.end.getTime() - event.start.getTime()) / 60_000,
+                              slotMinutes
+                            )
+                            let moved = false
+                            let latest: DragPreview = {
+                              id: event.id,
+                              staffId: event.resourceId,
+                              start: event.start,
+                              duration: originalDuration,
+                            }
+
+                            const onPointerMove = (moveEvent: PointerEvent) => {
+                              const distance = Math.hypot(
+                                moveEvent.clientX - originX,
+                                moveEvent.clientY - originY
+                              )
+                              if (!moved && distance < 4) return
+                              moved = true
+                              skipClick.current = true
+                              if (mode === 'resize') {
+                                const delta =
+                                  ((moveEvent.clientY - originY) / SLOT_HEIGHT) * slotMinutes
+                                const nextDuration = Math.max(
+                                  slotMinutes,
+                                  snapMinutes(originalDuration + delta, slotMinutes)
+                                )
+                                latest = {
+                                  ...latest,
+                                  duration: Math.min(nextDuration, endMinutes - originalStart),
+                                }
+                              } else {
+                                const column = document
+                                  .elementFromPoint(moveEvent.clientX, moveEvent.clientY)
+                                  ?.closest('[data-staff-id]') as HTMLElement | null
+                                const staffId = column?.dataset.staffId || latest.staffId
+                                const dayValue = column?.dataset.day
+                                const dayDate = dayValue ? new Date(dayValue) : latest.start
+                                const delta =
+                                  ((moveEvent.clientY - originY) / SLOT_HEIGHT) * slotMinutes
+                                const nextStart = Math.min(
+                                  Math.max(
+                                    snapMinutes(originalStart + delta, slotMinutes),
+                                    startMinutes
+                                  ),
+                                  Math.max(startMinutes, endMinutes - latest.duration)
+                                )
+                                latest = {
+                                  ...latest,
+                                  staffId,
+                                  start: dateAtMinutes(dayDate, nextStart),
+                                  duration: originalDuration,
+                                }
+                              }
+                              setPreview(latest)
+                            }
+
+                            const onPointerUp = () => {
+                              window.removeEventListener('pointermove', onPointerMove)
+                              window.removeEventListener('pointerup', onPointerUp)
+                              if (!moved) {
+                                setPreview(null)
+                                return
+                              }
+                              const next = latest
+                              void onMove(
+                                event.resource,
+                                next.start,
+                                next.staffId,
+                                next.duration
+                              ).finally(() => setPreview(null))
+                            }
+
+                            window.addEventListener('pointermove', onPointerMove)
+                            window.addEventListener('pointerup', onPointerUp)
+                          }}
+                        >
+                          {event.hasEmail ||
+                          event.resource.notes ||
+                          event.resource.status === 'cancelled' ||
+                          event.kind === 'block' ? (
+                            <span className="staff-cal-event-icons">
+                              {event.hasEmail ? (
+                                <FontAwesomeIcon icon={faEnvelope} title="Email Sent" />
+                              ) : null}
+                              {event.resource.notes ? (
+                                <FontAwesomeIcon icon={faFile} title="Has Notes" />
+                              ) : null}
+                              {event.resource.status === 'cancelled' || event.kind === 'block' ? (
+                                <FontAwesomeIcon
+                                  icon={faBan}
+                                  title={event.kind === 'block' ? 'Blocked' : 'Cancelled'}
+                                />
+                              ) : null}
+                            </span>
+                          ) : null}
+                          <strong>{event.customer}</strong>
+                          <span>{event.service}</span>
+                          <span>
+                            {timeLabel(startDate)} -{' '}
+                            {timeLabel(new Date(startDate.getTime() + duration * 60_000))}
+                          </span>
+                          {active ? <span>{Math.round(duration)} min</span> : null}
+                          {event.resource.notes ? <em>{event.resource.notes}</em> : null}
+                          <span className="staff-cal-event-handle" aria-hidden="true" />
+                        </button>
+                      )
+                    })}
+                  </div>
+                )
+              })}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -485,6 +688,7 @@ export default function CalendarPage() {
   const [viewReady, setViewReady] = useState(false)
   const [miniMonth, setMiniMonth] = useState(() => startOfMonth(new Date()))
   const [hiddenStaff, setHiddenStaff] = useState<string[]>([])
+  const [sideCollapsed, setSideCollapsed] = useState(false)
 
   const nameOf = (rows: any[] | undefined, id: string, key: string) =>
     rows?.find((row) => row.id === id)?.[key] || id
@@ -605,8 +809,6 @@ export default function CalendarPage() {
           !hiddenStaff.includes(member.id) &&
           member.isActive !== false &&
           member.isActive !== 0 &&
-          member.isBookable !== false &&
-          member.isBookable !== 0 &&
           !(hideStaffWithoutSchedule && scheduleMode === 'staff' && !hasSchedule(member.schedule))
       )
       .map((member) => ({
@@ -657,6 +859,17 @@ export default function CalendarPage() {
     )
     return { start, end: Math.max(end, start + slotMinutes) }
   }, [businessQuery.data, hoursPadding, slotMinutes])
+
+  function slotIsBusinessClosed(day: Date, minutes: number) {
+    const weekday = day.getDay()
+    const businessHours = (businessQuery.data?.hours || []).filter(
+      (hour) => Number(hour.weekday) === weekday && !hour.isClosed
+    )
+    if (!businessHours.length) return true
+    return !businessHours.some(
+      (hour) => minutes >= minutesOf(hour.opensAt) && minutes < minutesOf(hour.closesAt)
+    )
+  }
 
   function slotIsOpen(staffId: string, day: Date, minutes: number) {
     const weekday = day.getDay()
@@ -937,7 +1150,7 @@ export default function CalendarPage() {
                             options={(staff.data || [])
                               .filter(
                                 (row) =>
-                                  (row.isBookable !== false && row.isBookable !== 0) ||
+                                  (row.isActive !== false && row.isActive !== 0) ||
                                   row.id === editing?.staffId
                               )
                               .map((row) => ({
@@ -1279,93 +1492,109 @@ export default function CalendarPage() {
           : null}
 
         <div className="gcal-body">
-          <aside className="gcal-side">
-            <button type="button" className="gcal-create" onClick={() => openBooking()}>
-              <span>+</span>
-              Create
-            </button>
-            <div className="gcal-mini">
-              <div className="gcal-mini-head">
-                <strong>{dayjs(miniMonth).format('MMMM YYYY')}</strong>
-                <div>
-                  <button
-                    type="button"
-                    aria-label="Previous month"
-                    onClick={() =>
-                      setMiniMonth(
-                        (current) => new Date(current.getFullYear(), current.getMonth() - 1, 1)
+          <aside className={`gcal-side${sideCollapsed ? ' is-collapsed' : ''}`}>
+            <div className="gcal-side-actions">
+              {sideCollapsed ? null : (
+                <button type="button" className="gcal-create" onClick={() => openBooking()}>
+                  <span>+</span>
+                  Create
+                </button>
+              )}
+              <button
+                type="button"
+                className="gcal-side-toggle"
+                title={sideCollapsed ? 'Show calendar sidebar' : 'Hide calendar sidebar'}
+                aria-label={sideCollapsed ? 'Show calendar sidebar' : 'Hide calendar sidebar'}
+                aria-expanded={!sideCollapsed}
+                onClick={() => setSideCollapsed((current) => !current)}
+              >
+                <FontAwesomeIcon icon={faBars} />
+              </button>
+            </div>
+            {sideCollapsed ? null : (
+              <>
+                <div className="gcal-mini">
+                  <div className="gcal-mini-head">
+                    <strong>{dayjs(miniMonth).format('MMMM YYYY')}</strong>
+                    <div>
+                      <button
+                        type="button"
+                        aria-label="Previous month"
+                        onClick={() =>
+                          setMiniMonth(
+                            (current) => new Date(current.getFullYear(), current.getMonth() - 1, 1)
+                          )
+                        }
+                      >
+                        ‹
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Next month"
+                        onClick={() =>
+                          setMiniMonth(
+                            (current) => new Date(current.getFullYear(), current.getMonth() + 1, 1)
+                          )
+                        }
+                      >
+                        ›
+                      </button>
+                    </div>
+                  </div>
+                  <div className="gcal-mini-grid">
+                    {weekdays.map((day, index) => (
+                      <span key={`${day}-${index}`} className="gcal-mini-dow">
+                        {day}
+                      </span>
+                    ))}
+                    {cells.map((cell) => {
+                      const outside = cell.getMonth() !== miniMonth.getMonth()
+                      const isToday = sameDay(cell, today)
+                      const selected = sameDay(cell, date)
+                      return (
+                        <button
+                          type="button"
+                          key={cell.toISOString()}
+                          className={`gcal-mini-day${outside ? ' is-outside' : ''}${isToday ? ' is-today' : ''}${selected ? ' is-selected' : ''}`}
+                          onClick={() => setDate(cell)}
+                        >
+                          {cell.getDate()}
+                        </button>
                       )
-                    }
-                  >
-                    ‹
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next month"
-                    onClick={() =>
-                      setMiniMonth(
-                        (current) => new Date(current.getFullYear(), current.getMonth() + 1, 1)
-                      )
-                    }
-                  >
-                    ›
-                  </button>
+                    })}
+                  </div>
                 </div>
-              </div>
-              <div className="gcal-mini-grid">
-                {weekdays.map((day, index) => (
-                  <span key={`${day}-${index}`} className="gcal-mini-dow">
-                    {day}
-                  </span>
-                ))}
-                {cells.map((cell) => {
-                  const outside = cell.getMonth() !== miniMonth.getMonth()
-                  const isToday = sameDay(cell, today)
-                  const selected = sameDay(cell, date)
-                  return (
-                    <button
-                      type="button"
-                      key={cell.toISOString()}
-                      className={`gcal-mini-day${outside ? ' is-outside' : ''}${isToday ? ' is-today' : ''}${selected ? ' is-selected' : ''}`}
-                      onClick={() => setDate(cell)}
-                    >
-                      {cell.getDate()}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-            <div className="gcal-staff">
-              <p>Staff</p>
-              {(staff.data || [])
-                .filter(
-                  (member) =>
-                    member.isBookable !== false &&
-                    member.isBookable !== 0 &&
-                    member.isActive !== false &&
-                    member.isActive !== 0 &&
-                    !(
-                      hideStaffWithoutSchedule &&
-                      scheduleMode === 'staff' &&
-                      !hasSchedule(member.schedule)
+                <div className="gcal-staff">
+                  <p>Staff</p>
+                  {(staff.data || [])
+                    .filter(
+                      (member) =>
+                        member.isActive !== false &&
+                        member.isActive !== 0 &&
+                        !(
+                          hideStaffWithoutSchedule &&
+                          scheduleMode === 'staff' &&
+                          !hasSchedule(member.schedule)
+                        )
                     )
-                )
-                .map((member) => {
-                  const visible = !hiddenStaff.includes(member.id)
-                  const color = `#${(member.color || '111827').replace('#', '')}`
-                  return (
-                    <label key={member.id}>
-                      <input
-                        type="checkbox"
-                        checked={visible}
-                        onChange={() => toggleStaff(member.id)}
-                      />
-                      <span className="gcal-staff-dot" style={{ background: color }} />
-                      {member.fullName}
-                    </label>
-                  )
-                })}
-            </div>
+                    .map((member) => {
+                      const visible = !hiddenStaff.includes(member.id)
+                      const color = `#${(member.color || '111827').replace('#', '')}`
+                      return (
+                        <label key={member.id}>
+                          <input
+                            type="checkbox"
+                            checked={visible}
+                            onChange={() => toggleStaff(member.id)}
+                          />
+                          <span className="gcal-staff-dot" style={{ background: color }} />
+                          {member.fullName}
+                        </label>
+                      )
+                    })}
+                </div>
+              </>
+            )}
           </aside>
 
           <div className="quikly-calendar gcal-main">
@@ -1382,8 +1611,38 @@ export default function CalendarPage() {
                 showTimezone={showTimezone}
                 timezone={businessQuery.data?.business.timezone || ''}
                 isOpen={slotIsOpen}
+                isBusinessClosed={slotIsBusinessClosed}
                 onAdd={(startsAt, staffId) => openBooking(undefined, startsAt, staffId)}
                 onOpen={(appointment) => openBooking(appointment)}
+                onMove={async (appointment, startsAt, staffId, durationMinutes) => {
+                  const kind = appointment.kind || 'booking'
+                  const endsAt = new Date(startsAt.getTime() + durationMinutes * 60_000)
+                  try {
+                    await save.mutateAsync({
+                      id: appointment.id,
+                      kind,
+                      staffId,
+                      customerId: appointment.customerId,
+                      serviceId: appointment.serviceId,
+                      startsAt: startsAt.toISOString(),
+                      endsAt: kind === 'booking' ? null : endsAt.toISOString(),
+                      durationMinutes: Math.round(durationMinutes),
+                      notes: appointment.notes,
+                      title: appointment.title,
+                      isAllDay: Boolean(appointment.isAllDay),
+                      blockType: appointment.blockType || 'blocked',
+                    })
+                    toast.success(
+                      kind === 'task'
+                        ? 'Task updated.'
+                        : kind === 'block'
+                          ? 'Block updated.'
+                          : 'Booking updated.'
+                    )
+                  } catch (error) {
+                    toastError(error, 'Could not move this calendar entry.')
+                  }
+                }}
               />
             ) : (
               <Calendar

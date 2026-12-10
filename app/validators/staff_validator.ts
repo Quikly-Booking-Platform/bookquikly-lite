@@ -26,7 +26,6 @@ export const staffValidator = vine.compile(
       .string()
       .trim()
       .regex(/^[0-9a-fA-F]{6}$/),
-    isBookable: vine.boolean().optional(),
     schedule: vine.array(scheduleDay).optional(),
   })
 )

@@ -328,7 +328,7 @@ export default function SettingsPage() {
             <span>
               <span className="block text-sm font-medium">Hide staff with no schedule</span>
               <span className="text-xs text-gray-500">
-                When enabled, bookable staff with no hours are omitted from calendar columns.
+                When enabled, staff with no hours are omitted from calendar columns.
               </span>
             </span>
           </label>

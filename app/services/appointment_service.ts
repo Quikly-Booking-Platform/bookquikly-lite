@@ -98,12 +98,9 @@ function queueUpdateEmail(appointmentId: string, delayMinutes: number, send: () 
   pendingUpdateEmails.set(appointmentId, timer)
 }
 
-async function requireStaff(staffId: string, businessId: string, bookable: boolean) {
+async function requireStaff(staffId: string, businessId: string) {
   const staff = await StaffRepository.findForBusiness(staffId, businessId)
   if (!staff || !staff.isActive) throw new Exception('Staff member not found', { status: 404 })
-  if (bookable && !staff.isBookable) {
-    throw new Exception('This staff member cannot take appointments.', { status: 422 })
-  }
   return staff
 }
 
@@ -171,7 +168,7 @@ export default class AppointmentService {
     if (!payload.customerId || !payload.serviceId) {
       throw new Exception('Choose a customer, service, and staff member.', { status: 422 })
     }
-    const staff = await requireStaff(payload.staffId, businessId, true)
+    const staff = await requireStaff(payload.staffId, businessId)
     const customer = await CustomerRepository.find(payload.customerId, businessId)
     if (!customer) throw new Exception('Customer not found', { status: 404 })
     const service = await CatalogRepository.findService(payload.serviceId, businessId)
@@ -216,7 +213,7 @@ export default class AppointmentService {
   }
 
   static async createTask(businessId: string, payload: AppointmentPayload) {
-    const staff = await requireStaff(payload.staffId, businessId, false)
+    const staff = await requireStaff(payload.staffId, businessId)
     const branch = await requireBranch(businessId)
     const times = taskTimes(payload)
     let customerId: string | null = null
@@ -245,7 +242,7 @@ export default class AppointmentService {
   }
 
   static async createBlock(businessId: string, payload: AppointmentPayload) {
-    const staff = await requireStaff(payload.staffId, businessId, false)
+    const staff = await requireStaff(payload.staffId, businessId)
     const branch = await requireBranch(businessId)
     const times = blockTimes(payload)
     const days = dayCount(payload.startsAt, payload.endDate)
@@ -292,10 +289,7 @@ export default class AppointmentService {
       throw new Exception('Choose a customer, service, and staff member.', { status: 422 })
     }
     const staff = await StaffRepository.findForBusiness(payload.staffId, businessId)
-    if (!staff) throw new Exception('Staff member not found', { status: 404 })
-    if (!staff.isBookable && staff.id !== appointment.staffId) {
-      throw new Exception('This staff member cannot take appointments.', { status: 422 })
-    }
+    if (!staff || !staff.isActive) throw new Exception('Staff member not found', { status: 404 })
     const customer = await CustomerRepository.find(payload.customerId, businessId)
     if (!customer) throw new Exception('Customer not found', { status: 404 })
     const service = await CatalogRepository.findService(payload.serviceId, businessId)
@@ -303,7 +297,7 @@ export default class AppointmentService {
     const serviceChanged = service.id !== appointment.serviceId
     const durationMinutes = serviceChanged
       ? Number(payload.durationMinutes) || Number(service.durationMinutes) || 30
-      : Number(appointment.durationMinutes) || Number(payload.durationMinutes) || 30
+      : Number(payload.durationMinutes) || Number(appointment.durationMinutes) || 30
     await assertBookingGap(businessId, staff.id, payload.startsAt, durationMinutes, appointment.id)
     appointment.merge({
       staffId: staff.id,
@@ -335,7 +329,7 @@ export default class AppointmentService {
     businessId: string,
     payload: AppointmentPayload
   ) {
-    const staff = await requireStaff(payload.staffId, businessId, false)
+    const staff = await requireStaff(payload.staffId, businessId)
     const times = taskTimes(payload)
     let customerId: string | null = null
     if (payload.customerId) {
@@ -373,7 +367,7 @@ export default class AppointmentService {
     businessId: string,
     payload: AppointmentPayload
   ) {
-    const staff = await requireStaff(payload.staffId, businessId, false)
+    const staff = await requireStaff(payload.staffId, businessId)
     const times = blockTimes(payload)
     await assertBookingGap(
       businessId,

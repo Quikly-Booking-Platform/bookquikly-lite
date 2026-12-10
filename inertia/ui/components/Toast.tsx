@@ -1,13 +1,30 @@
 import { useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faCheck, faCircleExclamation, faXmark } from '@fortawesome/free-solid-svg-icons'
+import {
+  faCheck,
+  faCircleExclamation,
+  faCircleInfo,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
 
-type ToastKind = 'success' | 'error'
+type ToastKind = 'success' | 'error' | 'info'
 
 type ToastItem = {
   id: number
   kind: ToastKind
   message: string
+}
+
+const toastStyles: Record<ToastKind, string> = {
+  success: 'border-green-600 bg-green-600 text-white',
+  error: 'border-red-600 bg-red-600 text-white',
+  info: 'border-[#111827] bg-[#111827] text-white',
+}
+
+const toastIcons = {
+  success: faCheck,
+  error: faCircleExclamation,
+  info: faCircleInfo,
 }
 
 let nextId = 1
@@ -39,6 +56,9 @@ export const toast = {
   error(message: string) {
     push('error', message)
   },
+  info(message: string) {
+    push('info', message)
+  },
 }
 
 export function toastError(error: unknown, fallback: string) {
@@ -64,16 +84,9 @@ export function ToastHost() {
         <div
           key={item.id}
           role={item.kind === 'error' ? 'alert' : 'status'}
-          className={`pointer-events-auto flex items-start gap-3 rounded-lg border px-3 py-2.5 text-sm shadow-lg ${
-            item.kind === 'error'
-              ? 'border-gray-900 bg-gray-900 text-white'
-              : 'border-gray-200 bg-white text-gray-900'
-          }`}
+          className={`pointer-events-auto flex items-start gap-3 rounded-lg border px-3 py-2.5 text-sm shadow-lg ${toastStyles[item.kind]}`}
         >
-          <FontAwesomeIcon
-            icon={item.kind === 'error' ? faCircleExclamation : faCheck}
-            className="mt-0.5 h-3.5 w-3.5 shrink-0"
-          />
+          <FontAwesomeIcon icon={toastIcons[item.kind]} className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <p className="min-w-0 flex-1">{item.message}</p>
           <button
             type="button"

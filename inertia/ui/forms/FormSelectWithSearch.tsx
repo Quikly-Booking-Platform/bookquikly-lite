@@ -11,6 +11,7 @@ type Props = {
   onChange: (value: string) => void
   options: Option[]
   clearable?: boolean
+  error?: string
 }
 
 export default function FormSelectWithSearch({
@@ -22,6 +23,7 @@ export default function FormSelectWithSearch({
   onChange,
   options,
   clearable = false,
+  error,
 }: Props) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -38,12 +40,19 @@ export default function FormSelectWithSearch({
 
   return (
     <div className="text-sm">
-      {label ? <span className="mb-1 block font-medium text-gray-700">{label}</span> : null}
+      {label ? (
+        <span className={`mb-1 block font-medium ${error ? 'text-red-600' : 'text-gray-700'}`}>
+          {label}
+        </span>
+      ) : null}
       <input type="hidden" name={name} value={value} />
       <button
         type="button"
         aria-label={label ? undefined : placeholder}
-        className="flex w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-left"
+        aria-invalid={error ? true : undefined}
+        className={`flex w-full items-center justify-between rounded-md border bg-white px-3 py-2 text-left ${
+          error ? 'border-red-500' : 'border-gray-300'
+        }`}
         onClick={() => setOpen((current) => !current)}
       >
         <span>{selected?.label || placeholder}</span>
@@ -89,6 +98,7 @@ export default function FormSelectWithSearch({
           </div>
         </div>
       ) : null}
+      {error ? <span className="mt-1 block text-sm text-red-600">{error}</span> : null}
     </div>
   )
 }

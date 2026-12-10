@@ -19,7 +19,6 @@ type StaffPayload = {
   phone: string
   phoneCode: string
   color: string
-  isBookable?: boolean
   schedule?: ScheduleDay[]
 }
 
@@ -59,7 +58,7 @@ export default class StaffService {
       phone: payload.phone,
       phoneCode: payload.phoneCode,
       color: payload.color.toLowerCase(),
-      isBookable: payload.isBookable ?? true,
+      isBookable: true,
       scheduleJson: scheduleText(payload.schedule),
     })
   }
@@ -80,7 +79,7 @@ export default class StaffService {
     staff.phone = payload.phone
     staff.phoneCode = payload.phoneCode
     staff.color = payload.color.toLowerCase()
-    staff.isBookable = payload.isBookable ?? staff.isBookable
+    staff.isBookable = true
     staff.branchId = await branchIdFor(businessId)
     if (payload.schedule) staff.scheduleJson = scheduleText(payload.schedule)
     if (payload.password) staff.password = payload.password

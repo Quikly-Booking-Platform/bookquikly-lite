@@ -26,7 +26,6 @@ export default class StaffListController {
         phone: row.phone,
         phoneCode: row.phoneCode,
         color: row.color || '111827',
-        isBookable: row.isBookable,
         branchId: row.branchId,
         schedule: parseSchedule(row.scheduleJson),
       })),

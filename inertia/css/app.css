@@ -29,15 +29,6 @@ html:not(.dark) .hover\:text-blue-800:hover {
   color: #111111;
 }
 
-html:not(.dark) .text-red-600,
-html:not(.dark) .hover\:text-red-600:hover {
-  color: #111111;
-}
-
-html:not(.dark) .border-red-500 {
-  border-color: #111111;
-}
-
 html:not(.dark) .bg-slate-900 {
   background-color: #111111;
 }
@@ -53,7 +44,8 @@ html:not(.dark) .gcal-staff input {
 .gcal-shell {
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 1.5rem);
+  height: calc(100vh - 1.5rem);
+  min-height: 0;
   background: #fff;
   color: #3c4043;
   border: 1px solid #dadce0;
@@ -205,13 +197,54 @@ html:not(.dark) .gcal-staff input {
   padding: 12px 12px 20px;
   border-right: 1px solid #dadce0;
   background: #fff;
+  overflow: hidden;
+}
+
+.gcal-side.is-collapsed {
+  width: 40px;
+  padding: 12px 6px;
+}
+
+.gcal-side-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0 16px;
+}
+
+.gcal-side.is-collapsed .gcal-side-actions {
+  justify-content: center;
+  margin: 0;
+}
+
+.gcal-side-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 0 0 auto;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #3c4043;
+  cursor: pointer;
+}
+
+.gcal-side.is-collapsed .gcal-side-toggle {
+  margin: 0;
+}
+
+.gcal-side-toggle:hover {
+  background: #f1f3f4;
 }
 
 .gcal-create {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin: 4px 0 16px;
+  margin: 0;
   padding: 10px 18px 10px 12px;
   border: 1px solid #dadce0;
   border-radius: 999px;
@@ -301,9 +334,12 @@ html:not(.dark) .gcal-staff input {
 
 .gcal-main {
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 0;
   flex: 1;
-  overflow-x: auto;
+  overflow: hidden;
   background: #fff;
 }
 
@@ -320,13 +356,67 @@ html:not(.dark) .gcal-staff input {
   color: #3c4043;
 }
 
+.staff-cal-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+}
+
 .staff-cal {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 120px);
-  min-height: 640px;
-  overflow-x: auto;
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: #fff;
+}
+
+.staff-cal-chevron-col {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  background: rgba(17, 17, 17, 0.28);
+  pointer-events: none;
+}
+
+.staff-cal-chevron-col.is-left {
+  left: 72px;
+}
+
+.staff-cal-chevron-col.is-right {
+  right: 0;
+}
+
+.staff-cal-chevron {
+  position: relative;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 80px;
+  font-size: 18px;
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  background: #fff;
+  color: #3c4043;
+  box-shadow: 0 1px 4px rgba(60, 64, 67, 0.2);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.staff-cal-chevron:hover {
+  background: #f1f3f4;
 }
 
 .staff-cal-head,
@@ -335,17 +425,31 @@ html:not(.dark) .gcal-staff input {
   min-width: max-content;
 }
 
+.staff-cal-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #fff;
+}
+
 .staff-cal-body {
-  flex: 1;
-  overflow: auto;
+  flex: none;
+  overflow: visible;
   align-items: flex-start;
 }
 
 .staff-cal-gutter,
 .staff-cal-times {
+  position: sticky;
+  left: 0;
+  z-index: 3;
   width: 72px;
   flex: 0 0 72px;
   background: #f8f9fa;
+}
+
+.staff-cal-gutter {
+  z-index: 5;
 }
 
 .staff-cal-time {
@@ -433,6 +537,14 @@ html:not(.dark) .gcal-staff input {
   flex: 1;
   min-width: 168px;
   border-left: 1px solid #e8eaed;
+  background-color: #e8eaed;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.42) 0,
+    rgba(255, 255, 255, 0.42) 2px,
+    transparent 2px,
+    transparent 7px
+  );
 }
 
 .staff-cal-slot {
@@ -453,10 +565,16 @@ html:not(.dark) .gcal-staff input {
 }
 
 .staff-cal-slot.is-closed,
-.staff-cal-slot.is-closed:hover {
-  background: #f3f4f6;
-  color: transparent;
-  cursor: default;
+.staff-cal-slot.is-unavailable {
+  background: transparent;
+  color: #9aa0a6;
+  cursor: pointer;
+}
+
+.staff-cal-slot.is-closed:hover,
+.staff-cal-slot.is-unavailable:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #6b7280;
 }
 
 .staff-cal-event {
@@ -475,6 +593,23 @@ html:not(.dark) .gcal-staff input {
   color: #fff;
   text-align: left;
   z-index: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.staff-cal-event.is-dragging {
+  cursor: grabbing;
+  z-index: 3;
+  opacity: 0.92;
+}
+
+.staff-cal-event.gcal-status-cancelled {
+  cursor: pointer;
+}
+
+.staff-cal-event.gcal-status-cancelled .staff-cal-event-handle {
+  cursor: pointer;
 }
 
 .staff-cal-event-icons {
@@ -490,6 +625,19 @@ html:not(.dark) .gcal-staff input {
 }
 
 .staff-cal-event-handle {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 28px;
+  height: 10px;
+  border-radius: 999px;
+  background: transparent;
+  transform: translateX(-50%);
+  cursor: ns-resize;
+}
+
+.staff-cal-event-handle::after {
+  content: '';
   position: absolute;
   left: 50%;
   bottom: 4px;

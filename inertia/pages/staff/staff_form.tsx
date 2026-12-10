@@ -5,6 +5,7 @@ import { faPlus, faTrash } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs'
 import StaffLayout from '~/layouts/StaffLayout'
 import FormSelectWithSearch from '~/ui/forms/FormSelectWithSearch'
+import ColorPicker from '~/ui/forms/ColorPicker'
 import Switch from '~/ui/components/Switch'
 import RichTextEditor from '~/ui/forms/rich-text/Editor'
 import { FormActionBar } from '~/ui/components/ThemedFormActionButtons'
@@ -97,6 +98,7 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [selectedDay, setSelectedDay] = useState(1)
   const [attempted, setAttempted] = useState(false)
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
   const [loadedId, setLoadedId] = useState<string | null>(null)
   const missing =
     Boolean(staffId) && !query.isLoading && !(query.data || []).some((row) => row.id === staffId)
@@ -115,8 +117,6 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
         phoneCode: row.phoneCode || dialCodeForCountry(business.data?.business.countryIso2),
         color: normalizeColor(row.color || '111827'),
         isActive: Boolean(row.isActive),
-        isBookable:
-          row.isBookable === undefined || row.isBookable === null ? true : Boolean(row.isBookable),
         branchId: business.data?.branch?.id || row.branchId || '',
         schedule: normalizeSchedule(row.schedule as ScheduleDay[] | undefined),
       })
@@ -136,14 +136,17 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
       phoneCode: dialCodeForCountry(business.data.business.countryIso2),
       color: '111827',
       isActive: true,
-      isBookable: true,
       branchId: business.data.branch?.id || '',
       schedule: scheduleFromHours(business.data.hours || []),
     })
   }, [staffId, query.data, business.data, editing, loadedId])
 
   const passwordRequired = !staffId
-  const emailError = editing ? emailFieldError(editing.email || '') : ''
+  const nameError = editing && !String(editing.fullName || '').trim() ? 'Enter a full name.' : ''
+  const jobTitleError = editing && !editing.jobTitle ? 'Select a job title.' : ''
+  const roleError = editing && !editing.role ? 'Select a role.' : ''
+  const phoneError = editing && !String(editing.phone || '').trim() ? 'Enter a phone number.' : ''
+  const emailError = editing ? emailFieldError(editing.email || '') || serverErrors.email || '' : ''
   const passwordError = editing ? passwordFieldError(editing.password || '', passwordRequired) : ''
   const confirmError = editing
     ? confirmPasswordError(
@@ -154,7 +157,23 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
     : ''
   const colorValue = normalizeColor(editing?.color || '')
   const colorValid = /^[0-9a-fA-F]{6}$/.test(colorValue)
+  const colorError = colorValid ? '' : 'Enter a 6-digit hex color.'
   const bioLength = plainText(editing?.bio || '').length
+  const bioError = bioLength > 5000 ? 'Bio must be 5000 characters or fewer.' : ''
+  const hoursError = editing
+    ? ((editing.schedule || []) as ScheduleDay[]).reduce((message, day) => {
+        if (message || day.isClosed) return message
+        const invalid = day.ranges.some((range) => range.closesAt <= range.opensAt)
+        return invalid
+          ? `${DAY_NAMES[day.weekday]} closing time must be after the opening time.`
+          : ''
+      }, '')
+    : ''
+  const shown = (message: string) => (attempted && message ? message : '')
+  const fieldClass = (message: string, extra = 'w-full rounded-md px-3 py-2 text-sm') =>
+    `${extra} border ${shown(message) ? 'border-red-500' : 'border-gray-300'}`
+  const labelClass = (message: string) =>
+    `mb-1 block font-medium ${shown(message) ? 'text-red-600' : ''}`
   const jobOptions = useMemo(() => {
     const titles = [...JOB_TITLES]
     if (editing?.jobTitle && !titles.includes(editing.jobTitle)) titles.unshift(editing.jobTitle)
@@ -204,21 +223,21 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
           onSubmit={async (event) => {
             event.preventDefault()
             setAttempted(true)
-            if (
-              !editing.fullName.trim() ||
-              !editing.jobTitle ||
-              !editing.role ||
-              !editing.phone.trim() ||
-              emailError ||
-              passwordError ||
-              confirmError ||
-              !colorValid
-            ) {
-              toast.error('Complete the required staff details.')
-              return
-            }
-            if (bioLength > 5000) {
-              toast.error('Bio must be 5000 characters or fewer.')
+            setServerErrors({})
+            const firstError = [
+              nameError,
+              jobTitleError,
+              bioError,
+              roleError,
+              phoneError,
+              emailFieldError(editing.email || ''),
+              passwordError,
+              confirmError,
+              colorError,
+              hoursError,
+            ].find(Boolean)
+            if (firstError) {
+              toast.error(firstError)
               return
             }
             try {
@@ -233,7 +252,6 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
                 phone: editing.phone.trim(),
                 phoneCode: editing.phoneCode,
                 color: colorValue.toLowerCase(),
-                isBookable: Boolean(editing.isBookable),
                 schedule: editing.schedule,
               }
               if (editing.password) payload.password = editing.password
@@ -241,6 +259,9 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
               toast.success(staffId ? 'Staff updated.' : 'Staff created.')
               router.visit('/staff/staff')
             } catch (caught) {
+              const message =
+                caught instanceof Error && caught.message ? caught.message : 'Could not save staff.'
+              if (/email/i.test(message)) setServerErrors({ email: message })
               toastError(caught, 'Could not save staff.')
             }
           }}
@@ -254,13 +275,17 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
             <div className="space-y-4">
               <div className="space-y-4 rounded-xl border border-gray-200 bg-white p-5">
                 <label className="block text-sm">
-                  <span className="mb-1 block font-medium">Full Name *</span>
+                  <span className={labelClass(nameError)}>Full Name *</span>
                   <input
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className={fieldClass(nameError)}
                     placeholder="John Smith"
                     value={editing.fullName}
+                    aria-invalid={shown(nameError) ? true : undefined}
                     onChange={(event) => setEditing({ ...editing, fullName: event.target.value })}
                   />
+                  {shown(nameError) ? (
+                    <span className="mt-1 block text-sm text-red-600">{nameError}</span>
+                  ) : null}
                 </label>
                 <FormSelectWithSearch
                   name="jobTitle"
@@ -269,10 +294,15 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
                   value={editing.jobTitle}
                   onChange={(value) => setEditing({ ...editing, jobTitle: value })}
                   options={jobOptions}
+                  error={shown(jobTitleError) || undefined}
                 />
                 <div className="block text-sm">
                   <span className="mb-1 block font-medium">Bio</span>
-                  <p className="mb-1 text-xs text-gray-500">{bioLength} / 5000 characters</p>
+                  <p
+                    className={`mb-1 text-xs ${shown(bioError) ? 'text-red-600' : 'text-gray-500'}`}
+                  >
+                    {bioLength} / 5000 characters
+                  </p>
                   <RichTextEditor
                     key={staffId || 'new'}
                     value={editing.bio}
@@ -284,6 +314,9 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
                     Maximum 5000 characters, including formatting. This keeps the biography readable
                     on your public profile.
                   </p>
+                  {shown(bioError) ? (
+                    <span className="mt-1 block text-sm text-red-600">{bioError}</span>
+                  ) : null}
                 </div>
                 <FormSelectWithSearch
                   name="role"
@@ -295,12 +328,15 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
                     { value: 'owner', label: 'Owner' },
                     { value: 'team', label: 'Team member' },
                   ]}
+                  error={shown(roleError) || undefined}
                 />
                 <div className="text-sm">
-                  <span className="mb-1 block font-medium">Phone *</span>
+                  <span className={labelClass(phoneError)}>Phone *</span>
                   <div className="flex gap-2">
                     <select
-                      className="rounded-md border border-gray-300 px-2 py-2 text-sm"
+                      className={`rounded-md border px-2 py-2 text-sm ${
+                        shown(phoneError) ? 'border-red-500' : 'border-gray-300'
+                      }`}
                       value={editing.phoneCode}
                       onChange={(event) =>
                         setEditing({ ...editing, phoneCode: event.target.value })
@@ -314,83 +350,81 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
                       ))}
                     </select>
                     <input
-                      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                      className={fieldClass(phoneError)}
                       placeholder="0218786879"
                       value={editing.phone}
+                      aria-invalid={shown(phoneError) ? true : undefined}
                       onChange={(event) => setEditing({ ...editing, phone: event.target.value })}
                     />
                   </div>
+                  {shown(phoneError) ? (
+                    <span className="mt-1 block text-sm text-red-600">{phoneError}</span>
+                  ) : null}
                 </div>
                 <label className="block text-sm">
-                  <span className="mb-1 block font-medium">Email *</span>
+                  <span className={labelClass(emailError)}>Email *</span>
                   <input
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className={fieldClass(emailError)}
                     type="email"
                     placeholder="Enter Email"
                     value={editing.email}
-                    onChange={(event) => setEditing({ ...editing, email: event.target.value })}
+                    aria-invalid={shown(emailError) ? true : undefined}
+                    onChange={(event) => {
+                      setServerErrors((current) => ({ ...current, email: '' }))
+                      setEditing({ ...editing, email: event.target.value })
+                    }}
                   />
-                  {attempted && emailError ? (
+                  {shown(emailError) ? (
                     <span className="mt-1 block text-sm text-red-600">{emailError}</span>
                   ) : null}
                 </label>
                 <label className="block text-sm">
-                  <span className="mb-1 block font-medium">Password{staffId ? '' : ' *'}</span>
+                  <span className={labelClass(passwordError)}>Password{staffId ? '' : ' *'}</span>
                   <input
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className={fieldClass(passwordError)}
                     type="password"
                     value={editing.password || ''}
+                    aria-invalid={shown(passwordError) ? true : undefined}
                     onChange={(event) => setEditing({ ...editing, password: event.target.value })}
                   />
-                  {attempted && passwordError ? (
+                  {shown(passwordError) ? (
                     <span className="mt-1 block text-sm text-red-600">{passwordError}</span>
                   ) : null}
                 </label>
                 <label className="block text-sm">
-                  <span className="mb-1 block font-medium">
+                  <span className={labelClass(confirmError)}>
                     Confirm password{staffId ? '' : ' *'}
                   </span>
                   <input
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className={fieldClass(confirmError)}
                     type="password"
                     value={confirmPassword}
+                    aria-invalid={shown(confirmError) ? true : undefined}
                     onChange={(event) => setConfirmPassword(event.target.value)}
                   />
-                  {attempted && confirmError ? (
+                  {shown(confirmError) ? (
                     <span className="mt-1 block text-sm text-red-600">{confirmError}</span>
                   ) : null}
                 </label>
                 <div className="text-sm">
-                  <span className="mb-1 block font-medium">Color *</span>
+                  <span className={labelClass(colorError)}>Color *</span>
                   <input
-                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className={fieldClass(colorError)}
                     value={editing.color}
+                    aria-invalid={shown(colorError) ? true : undefined}
                     onChange={(event) =>
                       setEditing({ ...editing, color: normalizeColor(event.target.value) })
                     }
                     aria-label="Staff color"
                   />
-                  <div className="mt-2 flex items-center gap-2">
-                    <label className="cursor-pointer rounded-md border border-gray-300 px-3 py-1.5 text-sm">
-                      Pick Color
-                      <input
-                        type="color"
-                        className="sr-only"
-                        value={colorValid ? `#${colorValue}` : '#111827'}
-                        onChange={(event) =>
-                          setEditing({ ...editing, color: normalizeColor(event.target.value) })
-                        }
-                      />
-                    </label>
-                    <span
-                      className="inline-block h-6 w-6 rounded-sm border border-gray-200"
-                      style={{ background: colorValid ? `#${colorValue}` : '#ffffff' }}
+                  <div className="mt-2">
+                    <ColorPicker
+                      value={editing.color || ''}
+                      onChange={(color) => setEditing({ ...editing, color: normalizeColor(color) })}
                     />
                   </div>
-                  {attempted && !colorValid ? (
-                    <span className="mt-1 block text-sm text-red-600">
-                      Enter a 6-digit hex color.
-                    </span>
+                  {shown(colorError) ? (
+                    <span className="mt-1 block text-sm text-red-600">{colorError}</span>
                   ) : null}
                 </div>
                 <div>
@@ -403,19 +437,6 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
                     Active
                   </label>
                   <p className="mt-1 text-xs text-gray-500">Can sign in and use the staff app.</p>
-                </div>
-                <div>
-                  <label className="flex items-center gap-2 text-sm font-medium">
-                    <Switch
-                      id="staffBookable"
-                      checked={!!editing.isBookable}
-                      onChange={(checked) => setEditing({ ...editing, isBookable: checked })}
-                    />
-                    Bookable
-                  </label>
-                  <p className="mt-1 text-xs text-gray-500">
-                    Can take appointments on the calendar.
-                  </p>
                 </div>
               </div>
             </div>
@@ -498,6 +519,9 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
                     )
                   })}
                 </div>
+                {shown(hoursError) ? (
+                  <p className="mt-3 text-sm text-red-600">{hoursError}</p>
+                ) : null}
                 {selectedSchedule ? (
                   <div className="mt-4">
                     <div className="mb-2 flex items-center justify-between">
@@ -523,7 +547,11 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
                       ? selectedSchedule.ranges.map((range: ScheduleRange, index: number) => (
                           <div key={index} className="mb-2 flex items-center gap-2">
                             <select
-                              className="rounded-md border border-gray-300 px-2 py-2 text-sm"
+                              className={`rounded-md border px-2 py-2 text-sm ${
+                                shown(hoursError) && range.closesAt <= range.opensAt
+                                  ? 'border-red-500'
+                                  : 'border-gray-300'
+                              }`}
                               value={range.opensAt}
                               onChange={(event) => {
                                 const ranges = selectedSchedule.ranges.map((item, itemIndex) =>
@@ -542,7 +570,11 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
                             </select>
                             <span className="text-sm text-gray-500">to</span>
                             <select
-                              className="rounded-md border border-gray-300 px-2 py-2 text-sm"
+                              className={`rounded-md border px-2 py-2 text-sm ${
+                                shown(hoursError) && range.closesAt <= range.opensAt
+                                  ? 'border-red-500'
+                                  : 'border-gray-300'
+                              }`}
                               value={range.closesAt}
                               onChange={(event) => {
                                 const ranges = selectedSchedule.ranges.map((item, itemIndex) =>
