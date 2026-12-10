@@ -27,6 +27,16 @@ export default defineConfig({
     { pattern: 'resources/views/**/*.edge', reloadServer: false },
     { pattern: 'public/**', reloadServer: false },
   ],
+  tests: {
+    suites: [
+      {
+        files: ['tests/functional/**/*.spec.ts'],
+        name: 'functional',
+        timeout: 30000,
+      },
+    ],
+    forceExit: true,
+  },
   hooks: {
     buildStarting: [() => import('@adonisjs/vite/build_hook')],
   },

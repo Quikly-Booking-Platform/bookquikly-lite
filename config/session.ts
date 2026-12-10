@@ -1,4 +1,5 @@
 import { defineConfig, stores } from '@adonisjs/session'
+import path from 'node:path'
 
 const sessionConfig = defineConfig({
   enabled: true,
@@ -11,9 +12,12 @@ const sessionConfig = defineConfig({
     secure: false,
     sameSite: 'lax',
   },
-  store: 'cookie',
+  store: process.env.NODE_ENV === 'test' ? 'file' : 'cookie',
   stores: {
     cookie: stores.cookie(),
+    file: stores.file({
+      location: path.join(process.env.QUIKLY_DATA_DIR || 'tmp', 'sessions'),
+    }),
   },
 })
 

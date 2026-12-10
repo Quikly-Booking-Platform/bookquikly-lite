@@ -71,6 +71,7 @@ yarn tauri:dev
 | `yarn lint` | ESLint (auto-fix) |
 | `yarn lint:check` | ESLint check |
 | `yarn typecheck` | TypeScript type check |
+| `yarn test` | Run functional tests for critical routes |
 | `yarn format` | Prettier format |
 | `yarn format:check` | Prettier check |
 | `yarn db:migration` | Run pending migrations |

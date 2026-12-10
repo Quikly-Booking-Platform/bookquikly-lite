@@ -95,10 +95,10 @@ export function jobTitleName(id: string): string {
 }
 
 const JOB_TITLE_ALIASES: Record<string, string> = {
-  'colorist': 'hair-colorist',
-  'assistant': 'salon-assistant',
+  colorist: 'hair-colorist',
+  assistant: 'salon-assistant',
   'senior barber': 'barber',
-  'manicurist': 'nail-technician',
+  manicurist: 'nail-technician',
   'licensed massage therapist': 'massage-therapist',
   'registered massage therapist': 'massage-therapist',
   'spa therapist': 'massage-therapist',
