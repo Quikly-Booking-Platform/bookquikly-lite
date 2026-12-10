@@ -40,7 +40,10 @@ yarn install
 yarn dev
 ```
 
-The development server listens on `http://127.0.0.1:3344`. Development data is stored in `tmp/data`.
+The development server listens on `http://127.0.0.1:3344`. Development data is stored in the user data folder and stays in place across rebuilds:
+
+- macOS: `~/Library/Application Support/com.quikly.standalone/dev`
+- Windows: `%APPDATA%\com.quikly.standalone\dev`
 
 To clear the local database and uploads, stop the app, then run:
 
@@ -57,6 +60,8 @@ yarn dev
 yarn tauri:dev
 ```
 
+`yarn tauri:dev` copies the local Node executable into `src-tauri/binaries` when that sidecar is missing, then opens the desktop window against the running dev server.
+
 ## Common commands
 
 | Command | Description |
@@ -70,7 +75,7 @@ yarn tauri:dev
 | `yarn format:check` | Prettier check |
 | `yarn db:migration` | Run pending migrations |
 | `yarn db:refresh` | Clear the local database and uploads |
-| `yarn tauri:dev` | Open the desktop window against the dev server |
+| `yarn tauri:dev` | Prepare the Node sidecar if needed, then open the desktop window against the dev server |
 | `yarn tauri:build` | Build the desktop app |
 
 ## Build

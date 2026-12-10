@@ -274,14 +274,17 @@ export default function SetupWizard() {
           </>
         ) : null}
         <div className="flex items-center justify-between gap-3">
-          <button
-            type="button"
-            className="rounded-md border px-4 py-2 text-sm"
-            disabled={step === 0}
-            onClick={() => setStep((value) => value - 1)}
-          >
-            Back
-          </button>
+          {step === 0 ? (
+            <span />
+          ) : (
+            <button
+              type="button"
+              className="rounded-md border px-4 py-2 text-sm"
+              onClick={() => setStep((value) => value - 1)}
+            >
+              Back
+            </button>
+          )}
           <div className="flex items-center gap-2">
             {step === 3 ? (
               <button

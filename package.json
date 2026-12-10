@@ -21,7 +21,7 @@
     "db:seed": "node ace db:seed",
     "db:refresh": "node scripts/refresh-data.mjs",
     "tauri": "tauri",
-    "tauri:dev": "tauri dev",
+    "tauri:dev": "node scripts/ensure-desktop-dev.mjs && tauri dev",
     "tauri:build": "node scripts/prepare-desktop.mjs && node scripts/bundle-desktop.mjs",
     "desktop:prepare": "node scripts/prepare-desktop.mjs"
   },

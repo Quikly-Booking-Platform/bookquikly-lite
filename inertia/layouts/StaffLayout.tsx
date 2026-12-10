@@ -54,9 +54,7 @@ export default function StaffLayout({
         <div
           className={`flex items-start gap-2 py-5 ${collapsed ? 'justify-center px-2' : 'px-4'}`}
         >
-          {collapsed ? (
-            <QuiklyMarkIcon size={28} />
-          ) : (
+          {collapsed ? null : (
             <div className="flex items-center gap-2">
               <QuiklyMarkIcon size={32} />
               <div>

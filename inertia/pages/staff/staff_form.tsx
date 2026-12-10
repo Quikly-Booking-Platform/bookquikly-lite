@@ -4,7 +4,17 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPlus, faTrash } from '@fortawesome/free-solid-svg-icons'
 import dayjs from 'dayjs'
 import StaffLayout from '~/layouts/StaffLayout'
+import FormInput from '~/ui/forms/FormInput'
 import FormSelectWithSearch from '~/ui/forms/FormSelectWithSearch'
+import {
+  JOB_TITLE_OTHER_ID,
+  JOB_TITLES,
+  getJobTitleDisplayName,
+  isCustomJobTitle,
+  isPresetJobTitleId,
+  jobTitleName,
+  resolveJobTitleId,
+} from '~/lib/job_titles'
 import ColorPicker from '~/ui/forms/ColorPicker'
 import Switch from '~/ui/components/Switch'
 import RichTextEditor from '~/ui/forms/rich-text/Editor'
@@ -21,18 +31,6 @@ type ScheduleDay = { weekday: number; isClosed: boolean; ranges: ScheduleRange[]
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
 const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-const JOB_TITLES = [
-  'Owner',
-  'Manager',
-  'Receptionist',
-  'Cosmetic Nurse',
-  'Therapist',
-  'Stylist',
-  'Beautician',
-  'Practitioner',
-  'Assistant',
-]
-
 const TIME_OPTIONS = Array.from({ length: 24 * 4 }, (_, index) => {
   const minutes = index * 15
   const value = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
@@ -98,6 +96,7 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [selectedDay, setSelectedDay] = useState(1)
   const [attempted, setAttempted] = useState(false)
+  const [jobTitleOther, setJobTitleOther] = useState(false)
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
   const [loadedId, setLoadedId] = useState<string | null>(null)
   const missing =
@@ -121,6 +120,7 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
         schedule: normalizeSchedule(row.schedule as ScheduleDay[] | undefined),
       })
       setConfirmPassword('')
+      setJobTitleOther(isCustomJobTitle(row.jobTitle))
       setLoadedId(staffId)
       return
     }
@@ -143,7 +143,15 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
 
   const passwordRequired = !staffId
   const nameError = editing && !String(editing.fullName || '').trim() ? 'Enter a full name.' : ''
-  const jobTitleError = editing && !editing.jobTitle ? 'Select a job title.' : ''
+  const jobTitleError = !editing
+    ? ''
+    : jobTitleOther
+      ? String(editing.jobTitle || '').trim()
+        ? ''
+        : 'Enter a job title.'
+      : editing.jobTitle
+        ? ''
+        : 'Select a job title.'
   const roleError = editing && !editing.role ? 'Select a role.' : ''
   const phoneError = editing && !String(editing.phone || '').trim() ? 'Enter a phone number.' : ''
   const emailError = editing ? emailFieldError(editing.email || '') || serverErrors.email || '' : ''
@@ -174,11 +182,16 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
     `${extra} border ${shown(message) ? 'border-red-500' : 'border-gray-300'}`
   const labelClass = (message: string) =>
     `mb-1 block font-medium ${shown(message) ? 'text-red-600' : ''}`
-  const jobOptions = useMemo(() => {
-    const titles = [...JOB_TITLES]
-    if (editing?.jobTitle && !titles.includes(editing.jobTitle)) titles.unshift(editing.jobTitle)
-    return titles.map((title) => ({ value: title, label: title }))
-  }, [editing?.jobTitle])
+  const jobOptions = useMemo(
+    () => JOB_TITLES.map((title) => ({ value: title.id, label: title.name })),
+    []
+  )
+  const selectedJobTitleId = jobTitleOther
+    ? JOB_TITLE_OTHER_ID
+    : (() => {
+        const resolved = resolveJobTitleId(editing?.jobTitle)
+        return resolved && isPresetJobTitleId(resolved) ? resolved : ''
+      })()
 
   const selectedSchedule: ScheduleDay | undefined = editing?.schedule?.find(
     (day: ScheduleDay) => day.weekday === selectedDay
@@ -247,7 +260,9 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
                 email: editing.email.trim(),
                 role: editing.role,
                 isActive: Boolean(editing.isActive),
-                jobTitle: editing.jobTitle,
+                jobTitle: jobTitleOther
+                  ? String(editing.jobTitle || '').trim()
+                  : getJobTitleDisplayName(editing.jobTitle) || editing.jobTitle,
                 bio: editing.bio || null,
                 phone: editing.phone.trim(),
                 phoneCode: editing.phoneCode,
@@ -291,11 +306,35 @@ export default function StaffFormPage({ staffId }: { staffId: string | null }) {
                   name="jobTitle"
                   label="Job Title *"
                   placeholder="Select a job title"
-                  value={editing.jobTitle}
-                  onChange={(value) => setEditing({ ...editing, jobTitle: value })}
+                  searchPlaceholder="Search job titles"
+                  value={selectedJobTitleId}
+                  onChange={(value) => {
+                    if (value === JOB_TITLE_OTHER_ID) {
+                      setJobTitleOther(true)
+                      const currentId = resolveJobTitleId(editing.jobTitle)
+                      setEditing({
+                        ...editing,
+                        jobTitle:
+                          currentId && isPresetJobTitleId(currentId) ? '' : editing.jobTitle || '',
+                      })
+                      return
+                    }
+                    setJobTitleOther(false)
+                    setEditing({ ...editing, jobTitle: jobTitleName(value) })
+                  }}
                   options={jobOptions}
-                  error={shown(jobTitleError) || undefined}
+                  error={shown(jobTitleError) && !jobTitleOther ? jobTitleError : undefined}
                 />
+                {jobTitleOther ? (
+                  <FormInput
+                    name="jobTitleCustom"
+                    label="Custom job title"
+                    placeholder="Type a job title"
+                    value={editing.jobTitle}
+                    onChange={(event) => setEditing({ ...editing, jobTitle: event.target.value })}
+                    error={shown(jobTitleError) || undefined}
+                  />
+                ) : null}
                 <div className="block text-sm">
                   <span className="mb-1 block font-medium">Bio</span>
                   <p

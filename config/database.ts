@@ -7,7 +7,10 @@ const dbConfig = defineConfig({
     sqlite: {
       client: 'better-sqlite3',
       connection: {
-        filename: path.join(process.env.QUIKLY_DATA_DIR || path.join(process.cwd(), 'tmp', 'data'), 'quikly.sqlite'),
+        filename: path.join(
+          process.env.QUIKLY_DATA_DIR || path.join(process.cwd(), 'tmp', 'data'),
+          'quikly.sqlite'
+        ),
       },
       useNullAsDefault: true,
       migrations: {

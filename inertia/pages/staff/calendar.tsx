@@ -26,9 +26,11 @@ import AppSelect from '~/ui/forms/AppSelect'
 import CustomerPicker from '~/ui/forms/CustomerPicker'
 import { FormCancelButton, FormSubmitButton } from '~/ui/components/ThemedFormActionButtons'
 import Switch from '~/ui/components/Switch'
+import ThemeToggle from '~/ui/components/ThemeToggle'
 import FormTextarea from '~/ui/forms/FormTextarea'
 import { toast, toastError } from '~/ui/components/Toast'
 import { api } from '~/lib/api'
+import { getJobTitleDisplayName } from '~/lib/job_titles'
 import { readCollapsed, saveCollapsed } from '~/lib/collapse'
 import { useBusiness } from './settings/_hooks'
 import { useAppointments, useCancelAppointment, useSaveAppointment } from './calendar/_hooks'
@@ -814,7 +816,9 @@ export default function CalendarPage() {
       .map((member) => ({
         id: member.id,
         title: member.fullName,
-        role: member.jobTitle || (member.role === 'owner' ? 'Owner' : 'Team member'),
+        role:
+          getJobTitleDisplayName(member.jobTitle) ||
+          (member.role === 'owner' ? 'Owner' : 'Team member'),
         color: `#${(member.color || '111827').replace('#', '')}`,
       }))
   }, [staff.data, hiddenStaff, hideStaffWithoutSchedule, scheduleMode])
@@ -934,23 +938,26 @@ export default function CalendarPage() {
             </button>
           </div>
           <p className="gcal-range">{rangeLabel(date, view, weekStartsOn)}</p>
-          <div className="gcal-view">
-            <Select
-              aria-label="Calendar view"
-              classNamePrefix="gcal-select"
-              isSearchable={false}
-              options={viewOptions}
-              value={viewOptions.find((option) => option.value === view)}
-              onChange={(option) => {
-                if (option) setView(option.value)
-              }}
-              menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
-              menuPosition="fixed"
-              styles={{
-                menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-                menu: (base) => ({ ...base, zIndex: 9999 }),
-              }}
-            />
+          <div className="gcal-toolbar-end">
+            <div className="gcal-view">
+              <Select
+                aria-label="Calendar view"
+                classNamePrefix="gcal-select"
+                isSearchable={false}
+                options={viewOptions}
+                value={viewOptions.find((option) => option.value === view)}
+                onChange={(option) => {
+                  if (option) setView(option.value)
+                }}
+                menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
+                menuPosition="fixed"
+                styles={{
+                  menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+                  menu: (base) => ({ ...base, zIndex: 9999 }),
+                }}
+              />
+            </div>
+            <ThemeToggle />
           </div>
         </header>
 
