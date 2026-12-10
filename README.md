@@ -1,4 +1,4 @@
-# Quikly Booking Platform Lite
+# Quikly Booking Platform Lite [![main](https://github.com/Quikly-Booking-Platform/bookquikly-lite/actions/workflows/test.yml/badge.svg)](https://github.com/Quikly-Booking-Platform/bookquikly-lite/actions/workflows/test.yml)
 
 Quikly Lite is a lighter version of [Quikly Booking Platform](https://bookquikly.com).
 

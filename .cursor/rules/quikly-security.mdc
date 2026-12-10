@@ -1,0 +1,15 @@
+---
+description: Follow the Quikly Lite security skill when writing, changing, or reviewing code
+alwaysApply: true
+---
+
+# Security
+
+Follow the security skill in `.cursor/skills.md` and `.cursor/skills/quikly-security/SKILL.md` for every code change and review in this repository.
+
+That skill covers the Node.js secure-coding rules and the OWASP Top 10:2025 checks adapted for this AdonisJS, Lucid, Vine, Inertia, React, and Tauri app.
+
+- Read that skill before writing or changing application code, and apply it even when the request does not mention security.
+- Keep staff auth middleware, business scope, Vine validation, Shield CSRF, encrypted integration secrets, and existing security tests in place.
+- When reviewing, report findings by severity with location, OWASP category, risk, and a concrete fix.
+- Do not claim the code is secure. State what was checked and what was not.
