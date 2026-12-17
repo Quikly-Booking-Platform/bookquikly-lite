@@ -104,7 +104,7 @@
     "slate": "0.147.8",
     "slate-dom": "0.147.3",
     "slate-history": "0.144.0",
-    "slate-react": "0.147.7",
+    "slate-react": "0.147.9",
     "twilio": "^6.2.0",
     "youch": "^4.1.1",
     "zod": "^4.1.13"
