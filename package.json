@@ -51,7 +51,7 @@
     "@japa/runner": "^5.4.0",
     "@poppinss/ts-exec": "^1.5.2",
     "@tailwindcss/vite": "^4.3.5",
-    "@tauri-apps/cli": "^2.9.0",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/better-sqlite3": "^9.6.0",
     "@types/luxon": "^3.7.6",
     "@types/node": "^26.6.6",
