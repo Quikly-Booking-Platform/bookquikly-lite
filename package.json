@@ -70,7 +70,7 @@
     "sass": "^1.109.0",
     "tailwindcss": "^4.3.5",
     "typescript": "npm:@typescript/typescript6@~6.0.2",
-    "vite": "^8.3.7"
+    "vite": "^8.4.3"
   },
   "dependencies": {
     "@adonisjs/auth": "^10.1.0",
