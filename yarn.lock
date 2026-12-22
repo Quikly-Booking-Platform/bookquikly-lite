@@ -4147,9 +4147,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"edge.js@npm:^6.5.1":
-  version: 6.5.2
-  resolution: "edge.js@npm:6.5.2"
+"edge.js@npm:^6.5.3":
+  version: 6.5.3
+  resolution: "edge.js@npm:6.5.3"
   dependencies:
     "@poppinss/inspect": "npm:^1.0.1"
     "@poppinss/macroable": "npm:^1.1.2"
@@ -4160,7 +4160,7 @@ __metadata:
     he: "npm:^1.2.0"
     property-information: "npm:^7.1.0"
     stringify-attributes: "npm:^4.0.0"
-  checksum: 10c0/800db5a5b7223fafb5b3ecb6d73d1d22d4e9db2622cdd77aa29d5040487542a347cc8a129f19fd2da1efe5e9460e924351949d500188fbc64197822684adb609
+  checksum: 10c0/7d89100d8d85d8985122e6b62a15ba7fb49bc48f78d616d891e1870cc695367301531bcefda69b45147c5c955df3839e049ff13ec318b8c51f63d0fc7fd99540
   languageName: node
   linkType: hard
 
@@ -6684,7 +6684,7 @@ __metadata:
     "@vitejs/plugin-react": "npm:^6.3.0"
     better-sqlite3: "npm:^13.2.0"
     dayjs: "npm:^1.11.23"
-    edge.js: "npm:^6.5.1"
+    edge.js: "npm:^6.5.3"
     eslint: "npm:^10.16.0"
     eslint-plugin-react-hooks: "npm:^7.1.1"
     hot-hook: "npm:^1.1.0"
