@@ -10,3 +10,12 @@ src-tauri/resources
 dist-app
 *.sqlite
 *.sqlite-journal
+
+# Yarn Berry local files. yarn.lock and .yarnrc.yml stay tracked.
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
