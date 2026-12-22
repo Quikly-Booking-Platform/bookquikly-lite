@@ -24,5 +24,5 @@ const payload = await request.validateUsing(exampleStoreValidator)
 After editing controllers or validators, format the changed files with Prettier:
 
 ```bash
-yarn prettier --write <changed-files>
+yarn exec prettier --write <changed-files>
 ```

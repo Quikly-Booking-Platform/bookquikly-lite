@@ -2,8 +2,6 @@
 
 Source of truth: `inertia/css/app.scss`.  
 Light/dark switching: `inertia/lib/theme.ts` (`html.dark`, `localStorage` key `quikly-theme`).  
-There is no `ThemeContext`, no `_color_pallets.ts`, and no `--theme-color-*` variables in this repository.
-
 Do not install Airbnb coral CSS variables. Do not claim Cereal, Circular, or Inter Variable. Body font is `Inter, ui-sans-serif, system-ui, sans-serif`.
 
 ## Brand

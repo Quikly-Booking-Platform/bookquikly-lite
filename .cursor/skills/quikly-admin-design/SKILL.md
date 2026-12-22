@@ -15,13 +15,13 @@ description: >-
 
 Build staff UIs that feel restrained and local: light gray canvas, near-black brand, one accent, hairlines over heavy chrome. Data and content lead; UI chrome recedes.
 
-This is the desktop Lite app (AdonisJS + Inertia + React + Tailwind CSS v4 + Tauri), not the hosted BookQuikly SaaS. Do not import partner `themeColors`, `ThemeContext`, color palettes, menu-alias hooks, or a blue `#2563eb` staff theme. Those files are not in this repository.
+This is the desktop Lite app (AdonisJS + Inertia + React + Tailwind CSS v4 + Tauri). Use the existing light/dark theme in `inertia/lib/theme.ts` and the brand tokens in `inertia/css/app.scss`.
 
 Never use Airbnb’s logo, icons, or proprietary fonts. Never introduce shadcn/ui or Lucide.
 
 ## First steps
 
-1. Stack is AdonisJS + Inertia + React + TypeScript, Tailwind CSS v4, FontAwesome, and the existing light/dark theme in `inertia/lib/theme.ts`. Do **not** add shadcn, Lucide, ThemeContext, or an Airbnb `globals.css` drop-in.
+1. Stack is AdonisJS + Inertia + React + TypeScript, Tailwind CSS v4, FontAwesome, and the existing light/dark theme in `inertia/lib/theme.ts`. Do **not** add shadcn, Lucide, or an Airbnb `globals.css` drop-in.
 2. Read [tokens.md](tokens.md) for brand, neutrals, dark surfaces, type, spacing, and calendar chrome.
 3. Prefer existing Quikly Lite primitives over new one-offs. Workspace rules win on component choice (ReportTable, FormSelectWithSearch, FormInputNumber, ThemedFormActionButtons, Switch, no em dash).
 4. Font is **Inter**, then `ui-sans-serif`, `system-ui`, set in `inertia/css/app.scss`. There is no `@fontsource-variable/inter` package here. Do not claim Cereal, Circular, or Inter Variable unless that package is actually added.
@@ -40,7 +40,7 @@ Never use Airbnb’s logo, icons, or proprietary fonts. Never introduce shadcn/u
 
 ## Brand / accent
 
-There is no runtime partner palette. Brand comes from CSS:
+Brand comes from CSS:
 
 ```scss
 $brand: #111827; // inertia/css/app.scss
@@ -63,7 +63,7 @@ Staff controls keep the teal class names. Light mode remaps them:
 | Destructive | red palette (`text-red-600`, confirm danger). Never brand fill |
 | Success / warning | toast and status text; brand is not a status color |
 
-Do not hard-code `#2563eb` in this app. Do not add `getCurrentThemeColors()`.
+Keep using the shared teal utility classes. Do not introduce a second accent hex for staff UI.
 
 ## Icons (FontAwesome)
 
@@ -129,7 +129,7 @@ Calendar confirms use `ConfirmDialog` (`gcal-confirm`). Other dialogs stay round
 
 ### Empty states
 
-Use `ReportTable` empty title and optional description. Centered muted copy, one primary add action from `ResourceListHeader` when the list is the page. No cartoon illustrations. Copy says Customers, Staff, and Services. There are no menu-alias hooks in this edition.
+Use `ReportTable` empty title and optional description. Centered muted copy, one primary add action from `ResourceListHeader` when the list is the page. No cartoon illustrations. Copy says Customers, Staff, and Services.
 
 ### KPI / stat
 
@@ -154,7 +154,7 @@ Login and setup use the same `bg-teal-700` primary buttons and shared form field
 
 - Sentence case, short, friendly (“Add customer”, not “ADD CUSTOMER”).
 - No em dash (`—`) in UI strings; use period, comma, colon, parentheses, or hyphen.
-- Use `/staff/` routes. This edition has no partner admin, customer portal, or public booking UI.
+- Use `/staff/` routes for staff screens.
 
 ## Accessibility
 
@@ -175,8 +175,8 @@ Do:
 
 Don't:
 
-- Add shadcn, Lucide, partner themeColors, ThemeContext, coral/Rausch, or Airbnb assets/fonts.
-- Hard-code hosted BookQuikly blue (`#2563eb`) into staff UI.
+- Add shadcn, Lucide, coral/Rausch, or Airbnb assets/fonts.
+- Hard-code a second staff accent instead of the shared teal classes.
 - Use the brand fill for destructive or warning actions.
 - Restyle the `gcal-*` calendar into a different visual system unless asked.
 - Fight workspace rules (ReportTable, FormSelectWithSearch, FormInputNumber, ThemedFormActionButtons, Switch+Active).
@@ -189,7 +189,7 @@ When building or restyling UI:
 1. State assumptions in one line (Inertia/React, Tailwind v4, teal classes remapped in light mode, light and dark already exist).
 2. Produce complete TSX with Quikly Lite components and existing Tailwind utilities. Prefer the shared teal classes over scattered hex.
 3. Include loading, empty, and error states for data views.
-4. On review: flag hosted-SaaS leftovers (`themeColors`, `#2563eb`, menu aliases), Lucide/shadcn introductions, missing shared primitives, all-caps labels in new copy, and calendar chrome drift; then give the fixed code.
+4. On review: flag Lucide/shadcn introductions, missing shared primitives, all-caps labels in new copy, a second accent color, and calendar chrome drift; then give the fixed code.
 
 ## Additional resources
 

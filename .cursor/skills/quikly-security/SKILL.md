@@ -96,11 +96,11 @@ This app is a local desktop booking system: AdonisJS 7, Lucid, SQLite (`better-s
 
 ## A06: Insecure Design
 
-- Threat-model features that touch auth, payments, customer PII, file handling, messaging, or business scope before writing code. Ask what an attacker or a signed-in team member could abuse.
+- Threat-model features that touch auth, prices, customer PII, file handling, messaging, or business scope before writing code. Ask what an attacker or a signed-in team member could abuse.
 - Add rate limits and backoff on login and setup, quotas on message sending, and bounds on expensive operations such as appointment lists, search terms, date ranges, and multi-day block series.
 - Enforce appointment kind, status, and time ordering in `AppointmentService`. Validate price, duration, tax, and quantity on the server. Guard booking overlaps with the booking-gap check.
 - Use transactions when a write spans multiple records and a partial failure would leave inconsistent state.
-- Card payments are not part of this edition. If checkout is added later, validate amounts on the server and do not trust client prices.
+- Validate service price, duration, and tax on the server. Do not trust client totals.
 - `POST /api/setup` is public only while setup is incomplete. `SetupService.complete` keeps refusing once an owner exists. `POST /api/login` stays blocked until setup finishes.
 - Keep auth middleware, CSRF, validation, and business-scoped queries together.
 - Email and SMS start disabled.
@@ -129,7 +129,7 @@ This app is a local desktop booking system: AdonisJS 7, Lucid, SQLite (`better-s
 - Accept JSON, validate it with Vine, and treat stored JSON as data that still needs shape checks. Do not deserialize untrusted data with unsafe native deserializers.
 - Verify integrity of desktop updates, downloaded artifacts, and any CDN scripts with signatures, checksums, or Subresource Integrity before trusting them.
 - Keep CI on pushes and pull requests. Do not bypass pre-commit lint, typecheck, format, build, or audit checks.
-- Do not let clients control trusted data such as `businessId`, roles used for authorization, prices used for payment, or encrypted setting contents without verification.
+- Do not let clients control trusted data such as `businessId`, roles used for authorization, catalog prices, or encrypted setting contents without verification.
 - Bind only an explicit allowlist of fields to models. Do not pass raw request bodies into Lucid `create`, `merge`, `fill`, `Object.assign`, or spreads onto models. `StaffService` and `CatalogService` pick allowed fields explicitly.
 - Never accept `businessId`, `id`, or password hashes from the client for authorization.
 - Reject `__proto__`, `constructor`, and `prototype` keys. Do not deep-merge untrusted objects. Consider `Object.create(null)` for lookup maps.
