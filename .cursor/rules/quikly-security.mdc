@@ -12,4 +12,5 @@ That skill covers the Node.js secure-coding rules and the OWASP Top 10:2025 chec
 - Read that skill before writing or changing application code, and apply it even when the request does not mention security.
 - Keep staff auth middleware, business scope, Vine validation, Shield CSRF, encrypted integration secrets, and existing security tests in place.
 - When reviewing, report findings by severity with location, OWASP category, risk, and a concrete fix.
+- Do not put exploit steps, current gap inventories, or secret locations in public notes.
 - Do not claim the code is secure. State what was checked and what was not.
