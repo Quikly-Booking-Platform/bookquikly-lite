@@ -91,7 +91,7 @@
     "@vinejs/vine": "^4.4.0",
     "better-sqlite3": "^13.2.0",
     "dayjs": "^1.11.23",
-    "edge.js": "^6.5.1",
+    "edge.js": "^6.5.3",
     "luxon": "^3.6.1",
     "nodemailer": "^10.6.7",
     "react": "^19.2.1",
