@@ -227,6 +227,6 @@ Supply chain checks use a locked [`yarn.lock`](yarn.lock). See [SECURITY.md](SEC
 
 ## License
 
-Quikly Lite is free software licensed under the **GNU Affero General Public License v3.0 or later** ([LICENSE.md](LICENSE.md)).
+Quikly Lite is free software licensed under the **GNU Affero General Public License v3.0 or later** ([LICENSE](LICENSE)).
 
 Copyright stays with the authors. AGPL v3 lets others use, study, share, and modify the code, and requires anyone who distributes a modified version — or runs a modified version as a network service — to make the corresponding source available under the same license.
