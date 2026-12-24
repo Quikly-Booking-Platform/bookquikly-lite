@@ -1332,9 +1332,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@inertiajs/core@npm:3.11.0":
-  version: 3.11.0
-  resolution: "@inertiajs/core@npm:3.11.0"
+"@inertiajs/core@npm:3.12.0":
+  version: 3.12.0
+  resolution: "@inertiajs/core@npm:3.12.0"
   dependencies:
     "@jridgewell/trace-mapping": "npm:^0.3.31"
     es-toolkit: "npm:^1.33.0"
@@ -1344,15 +1344,15 @@ __metadata:
   peerDependenciesMeta:
     axios:
       optional: true
-  checksum: 10c0/9b6314bbd2a335db95b57a3600b7bc6bb6e647cfe96a60d0a3704a8817fe7ae5d7b45a016d878cfc23dc91148a86a8e54c7b0348fb5ae1101f7b0ad05e357bc4
+  checksum: 10c0/4796a8bdf2a30025940e9ca48823fc20d3dbfd245bb26fae31bfbd9080d856ab49131696d5562c9aeb68d014ffd42e6dae9c4673aa3867235302226ad1988988
   languageName: node
   linkType: hard
 
-"@inertiajs/react@npm:^3.11.0":
-  version: 3.11.0
-  resolution: "@inertiajs/react@npm:3.11.0"
+"@inertiajs/react@npm:^3.12.0":
+  version: 3.12.0
+  resolution: "@inertiajs/react@npm:3.12.0"
   dependencies:
-    "@inertiajs/core": "npm:3.11.0"
+    "@inertiajs/core": "npm:3.12.0"
     es-toolkit: "npm:^1.33.0"
     laravel-precognition: "npm:^2.1.1"
   peerDependencies:
@@ -1368,7 +1368,7 @@ __metadata:
       optional: true
     "@types/react-dom":
       optional: true
-  checksum: 10c0/19da46225ca6949d52fda0fb64beb08e7a6850244fc9859ff66ffe4673e3409fb4532ee74d5a97067dbf7f09570cd0d127927e66c374b5e72c8f98292dfc891d
+  checksum: 10c0/cff655cb0d4f7b0151348050572d8e70bf42c9572bb349ee3a46a9279614b2a0a5bf410477082a8ad2bb4980ec2a38c79783a8bedb0c28d2661534ec08b29a74
   languageName: node
   linkType: hard
 
@@ -6662,7 +6662,7 @@ __metadata:
     "@fortawesome/fontawesome-svg-core": "npm:^7.3.1"
     "@fortawesome/free-solid-svg-icons": "npm:^7.3.1"
     "@fortawesome/react-fontawesome": "npm:^3.5.0"
-    "@inertiajs/react": "npm:^3.11.0"
+    "@inertiajs/react": "npm:^3.12.0"
     "@japa/api-client": "npm:^3.2.1"
     "@japa/assert": "npm:^4.2.0"
     "@japa/plugin-adonisjs": "npm:^5.2.0"
