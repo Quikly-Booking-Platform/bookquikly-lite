@@ -6702,7 +6702,7 @@ __metadata:
     sass: "npm:^1.109.0"
     slate: "npm:0.147.8"
     slate-dom: "npm:0.148.0"
-    slate-history: "npm:0.144.0"
+    slate-history: "npm:0.148.0"
     slate-react: "npm:0.148.0"
     tailwindcss: "npm:^4.3.5"
     twilio: "npm:^6.2.0"
@@ -7344,12 +7344,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"slate-history@npm:0.144.0":
-  version: 0.144.0
-  resolution: "slate-history@npm:0.144.0"
+"slate-history@npm:0.148.0":
+  version: 0.148.0
+  resolution: "slate-history@npm:0.148.0"
   peerDependencies:
     slate: ">=0.114.3"
-  checksum: 10c0/dd802b93357a0736ac0c61a5c5eb7e1ccd29323435029cb4320162cd43a326427705b39a81e1b35743eb6fecf295578171b448f013038bca3ca9453543969020
+  checksum: 10c0/df5486c8d6d1aad11a578a2337039161f90430cf046767eec4b2649016475f32b265067decc1bb55ba9ad3f4d5aa476d1ea1cef0acf962d8ebfefc5cad7ca5ed
   languageName: node
   linkType: hard
 
