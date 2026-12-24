@@ -6705,7 +6705,7 @@ __metadata:
     slate-history: "npm:0.144.0"
     slate-react: "npm:0.148.0"
     tailwindcss: "npm:^4.3.5"
-    twilio: "npm:^6.2.0"
+    twilio: "npm:^6.4.1"
     typescript: "npm:@typescript/typescript6@~6.0.2"
     vite: "npm:^8.4.4"
     youch: "npm:^4.1.1"
@@ -7796,9 +7796,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"twilio@npm:^6.2.0":
-  version: 6.4.0
-  resolution: "twilio@npm:6.4.0"
+"twilio@npm:^6.4.1":
+  version: 6.4.1
+  resolution: "twilio@npm:6.4.1"
   dependencies:
     axios: "npm:^1.13.5"
     dayjs: "npm:^1.11.9"
@@ -7806,7 +7806,7 @@ __metadata:
     jsonwebtoken: "npm:^9.0.3"
     qs: "npm:^6.14.1"
     xmlbuilder: "npm:^13.0.2"
-  checksum: 10c0/c146ce7144762aec34dc385b318f259f92224dc42b73d0c89109bf8210659c781ffbab7a5c6493fb98092cd91aaac475eb44f3f12c9446b54edbb362f2fbd618
+  checksum: 10c0/7e97dac33a5358b9ffbb7c8fd26b699e5e28282e67c8cf22f40f3d4b4f58eb53892947f9381d97df7dc98c89418a90c84895b0dbdcd7ede838f43a73ab5fe3fd
   languageName: node
   linkType: hard
 
