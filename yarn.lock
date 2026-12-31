@@ -6703,7 +6703,7 @@ __metadata:
     slate: "npm:0.147.8"
     slate-dom: "npm:0.148.0"
     slate-history: "npm:0.144.0"
-    slate-react: "npm:0.148.0"
+    slate-react: "npm:0.148.2"
     tailwindcss: "npm:^4.3.5"
     twilio: "npm:^6.2.0"
     typescript: "npm:@typescript/typescript6@~6.0.2"
@@ -7353,9 +7353,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"slate-react@npm:0.148.0":
-  version: 0.148.0
-  resolution: "slate-react@npm:0.148.0"
+"slate-react@npm:0.148.2":
+  version: 0.148.2
+  resolution: "slate-react@npm:0.148.2"
   dependencies:
     "@juggle/resize-observer": "npm:^3.4.0"
     direction: "npm:^1.0.4"
@@ -7369,13 +7369,13 @@ __metadata:
     react: ">=18.2.0"
     react-dom: ">=18.2.0"
     slate: ">=0.121.0"
-    slate-dom: ">=0.141.0"
+    slate-dom: ">=0.148.2"
   peerDependenciesMeta:
     "@types/lodash":
       optional: true
     "@types/react":
       optional: true
-  checksum: 10c0/db21ac30bb5a145a1160e0059cdf4514e9a7a96e1850595796c79eadc652b2261938a770dee6898091a9133f2121b89ffe616992311f46402b67684c510ded22
+  checksum: 10c0/e20228ad6b3fc94d3fb28d1b345c83fe0b53942911256fa1b73fb3af5b1f77d8929a6c6afba6b874b026062c9df380ae36fd45f5b6033cb81abed7263d9dd454
   languageName: node
   linkType: hard
 
