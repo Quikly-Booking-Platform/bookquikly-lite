@@ -6163,10 +6163,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"nodemailer@npm:^10.6.7":
-  version: 10.6.7
-  resolution: "nodemailer@npm:10.6.7"
-  checksum: 10c0/1934eda4d79a7c0767ef2a964bcd312eb1d38e578da4e29500935b029b5e146d7e8eb995f64b2305bae92156a063603d80b176ab352e355d31d5e45580851b06
+"nodemailer@npm:^11.4.1":
+  version: 11.4.1
+  resolution: "nodemailer@npm:11.4.1"
+  checksum: 10c0/fae6303a959db93295fc4f8aff395728f31a406f76cf9bb75c530bffba00df624219bfbb690072cc639729bf80f22ceb3c8699216aee4c07e0386424fb1a52b4
   languageName: node
   linkType: hard
 
@@ -6690,7 +6690,7 @@ __metadata:
     hot-hook: "npm:^1.1.0"
     husky: "npm:^9.1.7"
     luxon: "npm:^3.6.1"
-    nodemailer: "npm:^10.6.7"
+    nodemailer: "npm:^11.4.1"
     prettier: "npm:^3.10.3"
     react: "npm:^19.2.1"
     react-big-calendar: "npm:^1.20.0"
