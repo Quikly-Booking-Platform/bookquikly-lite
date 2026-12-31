@@ -6700,7 +6700,7 @@ __metadata:
     react-select: "npm:^5.10.2"
     reflect-metadata: "npm:^0.2.2"
     sass: "npm:^1.109.0"
-    slate: "npm:0.147.8"
+    slate: "npm:0.148.4"
     slate-dom: "npm:0.148.0"
     slate-history: "npm:0.144.0"
     slate-react: "npm:0.148.0"
@@ -7379,10 +7379,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"slate@npm:0.147.8":
-  version: 0.147.8
-  resolution: "slate@npm:0.147.8"
-  checksum: 10c0/f6bf98c936518838809e5f0c4d668f673d05f14cad3794887e97650b7a0caa184dff63cac1eb4c04057c48d29e736e37c119ed088967d6fd1dee2428f79c2d2c
+"slate@npm:0.148.4":
+  version: 0.148.4
+  resolution: "slate@npm:0.148.4"
+  checksum: 10c0/208192f9887ab3e92aa2f5593d59596216b417620fcc2d3c5545340fa2dd186236039609762f83a84ebcc5e74560dec604beb841cd91eb1d3c917a425672e745
   languageName: node
   linkType: hard
 
